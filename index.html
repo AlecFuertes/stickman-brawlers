@@ -8,9 +8,10 @@
         :root {
             --primary-red: #ff2a5f;
             --accent-gold: #ffcc00;
-            --dark-bg: #0b0b14;
-            --card-bg: #161625;
-            --border-glow: #3a3a5c;
+            --neon-cyan: #00ffcc;
+            --dark-bg: #080a14;
+            --card-bg: rgba(18, 20, 36, 0.88);
+            --border-glow: #384068;
         }
         * {
             box-sizing: border-box;
@@ -35,28 +36,38 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-start;
-            background: radial-gradient(circle at 70% 50%, rgba(26, 26, 46, 0.96) 0%, rgba(10, 10, 15, 0.99) 80%);
+            background: radial-gradient(circle at 75% 45%, rgba(20, 24, 48, 0.82) 0%, rgba(8, 10, 20, 0.94) 75%);
+            backdrop-filter: blur(8px);
             z-index: 10;
             padding: 40px 60px;
+        }
+        #main-menu.screen {
+            background: linear-gradient(95deg, rgba(16, 20, 44, 0.88) 0%, rgba(22, 28, 60, 0.56) 42%, rgba(16, 20, 44, 0.04) 100%);
+            backdrop-filter: none;
         }
         .hidden {
             display: none !important;
         }
         .hero-banner-title {
-            font-size: 3.8rem;
+            font-size: 4.2rem;
             font-weight: 900;
             font-style: italic;
             letter-spacing: 2px;
             text-transform: uppercase;
-            text-shadow: 0 0 20px rgba(255, 42, 95, 0.6);
+            color: #fff;
+            -webkit-text-stroke: 2.5px #0c0e1c;
+            text-shadow: 5px 5px 0 #ff2a5f, 9px 9px 0 #0c0e1c;
             margin: 0;
         }
         .hero-banner-subtitle {
-            font-size: 1.1rem;
-            color: var(--accent-gold);
+            font-size: 1.05rem;
+            color: #ffea55;
+            font-weight: 900;
+            font-style: italic;
             text-transform: uppercase;
             letter-spacing: 4px;
-            margin-bottom: 35px;
+            margin: 6px 0 24px;
+            text-shadow: 2px 2px 0 #0c0e1c;
         }
         .menu-nav-list {
             display: flex;
@@ -65,25 +76,27 @@
             width: 340px;
         }
         .menu-btn {
-            background: linear-gradient(135deg, #1f1f35 0%, #2b2b45 100%);
-            border: none;
-            border-left: 6px solid var(--primary-red);
+            background: linear-gradient(135deg, #252b54 0%, #343d72 100%);
+            border: 3px solid #0c0e1c;
+            border-left: 8px solid var(--primary-red);
             color: #fff;
             padding: 15px 24px;
             font-size: 1.15rem;
-            font-weight: 800;
+            font-weight: 900;
+            font-style: italic;
             text-align: left;
             text-transform: uppercase;
             cursor: pointer;
-            letter-spacing: 1px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            transition: transform 0.15s, background 0.15s, border-color 0.15s;
-            clip-path: polygon(0 0, 95% 0, 100% 100%, 0 100%);
+            letter-spacing: 1.2px;
+            box-shadow: 5px 5px 0 #0c0e1c;
+            transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+            clip-path: polygon(0 0, 96% 0, 100% 100%, 0 100%);
         }
         .menu-btn:hover {
-            transform: translateX(8px);
-            background: linear-gradient(135deg, var(--primary-red), #ff4b2b);
-            border-left-color: var(--accent-gold);
+            transform: translate(6px, -2px);
+            background: linear-gradient(135deg, var(--primary-red), #ff6b2b);
+            border-left-color: #ffea55;
+            box-shadow: 8px 7px 0 #0c0e1c;
         }
         .back-btn {
             background: #252538;
@@ -313,24 +326,71 @@
             top: 20px;
             left: 20px;
             z-index: 15;
-            background: rgba(0, 0, 0, 0.75);
-            padding: 14px 18px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            line-height: 1.6;
+            background: rgba(18, 22, 46, 0.90);
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: 3px solid #0c0e1c;
+            border-left: 7px solid #ff2a5f;
+            box-shadow: 5px 5px 0 #0c0e1c;
+            line-height: 1.65;
+            min-width: 210px;
+            font-style: italic;
         }
-        #debug-bar {
+        #hud-mode {
+            color: #ffea55;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        #crosshair {
             position: fixed;
-            bottom: 12px;
+            top: 50%;
+            left: 50%;
+            width: 26px;
+            height: 26px;
+            transform: translate(-50%, -50%);
+            z-index: 12;
+            pointer-events: none;
+            transition: transform 0.06s ease-out;
+        }
+        #crosshair.firing {
+            transform: translate(-50%, -50%) scale(1.38);
+        }
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: #ffffff;
+            box-shadow: 0 0 0 1.5px #0c0e1c, 0 0 8px rgba(0, 255, 204, 0.85);
+        }
+        #crosshair::before {
             left: 12px;
-            z-index: 9999;
-            background: rgba(15, 15, 25, 0.92);
-            border: 1px solid #00ffcc;
-            color: #00ffcc;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 0.9rem;
+            top: 0;
+            width: 2px;
+            height: 26px;
+        }
+        #crosshair::after {
+            top: 12px;
+            left: 0;
+            width: 26px;
+            height: 2px;
+        }
+        #speed-lines {
+            position: fixed;
+            inset: 0;
+            z-index: 11;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.16s ease-out;
+            background: repeating-conic-gradient(
+                from 0deg at 50% 50%,
+                rgba(255, 255, 255, 0.13) 0deg 1.5deg,
+                transparent 1.5deg 11deg
+            );
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 56%, black 96%);
+            mask-image: radial-gradient(circle at 50% 50%, transparent 56%, black 96%);
+        }
+        #speed-lines.active {
+            opacity: 1;
         }
     </style>
 </head>
@@ -339,7 +399,7 @@
     <!-- Main Menu -->
     <div id="main-menu" class="screen">
         <div class="hero-banner-title">Stickman Rivals</div>
-        <div class="hero-banner-subtitle">Brawl Arena Season 1</div>
+        <div class="hero-banner-subtitle">3D Brawl Arena • Season 1</div>
         <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
             <button type="button" class="menu-btn" id="btn-play">Play Now!</button>
@@ -429,7 +489,7 @@
         <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
         <div style="background:#161625; padding:25px; border-radius:10px; width:50vw; border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
             <p><b>Move:</b> W A S D | <b>Aim:</b> Mouse</p>
-            <p><b>Fire Weapon:</b> Left Click | <b>Jump:</b> Right Click | <b>Special:</b> Left Shift</p>
+            <p><b>Fire / Melee:</b> Left Click | <b>Jump:</b> Space or Right Click | <b>Reload:</b> R</p>
         </div>
     </div>
 
@@ -438,9 +498,12 @@
         <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
         <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span></div>
         <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
-        <div><b>Coins:</b> <span class="coin-amount" style="color:var(--accent-gold); font-weight:800;">1,500</span></div>
         <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
     </div>
+
+    <!-- Anime Speed Lines & Crosshair -->
+    <div id="speed-lines"></div>
+    <div id="crosshair" class="hidden"></div>
 
     <!-- Toast Notification -->
     <div id="toast"></div>
@@ -448,14 +511,9 @@
     <!-- 3D Canvas -->
     <div id="canvas-container"></div>
 
-    <!-- Live Click Verification Bar -->
-    <div id="debug-bar">Status: Ready — click any button to test</div>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const debugBar = document.getElementById('debug-bar');
         function logStatus(msg) {
-            debugBar.textContent = 'Status: ' + msg;
             console.log(msg);
         }
 
@@ -472,7 +530,7 @@
         // ============================================================
         // 1. ITEM CATALOG & PERSISTENT PLAYER STATE
         // ============================================================
-        const SAVE_KEY = 'stickman_brawlers_save_v1';
+        const SAVE_KEY = 'stickman_brawlers_save_v2';
         const CATEGORIES = ['hats', 'weapons', 'shirts', 'pants'];
         const PALETTES = [
             { name: 'Crimson', color: '#ff2a5f', accent: '#ffcc00' },
@@ -569,10 +627,10 @@
                     pants: CATALOG.pants.filter(x => x.starter).map(x => x.id)
                 },
                 equipped: {
-                    hats: 'hats-1',
+                    hats: null,
                     weapons: 'weapons-1',
-                    shirts: 'shirts-1',
-                    pants: 'pants-1'
+                    shirts: null,
+                    pants: null
                 }
             };
         }
@@ -635,6 +693,9 @@
         function openScreen(screenId, label) {
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.add('hidden');
+            document.getElementById('crosshair').classList.add('hidden');
+            document.getElementById('speed-lines').classList.remove('active');
+            isFiring = false;
             gameActive = false;
             currentScreen = screenId;
 
@@ -697,123 +758,195 @@
             if (iconCache[item.id]) return iconCache[item.id];
 
             const canvas = document.createElement('canvas');
-            canvas.width = 80;
-            canvas.height = 80;
+            canvas.width = 96;
+            canvas.height = 96;
             const ctx = canvas.getContext('2d');
 
-            ctx.fillStyle = '#141422';
-            ctx.fillRect(0, 0, 80, 80);
+            // Subtle radial anime spotlight card backdrop
+            const bg = ctx.createRadialGradient(48, 48, 8, 48, 48, 56);
+            bg.addColorStop(0, '#222746');
+            bg.addColorStop(1, '#111322');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 96, 96);
 
             ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            const ink = '#0b0d19';
+
+            function fillStroke(fillColor, lw = 2.5) {
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = lw;
+                ctx.stroke();
+            }
+
             if (item.category === 'hats') {
                 if (item.style === 'crown') {
-                    ctx.fillStyle = item.color;
                     ctx.beginPath();
-                    ctx.moveTo(18, 56);
-                    ctx.lineTo(18, 28);
-                    ctx.lineTo(30, 40);
-                    ctx.lineTo(40, 22);
-                    ctx.lineTo(50, 40);
-                    ctx.lineTo(62, 28);
-                    ctx.lineTo(62, 56);
+                    ctx.moveTo(18, 66); ctx.lineTo(18, 34); ctx.lineTo(31, 46);
+                    ctx.lineTo(40, 26); ctx.lineTo(48, 44); ctx.lineTo(56, 26);
+                    ctx.lineTo(65, 46); ctx.lineTo(78, 34); ctx.lineTo(78, 66);
                     ctx.closePath();
-                    ctx.fill();
+                    fillStroke(item.color);
                     ctx.fillStyle = item.accent;
-                    ctx.fillRect(18, 50, 44, 6);
+                    ctx.fillRect(20, 56, 56, 8);
+                    ctx.strokeRect(20, 56, 56, 8);
+                    [30, 48, 66].forEach(gx => {
+                        ctx.beginPath(); ctx.arc(gx, 60, 3, 0, Math.PI * 2); fillStroke('#fff', 1.5);
+                    });
                 } else if (item.style === 'tophat') {
-                    ctx.fillStyle = item.color;
-                    ctx.fillRect(24, 18, 32, 34);
-                    ctx.fillRect(14, 50, 52, 7);
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(24, 43, 32, 6);
+                    ctx.beginPath(); ctx.rect(28, 18, 40, 42); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(28, 48, 40, 9); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.rect(43, 47, 10, 11); fillStroke('#ffd633', 2);
+                    ctx.beginPath(); ctx.roundRect(14, 58, 68, 9, 4); fillStroke(item.color);
                 } else if (item.style === 'wizard') {
-                    ctx.fillStyle = item.color;
                     ctx.beginPath();
-                    ctx.moveTo(40, 14);
-                    ctx.lineTo(60, 54);
-                    ctx.lineTo(20, 54);
+                    ctx.moveTo(56, 14); ctx.lineTo(72, 62); ctx.lineTo(24, 62);
                     ctx.closePath();
-                    ctx.fill();
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(12, 52, 56, 6);
+                    fillStroke(item.color);
+                    ctx.beginPath(); ctx.ellipse(48, 64, 34, 8, 0, 0, Math.PI * 2); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(28, 53, 40, 8); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.arc(48, 57, 4, 0, Math.PI * 2); fillStroke('#fff', 1.5);
                 } else if (item.style === 'halo') {
-                    ctx.strokeStyle = item.color;
-                    ctx.lineWidth = 6;
-                    ctx.beginPath();
-                    ctx.ellipse(40, 40, 22, 10, 0, 0, Math.PI * 2);
-                    ctx.stroke();
+                    ctx.strokeStyle = ink; ctx.lineWidth = 12;
+                    ctx.beginPath(); ctx.ellipse(48, 48, 28, 11, 0, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeStyle = item.color; ctx.lineWidth = 7;
+                    ctx.beginPath(); ctx.ellipse(48, 48, 28, 11, 0, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeStyle = item.accent; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.ellipse(48, 48, 28, 11, 0, 0, Math.PI * 2); ctx.stroke();
                 } else if (item.style === 'horns') {
-                    ctx.fillStyle = item.color;
+                    // Curved devil/dragon horns
                     ctx.beginPath();
-                    ctx.moveTo(22, 52); ctx.lineTo(14, 20); ctx.lineTo(34, 44); ctx.fill();
+                    ctx.moveTo(22, 64); ctx.quadraticCurveTo(10, 38, 26, 20);
+                    ctx.quadraticCurveTo(26, 40, 40, 56); ctx.closePath();
+                    fillStroke(item.color);
                     ctx.beginPath();
-                    ctx.moveTo(58, 52); ctx.lineTo(66, 20); ctx.lineTo(46, 44); ctx.fill();
+                    ctx.moveTo(74, 64); ctx.quadraticCurveTo(86, 38, 70, 20);
+                    ctx.quadraticCurveTo(70, 40, 56, 56); ctx.closePath();
+                    fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(21, 56, 18, 7, 3); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.roundRect(57, 56, 18, 7, 3); fillStroke(item.accent, 2);
+                } else if (item.style === 'helmet') {
+                    ctx.beginPath(); ctx.arc(48, 50, 26, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(72, 66); ctx.lineTo(24, 66); ctx.closePath();
+                    fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(30, 42, 40, 14, 5); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.rect(44, 20, 8, 16); fillStroke(item.accent, 2);
+                } else if (item.style === 'beanie') {
+                    ctx.beginPath(); ctx.arc(48, 56, 25, Math.PI, 0); ctx.closePath(); fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(20, 54, 56, 12, 5); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.arc(48, 28, 9, 0, Math.PI * 2); fillStroke(item.accent);
                 } else {
-                    ctx.fillStyle = item.color;
-                    ctx.beginPath();
-                    ctx.arc(40, 48, 21, Math.PI, 0, false);
-                    ctx.fill();
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(16, 46, 48, 6);
+                    // Baseball Cap with curved front bill
+                    ctx.beginPath(); ctx.arc(42, 56, 24, Math.PI, 0); ctx.closePath(); fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(44, 52, 36, 9, 4); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.arc(42, 31, 4, 0, Math.PI * 2); fillStroke(item.accent, 2);
                 }
             } else if (item.category === 'weapons') {
-                ctx.translate(40, 40);
-                ctx.rotate(-Math.PI / 4);
+                ctx.translate(48, 48);
+                ctx.rotate(-0.45);
                 if (item.style === 'blade') {
-                    ctx.fillStyle = item.color;
-                    ctx.fillRect(-4, -28, 8, 40);
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(-12, 10, 24, 5);
-                    ctx.fillStyle = '#444';
-                    ctx.fillRect(-3, 15, 6, 12);
+                    // Energy Katana
+                    ctx.beginPath(); ctx.rect(-34, -4, 16, 8); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(-18, -11, 5, 22); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(28, -5); ctx.lineTo(38, 0); ctx.lineTo(28, 5); ctx.lineTo(-13, 5); ctx.closePath();
+                    fillStroke(item.color);
                 } else if (item.style === 'staff') {
-                    ctx.fillStyle = '#666';
-                    ctx.fillRect(-3, -18, 6, 44);
-                    ctx.fillStyle = item.color;
-                    ctx.beginPath();
-                    ctx.arc(0, -20, 10, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.beginPath(); ctx.rect(-34, -3, 52, 6); fillStroke('#3c4362');
+                    ctx.beginPath(); ctx.arc(24, 0, 12, Math.PI * 0.55, Math.PI * 1.45);
+                    ctx.strokeStyle = item.accent; ctx.lineWidth = 4; ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(26, -10); ctx.lineTo(36, 0); ctx.lineTo(26, 10); ctx.lineTo(16, 0); ctx.closePath();
+                    fillStroke(item.color);
                 } else if (item.style === 'cannon') {
-                    ctx.fillStyle = '#555';
-                    ctx.fillRect(-8, -24, 16, 36);
-                    ctx.fillStyle = item.color;
-                    ctx.fillRect(-10, -26, 20, 8);
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(-6, 10, 12, 12);
+                    ctx.beginPath(); ctx.roundRect(-28, -12, 52, 24, 5); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(22, -15, 11, 30); fillStroke('#8894b8');
+                    ctx.beginPath(); ctx.rect(-6, -13, 6, 26); fillStroke(item.color, 2);
+                    ctx.beginPath(); ctx.rect(8, -13, 6, 26); fillStroke(item.color, 2);
+                    ctx.beginPath(); ctx.rect(-14, 10, 9, 14); fillStroke('#2e334a');
+                } else if (item.style === 'rifle') {
+                    ctx.beginPath(); ctx.rect(-36, -5, 16, 12); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(-20, -8, 34, 13); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(-16, -6, 28, 5); fillStroke(item.color, 1.8);
+                    ctx.beginPath(); ctx.rect(14, -5, 24, 6); fillStroke('#8894b8');
+                    ctx.beginPath(); ctx.rect(-8, -16, 20, 7); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(-4, 5, 8, 15); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(-20, 5, 7, 13); fillStroke('#2e334a');
+                } else if (item.style === 'smg') {
+                    ctx.beginPath(); ctx.rect(-24, -8, 38, 14); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(-18, -5, 24, 5); fillStroke(item.color, 1.8);
+                    ctx.beginPath(); ctx.rect(14, -5, 16, 6); fillStroke('#8894b8');
+                    ctx.beginPath(); ctx.rect(-2, 6, 8, 17); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(-20, 6, 8, 14); fillStroke('#2e334a');
                 } else {
-                    ctx.fillStyle = '#666';
-                    ctx.fillRect(-5, -24, 10, 38);
-                    ctx.fillStyle = item.color;
-                    ctx.fillRect(-6, -24, 12, 12);
-                    ctx.fillStyle = item.accent;
-                    ctx.fillRect(-9, 10, 18, 10);
+                    // Blaster Pistol
+                    ctx.beginPath(); ctx.roundRect(-22, -10, 40, 14, 4); fillStroke('#2e334a');
+                    ctx.beginPath(); ctx.rect(-16, -9, 30, 5); fillStroke(item.color, 1.8);
+                    ctx.beginPath(); ctx.rect(18, -7, 10, 8); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(-18, 4, 10, 17); fillStroke('#2e334a');
                 }
             } else if (item.category === 'shirts') {
-                ctx.fillStyle = item.color;
-                ctx.fillRect(20, 22, 40, 40);
-                ctx.fillRect(11, 22, 10, 18);
-                ctx.fillRect(59, 22, 10, 18);
-                ctx.fillStyle = item.accent;
-                if (item.style === 'jacket' || item.style === 'armor') {
-                    ctx.fillRect(37, 22, 6, 40);
+                if (item.style === 'cape') {
+                    ctx.beginPath(); ctx.moveTo(28, 22); ctx.lineTo(68, 22); ctx.lineTo(78, 78); ctx.lineTo(18, 78); ctx.closePath();
+                    fillStroke(item.accent);
+                    ctx.beginPath(); ctx.roundRect(30, 24, 36, 42, 4); fillStroke(item.color);
+                    ctx.beginPath(); ctx.arc(48, 26, 7, 0, Math.PI * 2); fillStroke('#ffd633', 2);
+                } else if (item.style === 'vest') {
+                    ctx.beginPath(); ctx.roundRect(26, 22, 44, 52, 6); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(32, 22, 10, 12); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(54, 22, 10, 12); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.roundRect(31, 46, 14, 16, 3); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.roundRect(51, 46, 14, 16, 3); fillStroke(item.accent, 2);
+                } else if (item.style === 'hoodie') {
+                    ctx.beginPath(); ctx.arc(48, 28, 16, Math.PI, 0); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.roundRect(24, 28, 48, 46, 6); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(14, 30, 12, 28); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(70, 30, 12, 28); fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(33, 52, 30, 15, 4); fillStroke(item.accent, 2);
+                } else if (item.style === 'armor') {
+                    ctx.beginPath(); ctx.roundRect(26, 26, 44, 48, 6); fillStroke(item.color);
+                    ctx.beginPath(); ctx.roundRect(12, 24, 18, 16, 5); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.roundRect(66, 24, 18, 16, 5); fillStroke(item.accent);
+                    ctx.beginPath(); ctx.arc(48, 46, 10, 0, Math.PI * 2); fillStroke(item.accent);
+                } else if (item.style === 'jacket') {
+                    ctx.beginPath(); ctx.roundRect(24, 24, 48, 50, 5); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(14, 26, 12, 30); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(70, 26, 12, 30); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(44, 24, 8, 50); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.moveTo(34, 24); ctx.lineTo(48, 36); ctx.lineTo(62, 24); ctx.closePath(); fillStroke(item.accent, 2);
                 } else {
-                    ctx.beginPath();
-                    ctx.arc(40, 42, 8, 0, Math.PI * 2);
-                    ctx.fill();
+                    // Classic Tee
+                    ctx.beginPath(); ctx.roundRect(26, 24, 44, 50, 5); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(14, 24, 14, 20); fillStroke(item.color);
+                    ctx.beginPath(); ctx.rect(68, 24, 14, 20); fillStroke(item.color);
+                    ctx.beginPath(); ctx.arc(48, 48, 10, 0, Math.PI * 2); fillStroke(item.accent, 2);
                 }
             } else if (item.category === 'pants') {
-                ctx.fillStyle = item.color;
-                ctx.fillRect(23, 18, 34, 16);
-                ctx.fillRect(24, 34, 13, item.style === 'shorts' ? 16 : 30);
-                ctx.fillRect(43, 34, 13, item.style === 'shorts' ? 16 : 30);
-                ctx.fillStyle = item.accent;
-                ctx.fillRect(23, 18, 34, 5);
+                const legH = item.style === 'shorts' ? 24 : 44;
+                ctx.beginPath(); ctx.rect(26, 20, 44, 16); fillStroke(item.color);
+                ctx.beginPath(); ctx.rect(27, 34, 17, legH); fillStroke(item.color);
+                ctx.beginPath(); ctx.rect(52, 34, 17, legH); fillStroke(item.color);
+                ctx.beginPath(); ctx.rect(26, 20, 44, 7); fillStroke(item.accent, 2);
+                if (item.style === 'cargo') {
+                    ctx.beginPath(); ctx.rect(23, 42, 7, 14); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(66, 42, 7, 14); fillStroke(item.accent, 2);
+                } else if (item.style === 'striped') {
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(29, 34, 4, legH);
+                    ctx.fillRect(63, 34, 4, legH);
+                } else if (item.style === 'greaves' || item.style === 'cyber') {
+                    ctx.beginPath(); ctx.roundRect(27, 50, 17, 14, 3); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.roundRect(52, 50, 17, 14, 3); fillStroke(item.accent, 2);
+                } else if (item.style === 'joggers') {
+                    ctx.beginPath(); ctx.rect(27, 72, 17, 6); fillStroke(item.accent, 2);
+                    ctx.beginPath(); ctx.rect(52, 72, 17, 6); fillStroke(item.accent, 2);
+                }
             }
             ctx.restore();
 
             ctx.fillStyle = 'rgba(255,255,255,0.75)';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.fillText('#' + item.index, 5, 13);
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('#' + item.index, 6, 15);
 
             const url = canvas.toDataURL();
             iconCache[item.id] = url;
@@ -959,8 +1092,59 @@
         }
 
         // ============================================================
-        // 4. SHARED 3D STICKMAN RIG & EQUIPMENT BUILDER
+        // 4. ANIME CEL-SHADING HELPERS & SHARED 3D STICKMAN RIG
         // ============================================================
+        let _toonGradientMap = null;
+        let _inkOutlineMat = null;
+        let _inkEdgeMat = null;
+
+        function getToonGradientMap() {
+            if (_toonGradientMap) return _toonGradientMap;
+            const data = new Uint8Array([115, 200, 255]);
+            const tex = new THREE.DataTexture(data, 3, 1, THREE.LuminanceFormat);
+            tex.minFilter = THREE.NearestFilter;
+            tex.magFilter = THREE.NearestFilter;
+            tex.needsUpdate = true;
+            _toonGradientMap = tex;
+            return tex;
+        }
+
+        function makeToonMat(color, emissive = 0x000000, emissiveIntensity = 0) {
+            return new THREE.MeshToonMaterial({
+                color,
+                emissive,
+                emissiveIntensity,
+                gradientMap: getToonGradientMap()
+            });
+        }
+
+        function getInkOutlineMat() {
+            if (!_inkOutlineMat) {
+                _inkOutlineMat = new THREE.MeshBasicMaterial({ color: 0x0c0e1c, side: THREE.BackSide });
+            }
+            return _inkOutlineMat;
+        }
+
+        function getInkEdgeMat() {
+            if (!_inkEdgeMat) {
+                _inkEdgeMat = new THREE.LineBasicMaterial({ color: 0x0c0e1c });
+            }
+            return _inkEdgeMat;
+        }
+
+        function addAnimeOutline(mesh, scale = 1.055) {
+            const outline = new THREE.Mesh(mesh.geometry, getInkOutlineMat());
+            outline.scale.setScalar(scale);
+            mesh.add(outline);
+            return mesh;
+        }
+
+        function addAnimeEdges(mesh) {
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), getInkEdgeMat());
+            mesh.add(edges);
+            return mesh;
+        }
+
         function clearGroup(group) {
             while (group.children.length > 0) {
                 group.remove(group.children[0]);
@@ -969,67 +1153,133 @@
 
         function createStickmanRig() {
             const root = new THREE.Group();
-            const stickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+            // Anime cel-shaded golden-yellow stickman with bold ink outlines
+            const skinMat = makeToonMat(0xffd02b, 0xd95800, 0.20);
+            const shoeMat = makeToonMat(0xffb71c, 0xc94a00, 0.18);
 
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 16), stickMat);
-            head.position.y = 3.8;
-            root.add(head);
+            const body = new THREE.Group();
+            body.scale.set(1.35, 1.35, 1.35);
+            root.add(body);
+
+            // 1. Head sitting right on top of the thick center line
+            const head = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.50, 28, 28), skinMat), 1.07);
+            head.position.y = 3.56;
+            head.castShadow = true;
+            body.add(head);
 
             const hatMount = new THREE.Group();
-            hatMount.position.set(0, 4.35, 0);
-            root.add(hatMount);
+            hatMount.position.set(0, 3.96, 0);
+            hatMount.scale.set(0.75, 0.75, 0.75);
+            body.add(hatMount);
 
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.0, 8), stickMat);
-            torso.position.y = 2.4;
-            root.add(torso);
+            // 2. Shorter, thicker smooth 3D middle torso (with rounded top & bottom caps)
+            const torsoLine = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.25, 1.12, 24), skinMat), 1.07);
+            torsoLine.position.y = 2.48;
+            torsoLine.castShadow = true;
+            const torsoTopCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), skinMat), 1.07);
+            torsoTopCap.position.y = 3.04;
+            const torsoBotCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.255, 20, 16), skinMat), 1.07);
+            torsoBotCap.position.y = 1.92;
+            body.add(torsoLine, torsoTopCap, torsoBotCap);
 
             const shirtMount = new THREE.Group();
-            shirtMount.position.set(0, 2.45, 0);
-            root.add(shirtMount);
+            shirtMount.position.set(0, 2.52, 0);
+            body.add(shirtMount);
 
             const pantsHipMount = new THREE.Group();
-            pantsHipMount.position.set(0, 1.45, 0);
-            root.add(pantsHipMount);
+            pantsHipMount.position.set(0, 1.94, 0);
+            body.add(pantsHipMount);
 
-            const leftLeg = new THREE.Group();
-            leftLeg.position.set(-0.4, 1.4, 0);
-            const llMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
-            llMesh.position.y = -0.8;
-            leftLeg.add(llMesh);
-            const leftLegMount = new THREE.Group();
-            leftLeg.add(leftLegMount);
-            root.add(leftLeg);
+            // 3. Straight articulated legs sprouting cleanly from the hips
+            function buildLeg(sign) {
+                const hip = new THREE.Group();
+                hip.position.set(sign * 0.17, 1.92, 0);
+                hip.rotation.z = 0; // Clean straight vertical legs
 
-            const rightLeg = new THREE.Group();
-            rightLeg.position.set(0.4, 1.4, 0);
-            const rlMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
-            rlMesh.position.y = -0.8;
-            rightLeg.add(rlMesh);
-            const rightLegMount = new THREE.Group();
-            rightLeg.add(rightLegMount);
-            root.add(rightLeg);
+                const thigh = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.14, 0.94, 18), skinMat), 1.08);
+                thigh.position.y = -0.47;
+                thigh.castShadow = true;
+                hip.add(thigh);
 
-            const leftArm = new THREE.Group();
-            leftArm.position.set(-0.5, 3.1, 0);
-            const laMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
-            laMesh.position.y = -0.75;
-            leftArm.add(laMesh);
-            root.add(leftArm);
+                const thighMount = new THREE.Group();
+                hip.add(thighMount);
 
-            const rightArm = new THREE.Group();
-            rightArm.position.set(0.5, 3.1, 0);
-            const raMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
-            raMesh.position.y = -0.75;
-            rightArm.add(raMesh);
+                // Knee joint pivot
+                const knee = new THREE.Group();
+                knee.position.y = -0.94;
 
+                const kneeJoint = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), skinMat), 1.08);
+                const shin = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.125, 0.90, 18), skinMat), 1.08);
+                shin.position.y = -0.45;
+                shin.castShadow = true;
+
+                // Forward-facing rounded stickman foot
+                const foot = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), shoeMat), 1.08);
+                foot.scale.set(1.0, 0.66, 1.80);
+                foot.position.set(0, -0.92, -0.12);
+                foot.castShadow = true;
+
+                const shinMount = new THREE.Group();
+                knee.add(kneeJoint, shin, foot, shinMount);
+                hip.add(knee);
+
+                return { hip, knee, thighMount, shinMount };
+            }
+
+            const lLeg = buildLeg(-1);
+            const rLeg = buildLeg(1);
+            body.add(lLeg.hip, rLeg.hip);
+
+            // 4. Medium thicker articulated arms sprouting out of the top of the thicker middle
+            function buildArm(sign) {
+                const shoulder = new THREE.Group();
+                shoulder.position.set(sign * 0.16, 2.96, 0);
+                shoulder.rotation.z = sign * 0.30;
+
+                const shJoint = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), skinMat), 1.08);
+                const upper = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.62, 18), skinMat), 1.08);
+                upper.position.y = -0.31;
+                upper.castShadow = true;
+                shoulder.add(shJoint, upper);
+
+                // Elbow joint pivot
+                const elbow = new THREE.Group();
+                elbow.position.y = -0.62;
+
+                const elJoint = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), skinMat), 1.08);
+                const forearm = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.115, 0.58, 18), skinMat), 1.08);
+                forearm.position.y = -0.29;
+                forearm.castShadow = true;
+
+                const hand = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), skinMat), 1.08);
+                hand.position.y = -0.60;
+                hand.castShadow = true;
+
+                elbow.add(elJoint, forearm, hand);
+                shoulder.add(elbow);
+
+                return { shoulder, elbow };
+            }
+
+            const lArm = buildArm(-1);
+            const rArm = buildArm(1);
+            body.add(lArm.shoulder, rArm.shoulder);
+
+            // Weapon mounted in right hand
             const weaponMount = new THREE.Group();
-            weaponMount.position.set(0, -1.2, -0.5);
-            rightArm.add(weaponMount);
-            root.add(rightArm);
+            weaponMount.position.set(0, -0.60, 0);
+            weaponMount.rotation.x = -Math.PI / 2;
+            rArm.elbow.add(weaponMount);
 
             return {
-                root, leftLeg, rightLeg, leftArm, rightArm,
-                hatMount, weaponMount, shirtMount, pantsHipMount, leftLegMount, rightLegMount
+                root, body,
+                leftLeg: lLeg.hip, rightLeg: rLeg.hip,
+                leftKnee: lLeg.knee, rightKnee: rLeg.knee,
+                leftArm: lArm.shoulder, rightArm: rArm.shoulder,
+                leftElbow: lArm.elbow, rightElbow: rArm.elbow,
+                hatMount, weaponMount, shirtMount, pantsHipMount,
+                leftLegMount: lLeg.thighMount, rightLegMount: rLeg.thighMount,
+                leftShinMount: lLeg.shinMount, rightShinMount: rLeg.shinMount
             };
         }
 
@@ -1042,180 +1292,385 @@
             clearGroup(rig.pantsHipMount);
             clearGroup(rig.leftLegMount);
             clearGroup(rig.rightLegMount);
+            if (rig.leftShinMount) clearGroup(rig.leftShinMount);
+            if (rig.rightShinMount) clearGroup(rig.rightShinMount);
 
-            // --- HAT ---
+            // Helper for crisp thin black ink seam lines separating gear from the body
+            const inkSeamMat = new THREE.MeshBasicMaterial({ color: 0x0b0d19 });
+            function makeInkRing(radius, thickness = 0.026, y = 0) {
+                const r = new THREE.Mesh(new THREE.TorusGeometry(radius, thickness, 8, 28), inkSeamMat);
+                r.rotation.x = Math.PI / 2;
+                r.position.y = y;
+                return r;
+            }
+
+            // --- DETAILED 3D HATS ---
             const hat = equipped.hats ? ITEM_BY_ID[equipped.hats] : null;
             if (hat) {
-                const mainMat = new THREE.MeshStandardMaterial({ color: hat.color, roughness: 0.35, metalness: 0.25 });
-                const accMat = new THREE.MeshStandardMaterial({ color: hat.accent, emissive: hat.accent, emissiveIntensity: 0.3 });
+                const mainMat = makeToonMat(hat.color);
+                const accMat = makeToonMat(hat.accent, hat.accent, 0.25);
+                const gemMat = makeToonMat(0xffffff, 0xffffff, 0.55);
 
                 if (hat.style === 'crown') {
-                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.58, 0.35, 12), mainMat);
-                    band.position.y = 0.2;
-                    rig.hatMount.add(band);
-                    for (let i = 0; i < 5; i++) {
-                        const angle = (i / 5) * Math.PI * 2;
-                        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.42, 6), accMat);
-                        spike.position.set(Math.cos(angle) * 0.52, 0.52, Math.sin(angle) * 0.52);
-                        rig.hatMount.add(spike);
+                    const innerCap = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), makeToonMat(0x5a1846));
+                    innerCap.position.y = 0.05;
+                    const band = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.60, 0.36, 16), mainMat));
+                    band.position.y = 0.18;
+                    rig.hatMount.add(innerCap, band, makeInkRing(0.61, 0.03, 0.01));
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i / 6) * Math.PI * 2;
+                        const spike = addAnimeEdges(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 6), mainMat));
+                        spike.position.set(Math.cos(angle) * 0.54, 0.56, Math.sin(angle) * 0.54);
+                        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), accMat);
+                        orb.position.set(Math.cos(angle) * 0.54, 0.80, Math.sin(angle) * 0.54);
+                        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), i % 2 === 0 ? accMat : gemMat);
+                        gem.position.set(Math.cos(angle) * 0.65, 0.18, Math.sin(angle) * 0.65);
+                        rig.hatMount.add(spike, orb, gem);
                     }
                 } else if (hat.style === 'tophat') {
-                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 16), mainMat);
-                    brim.position.y = 0.08;
-                    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.55, 0.95, 16), mainMat);
-                    top.position.y = 0.55;
-                    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.59, 0.59, 0.18, 16), accMat);
+                    const brim = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.10, 20), mainMat));
+                    brim.position.y = 0.06;
+                    const top = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.55, 1.05, 20), mainMat));
+                    top.position.y = 0.58;
+                    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.59, 0.57, 0.22, 20), accMat);
                     ribbon.position.y = 0.22;
-                    rig.hatMount.add(brim, top, ribbon);
+                    const buckle = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.08), makeToonMat(0xffd633)));
+                    buckle.position.set(0, 0.22, -0.58);
+                    rig.hatMount.add(brim, top, ribbon, buckle, makeInkRing(0.58, 0.028, 0.11));
                 } else if (hat.style === 'wizard') {
-                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.08, 16), accMat);
-                    brim.position.y = 0.08;
-                    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.45, 12), mainMat);
-                    cone.position.y = 0.8;
-                    rig.hatMount.add(brim, cone);
+                    const brim = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.18, 0.08, 20), mainMat));
+                    brim.position.y = 0.06;
+                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 0.20, 18), accMat);
+                    band.position.y = 0.18;
+                    const cone = addAnimeEdges(new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.55, 16), mainMat));
+                    cone.position.set(0, 0.92, 0.08);
+                    cone.rotation.x = 0.14;
+                    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), gemMat);
+                    star.position.set(0, 0.20, -0.68);
+                    rig.hatMount.add(brim, band, cone, star, makeInkRing(0.69, 0.028, 0.10));
                 } else if (hat.style === 'halo') {
-                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 10, 24), accMat);
+                    const ring = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.09, 12, 28), mainMat), 1.12);
                     ring.rotation.x = Math.PI / 2;
-                    ring.position.y = 0.55;
-                    rig.hatMount.add(ring);
+                    ring.position.y = 0.52;
+                    const inner = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.04, 8, 24), accMat);
+                    inner.rotation.x = Math.PI / 2;
+                    inner.position.y = 0.52;
+                    rig.hatMount.add(ring, inner);
                 } else if (hat.style === 'horns') {
-                    const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.75, 8), mainMat);
-                    hornL.position.set(-0.45, 0.35, 0);
-                    hornL.rotation.z = 0.45;
-                    const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.75, 8), mainMat);
-                    hornR.position.set(0.45, 0.35, 0);
-                    hornR.rotation.z = -0.45;
-                    rig.hatMount.add(hornL, hornR);
+                    [-1, 1].forEach(sign => {
+                        const base = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.14, 10), accMat));
+                        base.position.set(sign * 0.44, 0.06, 0);
+                        base.rotation.z = -sign * 0.45;
+                        const curve = new THREE.CatmullRomCurve3([
+                            new THREE.Vector3(sign * 0.44, 0.08, 0),
+                            new THREE.Vector3(sign * 0.68, 0.42, -0.05),
+                            new THREE.Vector3(sign * 0.56, 0.85, -0.14)
+                        ]);
+                        const horn = addAnimeOutline(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.13, 10, false), mainMat), 1.09);
+                        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.30, 10), mainMat);
+                        tip.position.set(sign * 0.52, 0.96, -0.16);
+                        tip.rotation.z = sign * 0.25;
+                        rig.hatMount.add(base, horn, tip);
+                    });
                 } else if (hat.style === 'helmet') {
-                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), mainMat);
-                    dome.position.y = -0.42;
-                    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.45), accMat);
-                    visor.position.set(0, -0.35, -0.58);
-                    rig.hatMount.add(dome, visor);
+                    // Smooth rounded sci-fi helmet (curved wrap-around visor, rounded fin crest, zero boxy cubes!)
+                    const dome = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.82, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.64), mainMat), 1.055);
+                    dome.position.y = -0.40;
+                    const rimLine = makeInkRing(0.75, 0.032, -0.74);
+                    const browLine = makeInkRing(0.82, 0.024, -0.20);
+                    // Curved wrap-around visor hugging the helmet front
+                    const visor = addAnimeOutline(new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.84, 0.83, 0.30, 20, 1, false, Math.PI * 0.68, Math.PI * 0.64),
+                        accMat
+                    ), 1.04);
+                    visor.position.y = -0.34;
+                    // Smooth rounded aero fin crest on top
+                    const crest = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), accMat), 1.07);
+                    crest.scale.set(0.26, 0.82, 1.55);
+                    crest.position.set(0, 0.36, 0.05);
+                    rig.hatMount.add(dome, rimLine, browLine, visor, crest);
                 } else if (hat.style === 'beanie') {
-                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mainMat);
-                    dome.position.y = -0.45;
-                    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), accMat);
-                    pom.position.y = 0.38;
-                    rig.hatMount.add(dome, pom);
+                    const dome = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.76, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mainMat), 1.06);
+                    dome.position.y = -0.40;
+                    const cuff = addAnimeEdges(new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.14, 10, 22), accMat));
+                    cuff.rotation.x = Math.PI / 2;
+                    cuff.position.y = -0.38;
+                    const rimLine = makeInkRing(0.74, 0.028, -0.49);
+                    const topSeam = makeInkRing(0.74, 0.022, -0.26);
+                    const pom = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), accMat), 1.09);
+                    pom.position.y = 0.44;
+                    rig.hatMount.add(dome, cuff, rimLine, topSeam, pom);
                 } else {
-                    // cap
-                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mainMat);
-                    dome.position.y = -0.42;
-                    const bill = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.75), accMat);
-                    bill.position.set(0, -0.35, -0.7);
-                    rig.hatMount.add(dome, bill);
+                    // Baseball Cap with crisp black ink rim line
+                    const dome = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.76, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), mainMat), 1.06);
+                    dome.position.y = -0.40;
+                    const rimLine = makeInkRing(0.76, 0.028, -0.40);
+                    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), accMat);
+                    btn.position.y = 0.36;
+                    const bill = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.09, 16, 1, false, -Math.PI * 0.4, Math.PI * 0.8), accMat));
+                    bill.position.set(0, -0.36, -0.52);
+                    bill.rotation.y = Math.PI;
+                    const patch = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.08), accMat));
+                    patch.position.set(0, -0.08, -0.72);
+                    rig.hatMount.add(dome, rimLine, btn, bill, patch);
                 }
             }
 
-            // --- WEAPON ---
+            // --- DETAILED 3D WEAPONS ---
             const weapon = equipped.weapons ? ITEM_BY_ID[equipped.weapons] : CATALOG.weapons[0];
             if (weapon) {
-                const wMat = new THREE.MeshStandardMaterial({ color: weapon.color, emissive: weapon.color, emissiveIntensity: 0.45 });
-                const accMat = new THREE.MeshStandardMaterial({ color: weapon.accent, metalness: 0.4, roughness: 0.3 });
-                const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2a38, metalness: 0.5, roughness: 0.4 });
+                const wMat = makeToonMat(weapon.color, weapon.color, 0.38);
+                const accMat = makeToonMat(weapon.accent, weapon.accent, 0.18);
+                const darkMat = makeToonMat(0x282d44);
+                const metalMat = makeToonMat(0x8894b8);
 
                 if (weapon.style === 'blade') {
-                    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 8), darkMat);
-                    hilt.rotation.x = Math.PI / 2;
-                    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.12), accMat);
-                    guard.position.z = -0.22;
-                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 2.2), wMat);
-                    blade.position.z = -1.35;
-                    rig.weaponMount.add(hilt, guard, blade);
+                    // Detailed Energy Katana / Sword
+                    const pommel = addAnimeEdges(new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 10), accMat));
+                    pommel.position.set(0, -0.24, 0);
+                    const grip = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.44, 10), darkMat));
+                    const guard = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.16), accMat));
+                    guard.position.set(0, 0.24, 0);
+                    const bladeCore = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.85, 0.20), wMat), 1.08);
+                    bladeCore.position.set(0, 1.18, 0);
+                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.38, 4), wMat), 1.08);
+                    tip.position.set(0, 2.28, 0);
+                    tip.rotation.y = Math.PI / 4;
+                    const swordGroup = new THREE.Group();
+                    swordGroup.add(pommel, grip, guard, bladeCore, tip);
+                    swordGroup.rotation.x = -Math.PI / 2 + 0.35; // Angled heroically forward
+                    rig.weaponMount.add(swordGroup);
                 } else if (weapon.style === 'staff') {
-                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 8), darkMat);
-                    rod.rotation.x = Math.PI / 2;
-                    rod.position.z = -0.8;
-                    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), wMat);
-                    orb.position.z = -2.3;
-                    rig.weaponMount.add(rod, orb);
+                    // Ornate Arc Staff with Crescent Prongs & Floating Energy Orb
+                    const shaft = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 2.8, 10), darkMat));
+                    shaft.rotation.x = Math.PI / 2;
+                    shaft.position.z = -0.65;
+                    const collar = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.10, 0.22, 10), accMat));
+                    collar.rotation.x = Math.PI / 2;
+                    collar.position.z = -1.95;
+                    const prongL = addAnimeEdges(new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.045, 8, 16, Math.PI * 0.9), accMat));
+                    prongL.position.set(0, 0, -2.25);
+                    prongL.rotation.y = Math.PI / 2;
+                    const orb = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.26), wMat), 1.12);
+                    orb.position.z = -2.30;
+                    rig.weaponMount.add(shaft, collar, prongL, orb);
                 } else if (weapon.style === 'cannon') {
-                    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 2.0, 12), darkMat);
-                    barrel.rotation.x = Math.PI / 2;
-                    barrel.position.z = -0.5;
-                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 16), wMat);
-                    ring.position.z = -1.4;
-                    rig.weaponMount.add(barrel, ring);
+                    // Heavy Shoulder-Style Plasma Cannon
+                    const grip = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.16), darkMat));
+                    grip.position.set(0, -0.18, 0.05);
+                    grip.rotation.x = 0.2;
+                    const tube = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 1.85, 14), darkMat));
+                    tube.rotation.x = Math.PI / 2;
+                    tube.position.set(0, 0.16, -0.42);
+                    const muzzle = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.34, 14), metalMat));
+                    muzzle.rotation.x = Math.PI / 2;
+                    muzzle.position.set(0, 0.16, -1.42);
+                    const coreRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.055, 8, 18), wMat);
+                    coreRing1.position.set(0, 0.16, -0.85);
+                    const coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.055, 8, 18), wMat);
+                    coreRing2.position.set(0, 0.16, -0.45);
+                    const rearCap = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.25, 0.24, 12), accMat));
+                    rearCap.rotation.x = Math.PI / 2;
+                    rearCap.position.set(0, 0.16, 0.56);
+                    rig.weaponMount.add(grip, tube, muzzle, coreRing1, coreRing2, rearCap);
                 } else if (weapon.style === 'rifle') {
-                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 2.4), darkMat);
-                    body.position.z = -0.6;
-                    const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 1.6), wMat);
-                    core.position.set(0, 0.05, -0.7);
-                    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), accMat);
+                    // Futuristic Laser Rifle with Stock, Mag, Barrel & Scope
+                    const grip = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.14), darkMat));
+                    grip.position.set(0, -0.14, 0.04);
+                    grip.rotation.x = 0.28;
+                    const stock = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.62), darkMat));
+                    stock.position.set(0, 0.06, 0.42);
+                    const receiver = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 1.15), darkMat));
+                    receiver.position.set(0, 0.12, -0.35);
+                    const mag = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.36, 0.18), accMat));
+                    mag.position.set(0, -0.14, -0.45);
+                    mag.rotation.x = -0.18;
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.08, 1.10), wMat);
+                    rail.position.set(0, 0.14, -0.55);
+                    const barrel = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.05, 10), metalMat));
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.14, -1.35);
+                    const scopeMount = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.18), darkMat);
+                    scopeMount.position.set(0, 0.28, -0.25);
+                    const scope = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.55, 10), accMat));
                     scope.rotation.x = Math.PI / 2;
-                    scope.position.set(0, 0.26, -0.4);
-                    rig.weaponMount.add(body, core, scope);
+                    scope.position.set(0, 0.36, -0.28);
+                    rig.weaponMount.add(grip, stock, receiver, mag, rail, barrel, scopeMount, scope);
+                } else if (weapon.style === 'smg') {
+                    // Compact Tactical Pulse SMG
+                    const grip = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.14), darkMat));
+                    grip.position.set(0, -0.12, 0.02);
+                    grip.rotation.x = 0.22;
+                    const body = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.85), darkMat));
+                    body.position.set(0, 0.12, -0.26);
+                    const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.55), wMat);
+                    pulse.position.set(0, 0.14, -0.32);
+                    const mag = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.42, 0.14), accMat));
+                    mag.position.set(0, -0.18, -0.38);
+                    mag.rotation.x = -0.25;
+                    const barrel = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.48, 10), metalMat));
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.13, -0.88);
+                    rig.weaponMount.add(grip, body, pulse, mag, barrel);
                 } else {
-                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 1.75), wMat);
-                    body.position.z = -0.2;
-                    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.4), accMat);
-                    tip.position.z = -1.1;
-                    rig.weaponMount.add(body, tip);
+                    // Sleek Sci-Fi Blaster Pistol
+                    const grip = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.16), darkMat));
+                    grip.position.set(0, -0.12, 0.02);
+                    grip.rotation.x = 0.28;
+                    const slide = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.78), darkMat));
+                    slide.position.set(0, 0.12, -0.24);
+                    const glowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.62), wMat);
+                    glowStrip.position.set(0, 0.17, -0.28);
+                    const nozzle = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.26, 10), accMat));
+                    nozzle.rotation.x = Math.PI / 2;
+                    nozzle.position.set(0, 0.12, -0.72);
+                    rig.weaponMount.add(grip, slide, glowStrip, nozzle);
                 }
             }
 
-            // --- SHIRT ---
+            // --- SMOOTH ROUNDED 3D SHIRTS (fitted to shorter, thicker middle + crisp thin black ink seams) ---
             const shirt = equipped.shirts ? ITEM_BY_ID[equipped.shirts] : null;
             if (shirt) {
-                const sMat = new THREE.MeshStandardMaterial({ color: shirt.color, roughness: 0.45 });
-                const aMat = new THREE.MeshStandardMaterial({ color: shirt.accent, emissive: shirt.accent, emissiveIntensity: 0.2 });
+                const sMat = makeToonMat(shirt.color);
+                const aMat = makeToonMat(shirt.accent, shirt.accent, 0.20);
 
-                const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 1.65, 12), sMat);
-                rig.shirtMount.add(chest);
+                // Smooth rounded shirt shell hugging the shorter, thicker torso
+                const chest = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.96, 24), sMat), 1.06);
+                const collarSeam = makeInkRing(0.32, 0.022, 0.48);
+                const hemSeam = makeInkRing(0.305, 0.024, -0.48);
+                rig.shirtMount.add(chest, collarSeam, hemSeam);
 
-                if (shirt.style === 'armor' || shirt.style === 'vest') {
-                    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.95, 0.72), aMat);
-                    plate.position.y = 0.15;
-                    rig.shirtMount.add(plate);
-                } else if (shirt.style === 'cape') {
-                    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 0.08), aMat);
-                    cape.position.set(0, -0.35, 0.48);
-                    cape.rotation.x = 0.16;
-                    rig.shirtMount.add(cape);
-                } else if (shirt.style === 'jacket' || shirt.style === 'hoodie') {
-                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.66, 0.88), aMat);
-                    rig.shirtMount.add(stripe);
-                    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 8, 16), aMat);
+                if (shirt.style === 'vest') {
+                    // Smooth rounded Tactical Vest with curved utility band & rounded pouches
+                    const band = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.325, 0.24, 22), aMat), 1.04);
+                    band.position.y = -0.18;
+                    const pouchL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), aMat), 1.08);
+                    pouchL.scale.set(1.0, 1.2, 0.65);
+                    pouchL.position.set(-0.15, -0.18, -0.30);
+                    const pouchR = pouchL.clone();
+                    pouchR.position.x = 0.15;
+                    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 10, 22), aMat);
                     collar.rotation.x = Math.PI / 2;
-                    collar.position.y = 0.82;
-                    rig.shirtMount.add(collar);
+                    collar.position.y = 0.46;
+                    rig.shirtMount.add(band, pouchL, pouchR, collar);
+                } else if (shirt.style === 'armor') {
+                    // Smooth rounded Sci-Fi Exo Armor with curved pauldrons & glowing orb core
+                    const chestPlate = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), sMat), 1.05);
+                    chestPlate.scale.set(1.02, 1.22, 0.92);
+                    chestPlate.position.y = 0.06;
+                    const pauldronL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 14), aMat), 1.07);
+                    pauldronL.position.set(-0.36, 0.36, 0);
+                    const pauldronR = pauldronL.clone();
+                    pauldronR.position.x = 0.36;
+                    const core = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), makeToonMat(shirt.accent, shirt.accent, 0.65)), 1.12);
+                    core.position.set(0, 0.10, -0.32);
+                    rig.shirtMount.add(chestPlate, pauldronL, pauldronR, core);
+                } else if (shirt.style === 'cape') {
+                    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.075, 10, 22), aMat);
+                    collar.rotation.x = Math.PI / 2;
+                    collar.position.y = 0.46;
+                    const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), makeToonMat(0xffd633));
+                    clasp.position.set(0, 0.44, -0.32);
+                    const cape = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.56, 1.75, 16, 1, true, -Math.PI * 0.35, Math.PI * 0.7), aMat), 1.04);
+                    cape.position.set(0, -0.36, 0.14);
+                    cape.rotation.x = 0.22;
+                    rig.shirtMount.add(collar, clasp, cape);
+                } else if (shirt.style === 'hoodie') {
+                    const hood = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), aMat), 1.07);
+                    hood.scale.set(1.0, 0.72, 1.12);
+                    hood.position.set(0, 0.44, 0.24);
+                    const pocket = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.32, 0.24, 18, 1, false, Math.PI * 0.72, Math.PI * 0.56), aMat), 1.04);
+                    pocket.position.y = -0.24;
+                    rig.shirtMount.add(hood, pocket);
+                } else if (shirt.style === 'jacket') {
+                    const collar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.18, 18, 1, true), aMat), 1.05);
+                    collar.position.y = 0.52;
+                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.96, 18, 1, false, Math.PI * 0.92, Math.PI * 0.16), aMat);
+                    const padL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), aMat), 1.08);
+                    padL.scale.set(1.1, 0.65, 1.1);
+                    padL.position.set(-0.32, 0.40, 0);
+                    const padR = padL.clone();
+                    padR.position.x = 0.32;
+                    rig.shirtMount.add(collar, stripe, padL, padR);
                 } else {
-                    const emblem = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.9, 12), aMat);
-                    emblem.rotation.x = Math.PI / 2;
-                    emblem.position.y = 0.18;
-                    rig.shirtMount.add(emblem);
+                    const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 10, 20), aMat);
+                    neckRing.rotation.x = Math.PI / 2;
+                    neckRing.position.y = 0.47;
+                    const emblem = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), aMat), 1.10);
+                    emblem.scale.set(1.0, 1.0, 0.35);
+                    emblem.position.set(0, 0.10, -0.31);
+                    rig.shirtMount.add(neckRing, emblem);
                 }
             }
 
-            // --- PANTS ---
+            // --- SMOOTH ROUNDED 3D PANTS (fitted to higher articulated legs + crisp thin black ink seams) ---
             const pants = equipped.pants ? ITEM_BY_ID[equipped.pants] : null;
             if (pants) {
-                const pMat = new THREE.MeshStandardMaterial({ color: pants.color, roughness: 0.5 });
-                const aMat = new THREE.MeshStandardMaterial({ color: pants.accent, emissive: pants.accent, emissiveIntensity: 0.2 });
+                const pMat = makeToonMat(pants.color);
+                const aMat = makeToonMat(pants.accent, pants.accent, 0.20);
 
-                const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 12), aMat);
-                rig.pantsHipMount.add(belt);
+                const belt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.30, 0.22, 22), aMat), 1.06);
+                const waistTopSeam = makeInkRing(0.315, 0.022, 0.11);
+                const waistBotSeam = makeInkRing(0.305, 0.022, -0.11);
+                const buckle = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), makeToonMat(0xffd633)), 1.12);
+                buckle.scale.set(1.3, 1.0, 0.5);
+                buckle.position.set(0, 0, -0.31);
+                rig.pantsHipMount.add(belt, waistTopSeam, waistBotSeam, buckle);
 
-                const legLen = pants.style === 'shorts' ? 0.85 : 1.5;
-                const legY = -legLen / 2;
-                const radius = (pants.style === 'greaves' || pants.style === 'cyber') ? 0.24 : 0.2;
+                const isShorts = pants.style === 'shorts';
+                const thighR = (pants.style === 'greaves' || pants.style === 'cyber') ? 0.19 : 0.175;
+                const thighLen = isShorts ? 0.64 : 0.92;
 
-                const lPant = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, legLen, 10), pMat);
-                lPant.position.y = legY;
-                rig.leftLegMount.add(lPant);
+                [rig.leftLegMount, rig.rightLegMount].forEach((mount, idx) => {
+                    const sign = idx === 0 ? -1 : 1;
+                    const legSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(thighR, thighR * 0.92, thighLen, 18), pMat), 1.06);
+                    legSleeve.position.y = -thighLen / 2;
+                    mount.add(legSleeve);
 
-                const rPant = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, legLen, 10), pMat);
-                rPant.position.y = legY;
-                rig.rightLegMount.add(rPant);
+                    if (isShorts) {
+                        mount.add(makeInkRing(thighR * 0.93, 0.020, -thighLen));
+                    }
 
-                if (pants.style === 'greaves' || pants.style === 'cyber' || pants.style === 'striped') {
-                    const lBand = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, 0.25, 10), aMat);
-                    lBand.position.y = legY - 0.25;
-                    rig.leftLegMount.add(lBand);
-                    const rBand = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, 0.25, 10), aMat);
-                    rBand.position.y = legY - 0.25;
-                    rig.rightLegMount.add(rBand);
+                    if (pants.style === 'cargo') {
+                        const pocket = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 12), aMat), 1.08);
+                        pocket.scale.set(0.55, 1.35, 0.95);
+                        pocket.position.set(sign * (thighR + 0.01), -0.44, 0);
+                        mount.add(pocket);
+                    } else if (pants.style === 'striped' || pants.style === 'shorts') {
+                        const stripe = new THREE.Mesh(new THREE.CylinderGeometry(thighR + 0.008, thighR * 0.92 + 0.008, thighLen, 16, 1, true, sign > 0 ? Math.PI * 0.42 : -Math.PI * 0.58, Math.PI * 0.16), aMat);
+                        stripe.position.y = -thighLen / 2;
+                        mount.add(stripe);
+                    }
+                });
+
+                if (!isShorts && rig.leftShinMount && rig.rightShinMount) {
+                    const shinR = thighR * 0.88;
+                    [rig.leftShinMount, rig.rightShinMount].forEach((mount, idx) => {
+                        const sign = idx === 0 ? -1 : 1;
+                        const shinSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR, shinR * 0.88, 0.80, 18), pMat), 1.06);
+                        shinSleeve.position.y = -0.40;
+                        const kneeSeam = makeInkRing(shinR + 0.005, 0.018, -0.02);
+                        const ankleSeam = makeInkRing(shinR * 0.89, 0.022, -0.80);
+                        mount.add(shinSleeve, kneeSeam, ankleSeam);
+
+                        if (pants.style === 'greaves' || pants.style === 'cyber') {
+                            // Smooth contoured cylindrical shin armor + rounded knee cap (zero boxy cubes!)
+                            const guard = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.032, shinR * 0.92 + 0.025, 0.44, 18), aMat), 1.06);
+                            guard.position.y = -0.36;
+                            const kneeCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(shinR * 0.78, 14, 12), aMat), 1.08);
+                            kneeCap.position.set(0, -0.04, -shinR * 0.65);
+                            mount.add(guard, kneeCap);
+                        } else if (pants.style === 'joggers') {
+                            const cuff = new THREE.Mesh(new THREE.TorusGeometry(shinR * 0.90, 0.045, 10, 18), aMat);
+                            cuff.rotation.x = Math.PI / 2;
+                            cuff.position.y = -0.76;
+                            mount.add(cuff);
+                        } else if (pants.style === 'striped') {
+                            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.008, shinR * 0.88 + 0.008, 0.80, 16, 1, true, sign > 0 ? Math.PI * 0.42 : -Math.PI * 0.58, Math.PI * 0.16), aMat);
+                            stripe.position.y = -0.40;
+                            mount.add(stripe);
+                        }
+                    });
                 }
             }
         }
@@ -1235,9 +1690,9 @@
                 const w = host.clientWidth || 278;
                 const h = host.clientHeight || 310;
                 previewScene = new THREE.Scene();
-                previewCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-                previewCamera.position.set(0, 3.0, 8.2);
-                previewCamera.lookAt(0, 2.3, 0);
+                previewCamera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
+                previewCamera.position.set(0, 3.6, 9.6);
+                previewCamera.lookAt(0, 2.7, 0);
 
                 previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
                 previewRenderer.setSize(w, h);
@@ -1254,12 +1709,27 @@
 
                 const pedestal = new THREE.Mesh(
                     new THREE.CylinderGeometry(1.6, 1.85, 0.25, 24),
-                    new THREE.MeshStandardMaterial({ color: 0x1c1c30, metalness: 0.4, roughness: 0.4 })
+                    new THREE.MeshStandardMaterial({ color: 0x1c1c30, metalness: 0.45, roughness: 0.35 })
                 );
                 pedestal.position.y = -0.25;
                 previewScene.add(pedestal);
 
+                const pedRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.65, 0.05, 10, 36),
+                    new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x00ffcc, emissiveIntensity: 0.9 })
+                );
+                pedRing.rotation.x = Math.PI / 2;
+                pedRing.position.y = -0.12;
+                previewScene.add(pedRing);
+
                 lockerRig = createStickmanRig();
+                // Heroic ready stance in Locker preview so weapons & joints show off cleanly
+                lockerRig.rightArm.rotation.x = 0.25;
+                lockerRig.rightElbow.rotation.x = 1.25;
+                lockerRig.leftArm.rotation.x = -0.10;
+                lockerRig.leftElbow.rotation.x = 0.35;
+                lockerRig.leftKnee.rotation.x = -0.08;
+                lockerRig.rightKnee.rotation.x = -0.08;
                 previewScene.add(lockerRig.root);
 
                 host.addEventListener('mousedown', e => {
@@ -1287,59 +1757,509 @@
         }
 
         // ============================================================
-        // 6. START GAME & 3D ARENA ENGINE
+        // 6. START GAME & ANIME 3D ARENA ENGINE
         // ============================================================
-        let scene, camera, renderer, gameRig;
+        let scene, camera, renderer, gameRig, skyParticles;
+        let cloudsGroup = null;
+        let dustPuffs = [];
+        let dustCooldown = 0;
+        let runPhase = 0;
+        let projectiles = [];
+        let impactSparks = [];
+        let meleeEffects = [];
+        let arenaColliders = [];
+        let isFiring = false;
+        let fireCooldown = 0;
+        let recoilKick = 0;
+        let meleeAnim = 0;
+        let meleeType = 'swing';
+        let meleeSwingDir = 1;
+        let magSize = 12, currentAmmo = 12, reserveAmmo = 36, isReloading = false, reloadTimer = null;
+        let audioCtx = null;
         let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
-        let targetRotation = 0, animationTime = 0;
+        let velocityY = 0, isGrounded = true;
+        let targetRotation = 0, targetPitch = 0, animationTime = 0;
+
+        function triggerJump() {
+            if (!gameActive || !isGrounded || !gameRig) return;
+            velocityY = 0.56;
+            isGrounded = false;
+            spawnDustPuff(gameRig.root.position.x, gameRig.root.position.z, gameRig.root.position.y);
+            spawnDustPuff(gameRig.root.position.x, gameRig.root.position.z, gameRig.root.position.y);
+        }
+
+        function getWeaponConfig() {
+            const w = ITEM_BY_ID[playerState.equipped.weapons] || CATALOG.weapons[0];
+            const style = w ? w.style : 'blaster';
+            const color = w ? w.color : '#00ffcc';
+            if (style === 'smg') return { color, rate: 6, speed: 2.3, size: 0.24, mag: 24, isMelee: false };
+            if (style === 'rifle') return { color, rate: 11, speed: 2.9, size: 0.26, mag: 16, isMelee: false };
+            if (style === 'cannon') return { color, rate: 24, speed: 1.75, size: 0.48, mag: 6, isMelee: false };
+            if (style === 'blade') return { color, rate: 16, isMelee: true, meleeType: 'swing' };
+            if (style === 'staff') return { color, rate: 18, isMelee: true, meleeType: 'stab' };
+            return { color, rate: 12, speed: 2.4, size: 0.30, mag: 12, isMelee: false };
+        }
+
+        function updateAmmoHUD() {
+            const el = document.getElementById('hud-ammo');
+            if (!el) return;
+            const cfg = getWeaponConfig();
+            if (el.parentElement) {
+                el.parentElement.classList.toggle('hidden', !!cfg.isMelee);
+            }
+            if (!cfg.isMelee) {
+                el.textContent = isReloading ? 'Reloading...' : `${currentAmmo}/${reserveAmmo}`;
+            }
+        }
+
+        function resetAmmo() {
+            clearTimeout(reloadTimer);
+            isReloading = false;
+            const cfg = getWeaponConfig();
+            if (!cfg.isMelee) {
+                magSize = cfg.mag;
+                currentAmmo = magSize;
+                reserveAmmo = magSize * 4;
+            }
+            updateAmmoHUD();
+        }
+
+        function startReload() {
+            const cfg = getWeaponConfig();
+            if (cfg.isMelee || isReloading || currentAmmo === magSize) return;
+            isReloading = true;
+            updateAmmoHUD();
+            clearTimeout(reloadTimer);
+            reloadTimer = setTimeout(() => {
+                isReloading = false;
+                currentAmmo = magSize;
+                reserveAmmo = Math.max(magSize * 3, reserveAmmo);
+                updateAmmoHUD();
+            }, 950);
+        }
+
+        function playMeleeSfx(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                const now = audioCtx.currentTime;
+                if (type === 'stab') {
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+                } else {
+                    osc.frequency.setValueAtTime(360 + Math.random() * 80, now);
+                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+                }
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            } catch {}
+        }
+
+        function spawnMeleeVfx(type, colorHex) {
+            if (!scene || !gameRig) return;
+            const rotY = gameRig.root.rotation.y;
+            const fxGroup = new THREE.Group();
+            fxGroup.position.copy(gameRig.root.position);
+            fxGroup.position.y += 3.2;
+            fxGroup.rotation.y = rotY;
+
+            const mat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: 0.9,
+                side: THREE.DoubleSide
+            });
+
+            if (type === 'swing') {
+                // Wide horizontal glowing anime crescent sword slash arc
+                const arc = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.15, 8, 24, Math.PI * 0.90), mat);
+                arc.rotation.x = Math.PI / 2;
+                arc.rotation.z = Math.PI * 0.55;
+                arc.position.z = -1.2;
+                fxGroup.rotation.z = meleeSwingDir * 0.07;
+                fxGroup.add(arc);
+                fxGroup.userData = { life: 1.0, type: 'swing', dir: meleeSwingDir };
+            } else {
+                // Sharp anime spear/staff thrust ring & energy tip
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 8, 20), mat);
+                ring.position.set(0.35, 0, -2.8);
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.8, 10), mat);
+                tip.rotation.x = -Math.PI / 2;
+                tip.position.set(0.35, 0, -3.7);
+                fxGroup.add(ring, tip);
+                fxGroup.userData = { life: 1.0, type: 'stab' };
+            }
+            scene.add(fxGroup);
+            meleeEffects.push(fxGroup);
+        }
+
+        function playShootSfx() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(640 + Math.random() * 120, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } catch {}
+        }
+
+        function spawnImpactSparks(pos, colorHex) {
+            if (!scene) return;
+            for (let i = 0; i < 7; i++) {
+                const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xffffff, transparent: true, opacity: 1 });
+                const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.18 + Math.random() * 0.14), mat);
+                spark.position.copy(pos);
+                spark.userData = {
+                    life: 1.0,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: 0.12 + Math.random() * 0.35,
+                    vz: (Math.random() - 0.5) * 0.45
+                };
+                scene.add(spark);
+                impactSparks.push(spark);
+            }
+        }
+
+        function fireWeapon() {
+            if (!gameActive || !gameRig || !camera || !scene || fireCooldown > 0) return;
+            const cfg = getWeaponConfig();
+
+            // Melee weapons (swords & staffs): swing or stab instead of shooting ammo!
+            if (cfg.isMelee) {
+                fireCooldown = cfg.rate;
+                meleeType = cfg.meleeType;
+                if (meleeType === 'swing') meleeSwingDir = -meleeSwingDir;
+                meleeAnim = 1.0;
+                playMeleeSfx(meleeType);
+                spawnMeleeVfx(meleeType, cfg.color);
+
+                const ch = document.getElementById('crosshair');
+                if (ch) {
+                    ch.classList.add('firing');
+                    setTimeout(() => ch.classList.remove('firing'), 90);
+                }
+                return;
+            }
+
+            if (isReloading) return;
+            if (currentAmmo <= 0) {
+                startReload();
+                return;
+            }
+
+            currentAmmo--;
+            fireCooldown = cfg.rate;
+            recoilKick = 0.65;
+            updateAmmoHUD();
+            playShootSfx();
+
+            // Crosshair pop feedback
+            const ch = document.getElementById('crosshair');
+            if (ch) {
+                ch.classList.add('firing');
+                setTimeout(() => ch.classList.remove('firing'), 75);
+            }
+
+            // Compute world muzzle position from right weapon mount
+            const muzzlePos = new THREE.Vector3(0, 0, -1.2);
+            gameRig.weaponMount.localToWorld(muzzlePos);
+
+            // Aim straight through the center crosshair using a camera ray
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+            const aimPoint = new THREE.Vector3();
+            raycaster.ray.at(85, aimPoint);
+            const dir = aimPoint.sub(muzzlePos).normalize();
+
+            // Cel-shaded glowing anime energy bolt with ink outline
+            const boltMat = new THREE.MeshBasicMaterial({ color: cfg.color });
+            const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(cfg.size, 12, 12), boltMat), 1.22);
+            bolt.scale.set(0.85, 0.85, 2.2);
+            bolt.position.copy(muzzlePos);
+            bolt.lookAt(muzzlePos.clone().add(dir));
+            bolt.userData = {
+                vx: dir.x * cfg.speed,
+                vy: dir.y * cfg.speed,
+                vz: dir.z * cfg.speed,
+                color: cfg.color,
+                life: 85
+            };
+            scene.add(bolt);
+            projectiles.push(bolt);
+
+            // Brief muzzle flash puff
+            spawnImpactSparks(muzzlePos, cfg.color);
+
+            if (currentAmmo === 0) {
+                startReload();
+            }
+        }
 
         function startGame(modeName) {
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('crosshair').classList.remove('hidden');
             document.getElementById('hud-mode').textContent = modeName;
             updateLoadoutSummary();
-            updateCoinDisplays();
+            resetAmmo();
+            isFiring = false;
             gameActive = true;
             currentScreen = 'game';
 
             if (typeof THREE === 'undefined') {
-                logStatus(`Started ${modeName} (UI verified, but Three.js CDN did not load — check internet/network)`);
+                logStatus(`Started ${modeName} (Three.js CDN did not load)`);
                 return;
             }
 
-            logStatus(`Started ${modeName} — 3D Engine Active (Use WASD + Mouse)`);
             if (!renderer) {
                 init3DWorld();
             } else {
                 applyLoadoutToRig(gameRig, playerState.equipped);
             }
+            gameRig.root.position.set(0, 0, 0);
+            gameRig.root.rotation.y = 0;
+            velocityY = 0;
+            isGrounded = true;
+            targetRotation = 0;
+            targetPitch = 0;
+        }
+
+        function spawnDustPuff(x, z, baseY = 0) {
+            if (!scene) return;
+            const puffMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 });
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32 + Math.random() * 0.16, 10, 10), puffMat);
+            puff.position.set(x + (Math.random() - 0.5) * 0.9, baseY + 0.35, z + (Math.random() - 0.5) * 0.9);
+            puff.userData = {
+                life: 1.0,
+                vy: 0.045 + Math.random() * 0.03,
+                vx: (Math.random() - 0.5) * 0.04,
+                vz: (Math.random() - 0.5) * 0.04
+            };
+            scene.add(puff);
+            dustPuffs.push(puff);
+        }
+
+        function buildArenaScenery() {
+            // Vibrant Anime Sky Dome (deep cobalt zenith -> bright sky blue -> warm anime sunset horizon)
+            const skyGeo = new THREE.SphereGeometry(220, 32, 20);
+            const skyMat = new THREE.ShaderMaterial({
+                side: THREE.BackSide,
+                depthWrite: false,
+                uniforms: {
+                    topColor: { value: new THREE.Color(0x1642c8) },
+                    midColor: { value: new THREE.Color(0x4bc3ff) },
+                    bottomColor: { value: new THREE.Color(0xffb5d8) }
+                },
+                vertexShader: `
+                    varying vec3 vWorldPosition;
+                    void main() {
+                        vec4 wp = modelMatrix * vec4(position, 1.0);
+                        vWorldPosition = wp.xyz;
+                        gl_Position = projectionMatrix * viewMatrix * wp;
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 topColor;
+                    uniform vec3 midColor;
+                    uniform vec3 bottomColor;
+                    varying vec3 vWorldPosition;
+                    void main() {
+                        float h = normalize(vWorldPosition).y;
+                        vec3 col = mix(bottomColor, midColor, smoothstep(-0.05, 0.28, h));
+                        col = mix(col, topColor, smoothstep(0.25, 0.85, h));
+                        gl_FragColor = vec4(col, 1.0);
+                    }
+                `
+            });
+            scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+            // Stylized Glowing Anime Sun
+            const sun = new THREE.Mesh(
+                new THREE.SphereGeometry(14, 24, 24),
+                new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+            );
+            sun.position.set(65, 72, -135);
+            scene.add(sun);
+
+            // Puffy Cel-Shaded Anime Clouds
+            cloudsGroup = new THREE.Group();
+            const cloudMat = makeToonMat(0xffffff, 0xffd6e8, 0.12);
+            const cloudCoords = [
+                [-55, 42, -75, 1.3], [42, 48, -90, 1.5], [-85, 36, 15, 1.2],
+                [80, 40, 25, 1.4], [-25, 52, 85, 1.25], [35, 38, 78, 1.1]
+            ];
+            cloudCoords.forEach(([cx, cy, cz, sc]) => {
+                const c = new THREE.Group();
+                const p1 = new THREE.Mesh(new THREE.SphereGeometry(5.5, 14, 14), cloudMat);
+                const p2 = new THREE.Mesh(new THREE.SphereGeometry(4.2, 14, 14), cloudMat);
+                p2.position.set(-4.8, -0.8, 0.6);
+                const p3 = new THREE.Mesh(new THREE.SphereGeometry(4.4, 14, 14), cloudMat);
+                p3.position.set(4.8, -0.6, -0.5);
+                const p4 = new THREE.Mesh(new THREE.SphereGeometry(3.6, 14, 14), cloudMat);
+                p4.position.set(1.2, 2.2, 0.8);
+                c.add(p1, p2, p3, p4);
+                c.position.set(cx, cy, cz);
+                c.scale.set(sc, sc * 0.72, sc * 0.85);
+                cloudsGroup.add(c);
+            });
+            scene.add(cloudsGroup);
+
+            // Cel-Shaded Anime Arena Floor
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(104, 104),
+                makeToonMat(0x28355c)
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const gridHelper = new THREE.GridHelper(100, 25, 0x6280c8, 0x394b80);
+            gridHelper.position.y = 0.03;
+            scene.add(gridHelper);
+
+            // Crisp Anime Court Rings
+            const ringCyanMat = makeToonMat(0x00f5d4, 0x00f5d4, 0.45);
+            const ringRedMat = makeToonMat(0xff2a5f, 0xff2a5f, 0.45);
+            const ringGoldMat = makeToonMat(0xffd633, 0xffd633, 0.45);
+
+            const centerRing = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.16, 10, 48), ringCyanMat);
+            centerRing.rotation.x = Math.PI / 2;
+            centerRing.position.y = 0.08;
+            scene.add(centerRing);
+
+            const outerRing = new THREE.Mesh(new THREE.TorusGeometry(22, 0.18, 10, 64), ringRedMat);
+            outerRing.rotation.x = Math.PI / 2;
+            outerRing.position.y = 0.07;
+            scene.add(outerRing);
+
+            // Cel-Shaded Perimeter Arena Walls with Bold Ink Edges
+            const wallMat = makeToonMat(0x3a4a7a);
+            const wallSpecs = [
+                { x: 0, z: -50, w: 100, d: 2.0, trim: ringCyanMat },
+                { x: 0, z: 50, w: 100, d: 2.0, trim: ringRedMat },
+                { x: -50, z: 0, w: 2.0, d: 100, trim: ringCyanMat },
+                { x: 50, z: 0, w: 2.0, d: 100, trim: ringRedMat }
+            ];
+            wallSpecs.forEach(ws => {
+                const wall = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 6, ws.d), wallMat));
+                wall.position.set(ws.x, 3, ws.z);
+                wall.receiveShadow = true;
+                wall.castShadow = true;
+                scene.add(wall);
+
+                const trim = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 0.35, ws.d + 0.2), ws.trim));
+                trim.position.set(ws.x, 6.15, ws.z);
+                scene.add(trim);
+            });
+
+            // 4 Tall Anime Corner Towers
+            const pillarMat = makeToonMat(0x465a92);
+            [[-48, -48], [48, -48], [-48, 48], [48, 48]].forEach(([px, pz], idx) => {
+                const pillar = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 22, 8), pillarMat));
+                pillar.position.set(px, 11, pz);
+                pillar.castShadow = true;
+                scene.add(pillar);
+
+                const beacon = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.26, 8, 24), idx % 2 === 0 ? ringCyanMat : ringRedMat);
+                beacon.rotation.x = Math.PI / 2;
+                beacon.position.set(px, 19, pz);
+                scene.add(beacon);
+            });
+
+            // Cel-Shaded Cover Crates & Barriers with Black Ink Edges
+            const crateMat = makeToonMat(0x4c5f98);
+            const coverPositions = [
+                { x: -16, z: -14, w: 4.5, h: 3.4, d: 4.5, mat: ringCyanMat },
+                { x: 16, z: -14, w: 4.5, h: 3.4, d: 4.5, mat: ringRedMat },
+                { x: -16, z: 14, w: 4.5, h: 3.4, d: 4.5, mat: ringRedMat },
+                { x: 16, z: 14, w: 4.5, h: 3.4, d: 4.5, mat: ringCyanMat },
+                { x: 0, z: -28, w: 10, h: 2.8, d: 2.4, mat: ringGoldMat },
+                { x: 0, z: 28, w: 10, h: 2.8, d: 2.4, mat: ringGoldMat },
+                { x: -30, z: 0, w: 2.4, h: 2.8, d: 10, mat: ringCyanMat },
+                { x: 30, z: 0, w: 2.4, h: 2.8, d: 10, mat: ringRedMat }
+            ];
+            coverPositions.forEach(c => {
+                const box = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(c.w, c.h, c.d), crateMat));
+                box.position.set(c.x, c.h / 2, c.z);
+                box.castShadow = true;
+                box.receiveShadow = true;
+                scene.add(box);
+
+                arenaColliders.push({
+                    minX: c.x - c.w / 2, maxX: c.x + c.w / 2,
+                    minY: 0, maxY: c.h + 0.25,
+                    minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2
+                });
+
+                const cap = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(c.w + 0.16, 0.24, c.d + 0.16), c.mat));
+                cap.position.set(c.x, c.h + 0.12, c.z);
+                scene.add(cap);
+            });
+
+            // Floating Anime Sparkles / Petals in Sky
+            const pCount = 200;
+            const positions = new Float32Array(pCount * 3);
+            for (let i = 0; i < pCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 140;
+                positions[i * 3 + 1] = 2 + Math.random() * 38;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+            }
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.45, transparent: true, opacity: 0.75 });
+            skyParticles = new THREE.Points(pGeo, pMat);
+            scene.add(skyParticles);
         }
 
         function init3DWorld() {
+            if (typeof THREE === 'undefined' || renderer) return;
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0b0b14);
+            scene.background = new THREE.Color(0x4bc3ff);
+            scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0042);
 
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 350);
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             container.appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-            dirLight.position.set(10, 20, 10);
+            // Crisp Sunny Anime Lighting
+            const hemi = new THREE.HemisphereLight(0xdff6ff, 0x3b4478, 0.85);
+            scene.add(hemi);
+
+            const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.15);
+            dirLight.position.set(28, 42, 22);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 140;
+            dirLight.shadow.camera.left = -54;
+            dirLight.shadow.camera.right = 54;
+            dirLight.shadow.camera.top = 54;
+            dirLight.shadow.camera.bottom = -54;
             scene.add(dirLight);
 
-            const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(100, 100),
-                new THREE.MeshStandardMaterial({ color: 0x161625 })
-            );
-            ground.rotation.x = -Math.PI / 2;
-            scene.add(ground);
-
-            const gridHelper = new THREE.GridHelper(100, 25, 0x2c2c48, 0x1e1e33);
-            gridHelper.position.y = 0.02;
-            scene.add(gridHelper);
+            buildArenaScenery();
 
             gameRig = createStickmanRig();
             applyLoadoutToRig(gameRig, playerState.equipped);
@@ -1361,6 +2281,8 @@
             if (e.code === 'KeyS' || e.code === 'ArrowDown') moveBackward = true;
             if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft = true;
             if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = true;
+            if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+            if (e.code === 'KeyR') startReload();
         });
 
         window.addEventListener('keyup', e => {
@@ -1370,56 +2292,332 @@
             if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = false;
         });
 
+        window.addEventListener('mousedown', e => {
+            if (!gameActive) return;
+            if (e.target && e.target.closest && e.target.closest('#hud, button')) return;
+            if (e.button === 0) {
+                isFiring = true;
+                fireWeapon();
+            } else if (e.button === 2) {
+                triggerJump();
+            }
+        });
+
+        window.addEventListener('contextmenu', e => {
+            if (gameActive) e.preventDefault();
+        });
+
+        window.addEventListener('mouseup', e => {
+            if (e.button === 0) isFiring = false;
+        });
+
         window.addEventListener('mousemove', e => {
             if (!gameActive) return;
             const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            const mouseY = (e.clientY / window.innerHeight) * 2 - 1;
             targetRotation = -mouseX * Math.PI;
+            targetPitch = Math.max(-0.55, Math.min(0.65, -mouseY * 0.65));
         });
 
         function animate3D() {
             requestAnimationFrame(animate3D);
             animationTime += 0.05;
 
-            if (gameActive && gameRig) {
-                const stickman = gameRig.root;
-                const speed = 0.25;
-                let moving = false;
-                if (moveForward) { stickman.translateZ(-speed); moving = true; }
-                if (moveBackward) { stickman.translateZ(speed); moving = true; }
-                if (moveLeft) { stickman.translateX(-speed); moving = true; }
-                if (moveRight) { stickman.translateX(speed); moving = true; }
+            if (skyParticles) {
+                skyParticles.rotation.y += 0.0008;
+            }
+            if (cloudsGroup) {
+                cloudsGroup.rotation.y += 0.00035;
+            }
 
-                // Keep within arena bounds
-                stickman.position.x = Math.max(-48, Math.min(48, stickman.position.x));
-                stickman.position.z = Math.max(-48, Math.min(48, stickman.position.z));
+            // Update anime footstep dust puffs
+            for (let i = dustPuffs.length - 1; i >= 0; i--) {
+                const p = dustPuffs[i];
+                p.userData.life -= 0.045;
+                p.position.x += p.userData.vx;
+                p.position.y += p.userData.vy;
+                p.position.z += p.userData.vz;
+                const sc = 1 + (1 - p.userData.life) * 1.4;
+                p.scale.setScalar(sc);
+                p.material.opacity = Math.max(0, p.userData.life * 0.75);
+                if (p.userData.life <= 0) {
+                    scene.remove(p);
+                    p.geometry.dispose();
+                    p.material.dispose();
+                    dustPuffs.splice(i, 1);
+                }
+            }
 
-                stickman.rotation.y = targetRotation;
+            // Update projectiles & check cover/wall/floor collisions
+            if (fireCooldown > 0) fireCooldown--;
+            if (recoilKick > 0.01) recoilKick *= 0.78; else recoilKick = 0;
+            if (gameActive && isFiring && fireCooldown <= 0) fireWeapon();
 
-                if (moving) {
-                    gameRig.leftLeg.rotation.x = Math.sin(animationTime * 4) * 0.8;
-                    gameRig.rightLeg.rotation.x = -Math.sin(animationTime * 4) * 0.8;
-                    gameRig.leftArm.rotation.x = -Math.sin(animationTime * 4) * 0.8;
-                    gameRig.rightArm.rotation.x = Math.sin(animationTime * 4) * 0.8;
-                } else {
-                    gameRig.leftLeg.rotation.x = 0;
-                    gameRig.rightLeg.rotation.x = 0;
-                    gameRig.leftArm.rotation.x = 0;
-                    gameRig.rightArm.rotation.x = 0;
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const b = projectiles[i];
+                b.position.x += b.userData.vx;
+                b.position.y += b.userData.vy;
+                b.position.z += b.userData.vz;
+                b.userData.life--;
+
+                let hit = b.position.y <= 0.15 || Math.abs(b.position.x) >= 49 || Math.abs(b.position.z) >= 49;
+                if (!hit) {
+                    for (let c = 0; c < arenaColliders.length; c++) {
+                        const col = arenaColliders[c];
+                        if (b.position.x >= col.minX && b.position.x <= col.maxX &&
+                            b.position.y >= col.minY && b.position.y <= col.maxY &&
+                            b.position.z >= col.minZ && b.position.z <= col.maxZ) {
+                            hit = true;
+                            break;
+                        }
+                    }
                 }
 
-                camera.position.x = stickman.position.x + Math.sin(stickman.rotation.y) * 10;
-                camera.position.z = stickman.position.z + Math.cos(stickman.rotation.y) * 10;
-                camera.position.y = stickman.position.y + 6;
-                camera.lookAt(stickman.position.x, stickman.position.y + 2, stickman.position.z);
+                if (hit || b.userData.life <= 0) {
+                    if (hit) spawnImpactSparks(b.position, b.userData.color);
+                    scene.remove(b);
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            // Update anime impact sparks
+            for (let i = impactSparks.length - 1; i >= 0; i--) {
+                const s = impactSparks[i];
+                s.userData.life -= 0.07;
+                s.position.x += s.userData.vx;
+                s.position.y += s.userData.vy;
+                s.position.z += s.userData.vz;
+                s.userData.vy -= 0.02;
+                s.scale.setScalar(Math.max(0.01, s.userData.life));
+                s.material.opacity = Math.max(0, s.userData.life);
+                if (s.userData.life <= 0) {
+                    scene.remove(s);
+                    s.geometry.dispose();
+                    s.material.dispose();
+                    impactSparks.splice(i, 1);
+                }
+            }
+
+            // Update melee animation timer & anime slash/stab VFX
+            if (meleeAnim > 0.01) meleeAnim = Math.max(0, meleeAnim - 0.085); else meleeAnim = 0;
+            for (let i = meleeEffects.length - 1; i >= 0; i--) {
+                const fx = meleeEffects[i];
+                fx.userData.life -= 0.08;
+                if (fx.userData.type === 'swing') {
+                    fx.rotation.y += fx.userData.dir * 0.16;
+                    const sc = 1 + (1 - fx.userData.life) * 0.45;
+                    fx.scale.setScalar(sc);
+                } else {
+                    fx.translateZ(-0.22);
+                    const sc = 1 + (1 - fx.userData.life) * 0.35;
+                    fx.scale.set(sc, sc, 1 + (1 - fx.userData.life) * 0.6);
+                }
+                fx.children.forEach(ch => {
+                    if (ch.material) ch.material.opacity = Math.max(0, fx.userData.life * 0.9);
+                });
+                if (fx.userData.life <= 0) {
+                    scene.remove(fx);
+                    fx.children.forEach(ch => {
+                        if (ch.geometry) ch.geometry.dispose();
+                        if (ch.material) ch.material.dispose();
+                    });
+                    meleeEffects.splice(i, 1);
+                }
+            }
+
+            if (gameRig) {
+                const stickman = gameRig.root;
+                const speedLinesEl = document.getElementById('speed-lines');
+
+                if (gameActive) {
+                    const speed = 0.30;
+                    let moving = false;
+                    let strafeDir = 0;
+                    if (moveForward) { stickman.translateZ(-speed); moving = true; }
+                    if (moveBackward) { stickman.translateZ(speed); moving = true; }
+                    if (moveLeft) { stickman.translateX(-speed); moving = true; strafeDir -= 1; }
+                    if (moveRight) { stickman.translateX(speed); moving = true; strafeDir += 1; }
+
+                    // Keep within arena walls
+                    stickman.position.x = Math.max(-47, Math.min(47, stickman.position.x));
+                    stickman.position.z = Math.max(-47, Math.min(47, stickman.position.z));
+
+                    // Solid 3D obstacle collision + landing on top of cover blocks!
+                    const playerR = 0.85;
+                    let groundY = 0;
+                    for (let i = 0; i < arenaColliders.length; i++) {
+                        const col = arenaColliders[i];
+                        const inX = stickman.position.x + playerR > col.minX && stickman.position.x - playerR < col.maxX;
+                        const inZ = stickman.position.z + playerR > col.minZ && stickman.position.z - playerR < col.maxZ;
+                        if (inX && inZ) {
+                            if (stickman.position.y >= col.maxY - 0.55 && velocityY <= 0) {
+                                // Standing on or landing on top of the obstacle
+                                groundY = Math.max(groundY, col.maxY);
+                            } else if (stickman.position.y < col.maxY - 0.35) {
+                                // Solid side collision — must go around or jump over!
+                                const pushLeft = (stickman.position.x + playerR) - col.minX;
+                                const pushRight = col.maxX - (stickman.position.x - playerR);
+                                const pushFront = (stickman.position.z + playerR) - col.minZ;
+                                const pushBack = col.maxZ - (stickman.position.z - playerR);
+                                const minPush = Math.min(pushLeft, pushRight, pushFront, pushBack);
+                                if (minPush === pushLeft) stickman.position.x = col.minX - playerR;
+                                else if (minPush === pushRight) stickman.position.x = col.maxX + playerR;
+                                else if (minPush === pushFront) stickman.position.z = col.minZ - playerR;
+                                else stickman.position.z = col.maxZ + playerR;
+                            }
+                        }
+                    }
+
+                    // Gravity & vertical landing
+                    velocityY -= 0.026;
+                    stickman.position.y += velocityY;
+                    if (stickman.position.y <= groundY) {
+                        if (!isGrounded && velocityY < -0.18) {
+                            spawnDustPuff(stickman.position.x, stickman.position.z, groundY);
+                        }
+                        stickman.position.y = groundY;
+                        velocityY = 0;
+                        isGrounded = true;
+                    } else {
+                        isGrounded = false;
+                    }
+
+                    stickman.rotation.y = targetRotation;
+
+                    // Dynamic anime sprint animation + footstep dust puffs
+                    if (moving && isGrounded) {
+                        runPhase += 0.26;
+                        dustCooldown -= 1;
+                        if (dustCooldown <= 0) {
+                            spawnDustPuff(stickman.position.x, stickman.position.z, stickman.position.y);
+                            dustCooldown = 7;
+                        }
+                    }
+                    if (speedLinesEl) speedLinesEl.classList.toggle('active', moving);
+
+                    // Articulated hip, knee, shoulder, and elbow sprint / jump animation!
+                    const lSin = Math.sin(runPhase);
+                    const rSin = -lSin;
+                    const lBackKick = Math.max(0, -lSin);
+                    const rBackKick = Math.max(0, -rSin);
+                    let lThighTarget = moving ? (lSin * 1.15 - 0.12) : 0;
+                    let rThighTarget = moving ? (rSin * 1.15 - 0.12) : 0;
+                    let lKneeTarget = moving ? -(0.08 + lBackKick * 1.15) : 0;
+                    let rKneeTarget = moving ? -(0.08 + rBackKick * 1.15) : 0;
+                    if (!isGrounded) {
+                        // Athletic mid-air jump pose (knees tucked)
+                        lThighTarget = 0.65;
+                        rThighTarget = 0.25;
+                        lKneeTarget = -1.15;
+                        rKneeTarget = -0.85;
+                    }
+
+                    const lArmTarget = moving ? -Math.sin(runPhase) * 1.05 : -0.08;
+                    const lElbowTarget = moving ? (1.15 + Math.cos(runPhase) * 0.35) : 0.32;
+                    // Right arm aims ranged weapons OR swings/stabs melee weapons!
+                    let rArmTarget = (moving ? (0.35 + Math.sin(runPhase) * 0.25) : 0.28) + recoilKick * 0.55;
+                    let rElbowTarget = (moving ? (1.18 - Math.sin(runPhase) * 0.18) : 1.25) + recoilKick * 0.45;
+                    let rArmYawTarget = 0;
+                    let meleeTwist = 0;
+                    let meleeLean = 0;
+
+                    if (meleeAnim > 0) {
+                        const t = 1 - meleeAnim; // 0 -> 1
+                        if (meleeType === 'swing') {
+                            // Wide horizontal anime sword slash sweeping cleanly left-to-right / right-to-left
+                            const sweep = Math.sin(t * Math.PI);
+                            rArmTarget = 1.48;
+                            rElbowTarget = 0.22;
+                            rArmYawTarget = meleeSwingDir * (-1.60 + t * 3.20);
+                            meleeTwist = meleeSwingDir * (-0.65 + t * 1.30);
+                            meleeLean = -0.14 * sweep;
+                        } else {
+                            // Snappy forward spear/staff lunge stab!
+                            const thrust = Math.sin(t * Math.PI);
+                            rArmTarget = 0.45 + thrust * 1.15;
+                            rElbowTarget = 1.25 - thrust * 1.15; // Straightens arm forward into a sharp thrust
+                            meleeTwist = -0.35 * thrust;
+                            meleeLean = -0.22 * thrust;
+                        }
+                    }
+
+                    gameRig.leftLeg.rotation.x += (lThighTarget - gameRig.leftLeg.rotation.x) * 0.48;
+                    gameRig.rightLeg.rotation.x += (rThighTarget - gameRig.rightLeg.rotation.x) * 0.48;
+                    gameRig.leftKnee.rotation.x += (lKneeTarget - gameRig.leftKnee.rotation.x) * 0.58;
+                    gameRig.rightKnee.rotation.x += (rKneeTarget - gameRig.rightKnee.rotation.x) * 0.58;
+                    gameRig.leftArm.rotation.x += (lArmTarget - gameRig.leftArm.rotation.x) * 0.28;
+                    gameRig.leftElbow.rotation.x += (lElbowTarget - gameRig.leftElbow.rotation.x) * 0.28;
+                    gameRig.rightArm.rotation.x += (rArmTarget - gameRig.rightArm.rotation.x) * 0.38;
+                    gameRig.rightArm.rotation.y += (rArmYawTarget - gameRig.rightArm.rotation.y) * 0.38;
+                    gameRig.rightElbow.rotation.x += (rElbowTarget - gameRig.rightElbow.rotation.x) * 0.38;
+
+                    const targetHop = moving ? Math.abs(Math.sin(runPhase)) * 0.32 : Math.sin(animationTime * 1.5) * 0.06;
+                    gameRig.body.position.y += (targetHop - gameRig.body.position.y) * 0.30;
+
+                    const targetLean = (moving ? -0.24 : 0) + meleeLean;
+                    const targetTwist = (moving ? Math.sin(runPhase) * 0.14 : 0) + meleeTwist;
+                    const targetBank = moving ? (-strafeDir * 0.13 + Math.cos(runPhase) * 0.05) : 0;
+                    gameRig.body.rotation.x += (targetLean - gameRig.body.rotation.x) * 0.22;
+                    gameRig.body.rotation.y += (targetTwist - gameRig.body.rotation.y) * 0.22;
+                    gameRig.body.rotation.z += (targetBank - gameRig.body.rotation.z) * 0.22;
+
+                    // Over-the-right-shoulder camera with X (yaw) and Y (pitch) mouse aiming
+                    const rotY = stickman.rotation.y;
+                    const pitch = targetPitch;
+                    const shoulderOffset = 2.35;
+                    const rightX = Math.cos(rotY) * shoulderOffset;
+                    const rightZ = -Math.sin(rotY) * shoulderOffset;
+                    const forwardX = -Math.sin(rotY);
+                    const forwardZ = -Math.cos(rotY);
+
+                    const camDist = 11.2;
+                    const horizDist = camDist * Math.cos(pitch);
+                    const desiredX = stickman.position.x - forwardX * horizDist + rightX;
+                    const desiredZ = stickman.position.z - forwardZ * horizDist + rightZ;
+                    const desiredY = Math.max(1.5, stickman.position.y + 5.6 - Math.sin(pitch) * 6.5);
+
+                    camera.position.x += (desiredX - camera.position.x) * 0.18;
+                    camera.position.y += (desiredY - camera.position.y) * 0.18;
+                    camera.position.z += (desiredZ - camera.position.z) * 0.18;
+
+                    const lookDist = 14;
+                    camera.lookAt(
+                        stickman.position.x + rightX + forwardX * lookDist * Math.cos(pitch),
+                        stickman.position.y + 4.0 + Math.sin(pitch) * lookDist,
+                        stickman.position.z + rightZ + forwardZ * lookDist * Math.cos(pitch)
+                    );
+                } else {
+                    if (speedLinesEl) speedLinesEl.classList.remove('active');
+                    // Live 3D Anime Lobby Showcase behind Main Menu (framed on the right)
+                    stickman.position.set(0, 0, 0);
+                    stickman.rotation.y = Math.PI + Math.sin(animationTime * 0.35) * 0.45;
+                    gameRig.leftLeg.rotation.x *= 0.85;
+                    gameRig.rightLeg.rotation.x *= 0.85;
+                    gameRig.leftKnee.rotation.x += (-0.08 - gameRig.leftKnee.rotation.x) * 0.15;
+                    gameRig.rightKnee.rotation.x += (-0.08 - gameRig.rightKnee.rotation.x) * 0.15;
+                    gameRig.leftArm.rotation.x += (-0.10 - gameRig.leftArm.rotation.x) * 0.15;
+                    gameRig.leftElbow.rotation.x += (0.35 - gameRig.leftElbow.rotation.x) * 0.15;
+                    gameRig.rightArm.rotation.x += (0.25 - gameRig.rightArm.rotation.x) * 0.15;
+                    gameRig.rightArm.rotation.y *= 0.85;
+                    gameRig.rightElbow.rotation.x += (1.25 - gameRig.rightElbow.rotation.x) * 0.15;
+                    gameRig.body.position.y = Math.sin(animationTime * 1.5) * 0.08;
+                    gameRig.body.rotation.x *= 0.85;
+                    gameRig.body.rotation.y *= 0.85;
+                    gameRig.body.rotation.z *= 0.85;
+
+                    camera.position.set(-2.8 + Math.sin(animationTime * 0.2) * 0.6, 4.4, 9.6);
+                    camera.lookAt(-2.2, 3.1, 0);
+                }
             }
 
             if (renderer && scene && camera) renderer.render(scene, camera);
         }
 
-        // Initial UI boot
+        // Initial UI & Live 3D Lobby Boot
         updateCoinDisplays();
         renderLocker();
         renderStore();
+        init3DWorld();
     </script>
 </body>
 </html>
