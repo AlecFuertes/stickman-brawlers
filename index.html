@@ -100,8 +100,9 @@
             border-color: var(--primary-red);
         }
         .panel-container {
-            width: 85vw;
-            height: 70vh;
+            width: 90vw;
+            max-width: 1280px;
+            height: 74vh;
             background: var(--card-bg);
             border-radius: 12px;
             border: 2px solid var(--border-glow);
@@ -109,6 +110,78 @@
             flex-direction: column;
             overflow: hidden;
             margin-top: 15px;
+        }
+        .screen-header {
+            width: 90vw;
+            max-width: 1280px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .coin-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #241f0b 0%, #3a2e0d 100%);
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            box-shadow: 0 0 14px rgba(255, 204, 0, 0.25);
+        }
+        .coin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff6b0, #ffcc00 60%, #b8860b 100%);
+            display: inline-block;
+        }
+        .locker-layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+        .locker-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .locker-preview-pane {
+            width: 310px;
+            background: radial-gradient(circle at 50% 45%, #1f2038 0%, #0e0e1a 85%);
+            border-left: 2px solid var(--border-glow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+        }
+        #locker-preview-canvas {
+            width: 100%;
+            height: 310px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: grab;
+        }
+        #locker-preview-canvas:active {
+            cursor: grabbing;
+        }
+        .loadout-summary {
+            width: 100%;
+            background: rgba(10, 10, 20, 0.75);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.65;
+        }
+        .loadout-summary span {
+            color: var(--accent-gold);
+            font-weight: 700;
         }
         .tabs {
             display: flex;
@@ -141,7 +214,7 @@
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
             gap: 14px;
         }
         .item-card {
@@ -151,10 +224,36 @@
             padding: 10px;
             text-align: center;
             cursor: pointer;
+            transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+            position: relative;
         }
         .item-card:hover {
             border-color: var(--accent-gold);
+            transform: translateY(-2px);
         }
+        .item-card.equipped {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 14px rgba(255, 204, 0, 0.35);
+            background: #272438;
+        }
+        .item-card.owned-store {
+            border-color: #00cc88;
+            background: #18292a;
+        }
+        .item-card.locked-afford {
+            opacity: 0.72;
+        }
+        .rarity-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .rarity-common { color: #b0b8c8; }
+        .rarity-rare { color: #38bdf8; }
+        .rarity-epic { color: #c084fc; }
+        .rarity-legendary { color: #ffcc00; }
         .item-img-box {
             width: 76px;
             height: 76px;
@@ -171,13 +270,43 @@
             max-height: 68px;
         }
         .item-name {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: bold;
             margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .item-price {
             font-size: 0.8rem;
             color: #00ffcc;
+            font-weight: 700;
+        }
+        #toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(18, 18, 32, 0.96);
+            border: 2px solid var(--accent-gold);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.error {
+            border-color: var(--primary-red);
+            color: #ffb3c6;
         }
         #hud {
             position: fixed;
@@ -211,6 +340,7 @@
     <div id="main-menu" class="screen">
         <div class="hero-banner-title">Stickman Rivals</div>
         <div class="hero-banner-subtitle">Brawl Arena Season 1</div>
+        <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
             <button type="button" class="menu-btn" id="btn-play">Play Now!</button>
             <button type="button" class="menu-btn" id="btn-games">Games Menu</button>
@@ -240,31 +370,51 @@
     <!-- Locker Screen -->
     <div id="locker-screen" class="screen hidden">
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
-        <h1 style="margin:0; color:var(--accent-gold);">LOCKER ROOM</h1>
+        <div class="screen-header">
+            <h1 style="margin:0; color:var(--accent-gold);">LOCKER ROOM</h1>
+            <div class="coin-pill"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
+        </div>
         <div class="panel-container">
-            <div class="tabs" id="locker-tabs">
-                <button type="button" class="tab-btn active" data-target="locker-hats">Hats (6)</button>
-                <button type="button" class="tab-btn" data-target="locker-weapons">Weapons (6)</button>
-                <button type="button" class="tab-btn" data-target="locker-shirts">Shirts (6)</button>
-                <button type="button" class="tab-btn" data-target="locker-pants">Pants (6)</button>
+            <div class="locker-layout">
+                <div class="locker-left">
+                    <div class="tabs" id="locker-tabs">
+                        <button type="button" class="tab-btn active" data-target="locker-hats" id="tab-locker-hats">Hats (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-weapons" id="tab-locker-weapons">Weapons (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-shirts" id="tab-locker-shirts">Shirts (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-pants" id="tab-locker-pants">Pants (6)</button>
+                    </div>
+                    <div id="locker-hats" class="tab-content active"><div class="grid" id="locker-hats-grid"></div></div>
+                    <div id="locker-weapons" class="tab-content"><div class="grid" id="locker-weapons-grid"></div></div>
+                    <div id="locker-shirts" class="tab-content"><div class="grid" id="locker-shirts-grid"></div></div>
+                    <div id="locker-pants" class="tab-content"><div class="grid" id="locker-pants-grid"></div></div>
+                </div>
+                <div class="locker-preview-pane">
+                    <div style="font-size:0.85rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
+                    <div id="locker-preview-canvas"></div>
+                    <div class="loadout-summary">
+                        <div>Hat: <span id="loadout-hat">None</span></div>
+                        <div>Weapon: <span id="loadout-weapon">Plasma Blaster</span></div>
+                        <div>Shirt: <span id="loadout-shirt">None</span></div>
+                        <div>Pants: <span id="loadout-pants">None</span></div>
+                    </div>
+                </div>
             </div>
-            <div id="locker-hats" class="tab-content active"><div class="grid" id="locker-hats-grid"></div></div>
-            <div id="locker-weapons" class="tab-content"><div class="grid" id="locker-weapons-grid"></div></div>
-            <div id="locker-shirts" class="tab-content"><div class="grid" id="locker-shirts-grid"></div></div>
-            <div id="locker-pants" class="tab-content"><div class="grid" id="locker-pants-grid"></div></div>
         </div>
     </div>
 
     <!-- Store Screen -->
     <div id="store-screen" class="screen hidden">
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
-        <h1 style="margin:0; color:var(--accent-gold);">ITEM STORE</h1>
+        <div class="screen-header">
+            <h1 style="margin:0; color:var(--accent-gold);">ITEM STORE</h1>
+            <div class="coin-pill"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
+        </div>
         <div class="panel-container">
             <div class="tabs" id="store-tabs">
-                <button type="button" class="tab-btn active" data-target="store-hats">Hats Store (54)</button>
-                <button type="button" class="tab-btn" data-target="store-weapons">Weapons Store (54)</button>
-                <button type="button" class="tab-btn" data-target="store-shirts">Shirts Store (54)</button>
-                <button type="button" class="tab-btn" data-target="store-pants">Pants Store (54)</button>
+                <button type="button" class="tab-btn active" data-target="store-hats" id="tab-store-hats">Hats Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-weapons" id="tab-store-weapons">Weapons Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-shirts" id="tab-store-shirts">Shirts Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-pants" id="tab-store-pants">Pants Store (54)</button>
             </div>
             <div id="store-hats" class="tab-content active"><div class="grid" id="store-hats-grid"></div></div>
             <div id="store-weapons" class="tab-content"><div class="grid" id="store-weapons-grid"></div></div>
@@ -288,8 +438,12 @@
         <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
         <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span></div>
         <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
+        <div><b>Coins:</b> <span class="coin-amount" style="color:var(--accent-gold); font-weight:800;">1,500</span></div>
         <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
     </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
 
     <!-- 3D Canvas -->
     <div id="canvas-container"></div>
@@ -297,6 +451,7 @@
     <!-- Live Click Verification Bar -->
     <div id="debug-bar">Status: Ready — click any button to test</div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         const debugBar = document.getElementById('debug-bar');
         function logStatus(msg) {
@@ -304,36 +459,211 @@
             console.log(msg);
         }
 
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // ============================================================
+        // 1. ITEM CATALOG & PERSISTENT PLAYER STATE
+        // ============================================================
+        const SAVE_KEY = 'stickman_brawlers_save_v1';
+        const CATEGORIES = ['hats', 'weapons', 'shirts', 'pants'];
+        const PALETTES = [
+            { name: 'Crimson', color: '#ff2a5f', accent: '#ffcc00' },
+            { name: 'Cyber', color: '#00ffcc', accent: '#0088ff' },
+            { name: 'Solar', color: '#ffcc00', accent: '#ff5500' },
+            { name: 'Cobalt', color: '#2196f3', accent: '#00e5ff' },
+            { name: 'Void', color: '#9c27b0', accent: '#ff2a85' },
+            { name: 'Blaze', color: '#ff6d00', accent: '#ffee58' },
+            { name: 'Emerald', color: '#00e676', accent: '#b9f6ca' },
+            { name: 'Phantom', color: '#e0e7ff', accent: '#6366f1' },
+            { name: 'Obsidian', color: '#2b2d42', accent: '#ff2a5f' },
+            { name: 'Rose', color: '#f43f5e', accent: '#fda4af' }
+        ];
+
+        const STYLE_SETS = {
+            hats: [
+                { style: 'cap', label: 'Cap' },
+                { style: 'beanie', label: 'Beanie' },
+                { style: 'helmet', label: 'Helmet' },
+                { style: 'tophat', label: 'Top Hat' },
+                { style: 'horns', label: 'Horns' },
+                { style: 'wizard', label: 'Wizard Hat' },
+                { style: 'halo', label: 'Halo' },
+                { style: 'crown', label: 'Crown' }
+            ],
+            weapons: [
+                { style: 'blaster', label: 'Blaster' },
+                { style: 'smg', label: 'Pulse SMG' },
+                { style: 'rifle', label: 'Laser Rifle' },
+                { style: 'blade', label: 'Energy Blade' },
+                { style: 'cannon', label: 'Plasma Cannon' },
+                { style: 'staff', label: 'Arc Staff' }
+            ],
+            shirts: [
+                { style: 'tee', label: 'Tee' },
+                { style: 'vest', label: 'Tactical Vest' },
+                { style: 'hoodie', label: 'Hoodie' },
+                { style: 'jacket', label: 'Neon Jacket' },
+                { style: 'armor', label: 'Exo Armor' },
+                { style: 'cape', label: 'Battle Cape' }
+            ],
+            pants: [
+                { style: 'joggers', label: 'Joggers' },
+                { style: 'shorts', label: 'Shorts' },
+                { style: 'cargo', label: 'Cargo Pants' },
+                { style: 'striped', label: 'Track Pants' },
+                { style: 'greaves', label: 'Power Greaves' },
+                { style: 'cyber', label: 'Cyber Legs' }
+            ]
+        };
+
+        const CATALOG = {};
+        const ITEM_BY_ID = {};
+
+        function buildCatalog() {
+            CATEGORIES.forEach(cat => {
+                CATALOG[cat] = [];
+                const styles = STYLE_SETS[cat];
+                for (let i = 1; i <= 60; i++) {
+                    const pal = PALETTES[(i - 1) % PALETTES.length];
+                    const st = styles[(i - 1) % styles.length];
+                    const tier = Math.floor((i - 1) / 15); // 0..3
+                    const rarities = ['common', 'rare', 'epic', 'legendary'];
+                    const rarity = i <= 6 ? 'common' : rarities[Math.min(3, tier)];
+                    const basePrice = i <= 6 ? 0 : (100 + (i - 6) * 45 + tier * 150);
+                    const price = Math.round(basePrice / 25) * 25;
+                    const suffix = i > styles.length * PALETTES.length ? ` MK${Math.ceil(i / 20)}` : (i > 10 && (i - 1) % 10 === 0 ? ' Pro' : '');
+                    const item = {
+                        id: `${cat}-${i}`,
+                        category: cat,
+                        index: i,
+                        name: `${pal.name} ${st.label}${suffix}`,
+                        style: st.style,
+                        color: pal.color,
+                        accent: pal.accent,
+                        rarity,
+                        price,
+                        starter: i <= 6
+                    };
+                    CATALOG[cat].push(item);
+                    ITEM_BY_ID[item.id] = item;
+                }
+            });
+        }
+        buildCatalog();
+
+        function createDefaultState() {
+            return {
+                coins: 1500,
+                owned: {
+                    hats: CATALOG.hats.filter(x => x.starter).map(x => x.id),
+                    weapons: CATALOG.weapons.filter(x => x.starter).map(x => x.id),
+                    shirts: CATALOG.shirts.filter(x => x.starter).map(x => x.id),
+                    pants: CATALOG.pants.filter(x => x.starter).map(x => x.id)
+                },
+                equipped: {
+                    hats: 'hats-1',
+                    weapons: 'weapons-1',
+                    shirts: 'shirts-1',
+                    pants: 'pants-1'
+                }
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return createDefaultState();
+                const parsed = JSON.parse(raw);
+                const def = createDefaultState();
+                return {
+                    coins: typeof parsed.coins === 'number' ? parsed.coins : def.coins,
+                    owned: {
+                        hats: Array.isArray(parsed.owned?.hats) ? parsed.owned.hats : def.owned.hats,
+                        weapons: Array.isArray(parsed.owned?.weapons) ? parsed.owned.weapons : def.owned.weapons,
+                        shirts: Array.isArray(parsed.owned?.shirts) ? parsed.owned.shirts : def.owned.shirts,
+                        pants: Array.isArray(parsed.owned?.pants) ? parsed.owned.pants : def.owned.pants
+                    },
+                    equipped: {
+                        hats: parsed.equipped?.hats !== undefined ? parsed.equipped.hats : def.equipped.hats,
+                        weapons: parsed.equipped?.weapons || def.equipped.weapons,
+                        shirts: parsed.equipped?.shirts !== undefined ? parsed.equipped.shirts : def.equipped.shirts,
+                        pants: parsed.equipped?.pants !== undefined ? parsed.equipped.pants : def.equipped.pants
+                    }
+                };
+            } catch {
+                return createDefaultState();
+            }
+        }
+
+        let playerState = loadState();
+        function saveState() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(playerState));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        function updateCoinDisplays() {
+            const formatted = '$' + playerState.coins.toLocaleString();
+            document.querySelectorAll('.coin-amount').forEach(el => {
+                el.textContent = formatted;
+            });
+        }
+
+        function addCoins(amount, reason) {
+            playerState.coins += amount;
+            saveState();
+            updateCoinDisplays();
+            if (reason) showToast(`+$${amount} — ${reason}`);
+        }
+
+        // ============================================================
+        // 2. NAVIGATION & TABS
+        // ============================================================
         let gameActive = false;
+        let currentScreen = 'main-menu';
 
         function openScreen(screenId, label) {
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.add('hidden');
             gameActive = false;
+            currentScreen = screenId;
 
             const target = document.getElementById(screenId);
             if (target) {
                 target.classList.remove('hidden');
                 logStatus('Opened ' + (label || screenId));
+                if (screenId === 'locker-screen') {
+                    renderLocker();
+                    ensureLockerPreview();
+                } else if (screenId === 'store-screen') {
+                    renderStore();
+                }
             } else {
                 logStatus('ERROR: Missing screen ' + screenId);
             }
         }
 
-        // 1. Main Menu Handlers
         document.getElementById('btn-play').addEventListener('click', () => startGame('Quick Match'));
         document.getElementById('btn-games').addEventListener('click', () => openScreen('games-screen', 'Games Menu'));
         document.getElementById('btn-locker').addEventListener('click', () => openScreen('locker-screen', 'Locker Room'));
         document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
         document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
 
-        // 2. Back Buttons
         document.querySelectorAll('[data-back]').forEach(btn => {
             btn.addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
         });
         document.getElementById('btn-exit-match').addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
 
-        // 3. Game Mode Buttons
         document.querySelectorAll('.mode-start').forEach(btn => {
             btn.addEventListener('click', () => {
                 const modeName = btn.getAttribute('data-mode') || btn.textContent;
@@ -341,7 +671,6 @@
             });
         });
 
-        // 4. Tab Buttons
         function setupTabs(containerId) {
             const container = document.getElementById(containerId);
             container.querySelectorAll('.tab-btn').forEach(btn => {
@@ -359,83 +688,608 @@
         setupTabs('locker-tabs');
         setupTabs('store-tabs');
 
-        // 5. Item Thumbnail Generator & Card Click Verification
-        function generateItemIcon(type, index) {
+        // ============================================================
+        // 3. ITEM THUMBNAILS, LOCKER & STORE RENDERING
+        // ============================================================
+        const iconCache = {};
+        function generateItemIcon(item) {
+            if (!item) return '';
+            if (iconCache[item.id]) return iconCache[item.id];
+
             const canvas = document.createElement('canvas');
             canvas.width = 80;
             canvas.height = 80;
             const ctx = canvas.getContext('2d');
 
-            ctx.fillStyle = '#151524';
+            ctx.fillStyle = '#141422';
             ctx.fillRect(0, 0, 80, 80);
 
-            const colors = ['#ff2a5f', '#ffcc00', '#00ffcc', '#2196f3', '#9c27b0', '#ff9800'];
-            const mainColor = colors[index % colors.length];
-
             ctx.save();
-            if (type === 'hats') {
-                ctx.fillStyle = mainColor;
-                ctx.beginPath();
-                ctx.arc(40, 48, 22, Math.PI, 0, false);
-                ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.fillRect(18, 46, 44, 5);
-            } else if (type === 'weapons') {
+            if (item.category === 'hats') {
+                if (item.style === 'crown') {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.moveTo(18, 56);
+                    ctx.lineTo(18, 28);
+                    ctx.lineTo(30, 40);
+                    ctx.lineTo(40, 22);
+                    ctx.lineTo(50, 40);
+                    ctx.lineTo(62, 28);
+                    ctx.lineTo(62, 56);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(18, 50, 44, 6);
+                } else if (item.style === 'tophat') {
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(24, 18, 32, 34);
+                    ctx.fillRect(14, 50, 52, 7);
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(24, 43, 32, 6);
+                } else if (item.style === 'wizard') {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.moveTo(40, 14);
+                    ctx.lineTo(60, 54);
+                    ctx.lineTo(20, 54);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(12, 52, 56, 6);
+                } else if (item.style === 'halo') {
+                    ctx.strokeStyle = item.color;
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.ellipse(40, 40, 22, 10, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (item.style === 'horns') {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.moveTo(22, 52); ctx.lineTo(14, 20); ctx.lineTo(34, 44); ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(58, 52); ctx.lineTo(66, 20); ctx.lineTo(46, 44); ctx.fill();
+                } else {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.arc(40, 48, 21, Math.PI, 0, false);
+                    ctx.fill();
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(16, 46, 48, 6);
+                }
+            } else if (item.category === 'weapons') {
                 ctx.translate(40, 40);
                 ctx.rotate(-Math.PI / 4);
-                ctx.fillStyle = '#666';
-                ctx.fillRect(-4, -25, 8, 40);
-                ctx.fillStyle = mainColor;
-                ctx.fillRect(-10, 10, 20, 10);
-            } else if (type === 'shirts') {
-                ctx.fillStyle = mainColor;
+                if (item.style === 'blade') {
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(-4, -28, 8, 40);
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(-12, 10, 24, 5);
+                    ctx.fillStyle = '#444';
+                    ctx.fillRect(-3, 15, 6, 12);
+                } else if (item.style === 'staff') {
+                    ctx.fillStyle = '#666';
+                    ctx.fillRect(-3, -18, 6, 44);
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (item.style === 'cannon') {
+                    ctx.fillStyle = '#555';
+                    ctx.fillRect(-8, -24, 16, 36);
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(-10, -26, 20, 8);
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(-6, 10, 12, 12);
+                } else {
+                    ctx.fillStyle = '#666';
+                    ctx.fillRect(-5, -24, 10, 38);
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(-6, -24, 12, 12);
+                    ctx.fillStyle = item.accent;
+                    ctx.fillRect(-9, 10, 18, 10);
+                }
+            } else if (item.category === 'shirts') {
+                ctx.fillStyle = item.color;
                 ctx.fillRect(20, 22, 40, 40);
-                ctx.fillStyle = '#ffcc00';
-                ctx.beginPath();
-                ctx.arc(40, 42, 8, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (type === 'pants') {
-                ctx.fillStyle = mainColor;
-                ctx.fillRect(24, 20, 32, 20);
-                ctx.fillStyle = '#222';
-                ctx.fillRect(26, 40, 11, 24);
-                ctx.fillRect(43, 40, 11, 24);
+                ctx.fillRect(11, 22, 10, 18);
+                ctx.fillRect(59, 22, 10, 18);
+                ctx.fillStyle = item.accent;
+                if (item.style === 'jacket' || item.style === 'armor') {
+                    ctx.fillRect(37, 22, 6, 40);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(40, 42, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (item.category === 'pants') {
+                ctx.fillStyle = item.color;
+                ctx.fillRect(23, 18, 34, 16);
+                ctx.fillRect(24, 34, 13, item.style === 'shorts' ? 16 : 30);
+                ctx.fillRect(43, 34, 13, item.style === 'shorts' ? 16 : 30);
+                ctx.fillStyle = item.accent;
+                ctx.fillRect(23, 18, 34, 5);
             }
             ctx.restore();
 
-            ctx.fillStyle = '#fff';
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
             ctx.font = 'bold 10px sans-serif';
-            ctx.fillText('#' + index, 5, 13);
-            return canvas.toDataURL();
+            ctx.fillText('#' + item.index, 5, 13);
+
+            const url = canvas.toDataURL();
+            iconCache[item.id] = url;
+            return url;
         }
 
-        function populateItems() {
-            const categories = ['hats', 'weapons', 'shirts', 'pants'];
-            categories.forEach(cat => {
-                const label = cat.slice(0, -1);
-                const lockerGrid = document.getElementById(`locker-${cat}-grid`);
-                for (let i = 1; i <= 6; i++) {
-                    const card = document.createElement('div');
-                    card.className = 'item-card';
-                    card.innerHTML = `<div class="item-img-box"><img src="${generateItemIcon(cat, i)}"></div><div class="item-name">${label} ${i}</div><div class="item-price" style="color:#ffcc00">Equipped</div>`;
-                    card.addEventListener('click', () => logStatus(`Clicked Locker ${label} ${i}`));
-                    lockerGrid.appendChild(card);
+        function updateLoadoutSummary() {
+            const hat = ITEM_BY_ID[playerState.equipped.hats];
+            const weapon = ITEM_BY_ID[playerState.equipped.weapons];
+            const shirt = ITEM_BY_ID[playerState.equipped.shirts];
+            const pants = ITEM_BY_ID[playerState.equipped.pants];
+
+            document.getElementById('loadout-hat').textContent = hat ? hat.name : 'None';
+            document.getElementById('loadout-weapon').textContent = weapon ? weapon.name : 'Plasma Blaster';
+            document.getElementById('loadout-shirt').textContent = shirt ? shirt.name : 'None';
+            document.getElementById('loadout-pants').textContent = pants ? pants.name : 'None';
+            document.getElementById('hud-weapon').textContent = weapon ? weapon.name : 'Plasma Blaster';
+        }
+
+        function equipItem(category, itemId) {
+            playerState.equipped[category] = itemId;
+            saveState();
+            updateLoadoutSummary();
+            if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
+            if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
+            renderLocker();
+            if (currentScreen === 'store-screen') renderStore();
+
+            const item = itemId ? ITEM_BY_ID[itemId] : null;
+            const msg = item ? `Equipped ${item.name}` : `Unequipped ${category.slice(0, -1)}`;
+            showToast(msg);
+            logStatus(msg);
+        }
+
+        function buyItem(item) {
+            if (playerState.owned[item.category].includes(item.id)) {
+                equipItem(item.category, item.id);
+                return;
+            }
+            if (playerState.coins < item.price) {
+                const need = item.price - playerState.coins;
+                showToast(`Need $${need.toLocaleString()} more coins for ${item.name}`, true);
+                logStatus(`Not enough coins for ${item.name}`);
+                return;
+            }
+            playerState.coins -= item.price;
+            playerState.owned[item.category].push(item.id);
+            playerState.equipped[item.category] = item.id;
+            saveState();
+            updateCoinDisplays();
+            updateLoadoutSummary();
+            if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
+            if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
+            renderStore();
+            renderLocker();
+            showToast(`Purchased & equipped ${item.name}!`);
+            logStatus(`Purchased ${item.name} for $${item.price}`);
+        }
+
+        function renderLocker() {
+            CATEGORIES.forEach(cat => {
+                const grid = document.getElementById(`locker-${cat}-grid`);
+                const tabBtn = document.getElementById(`tab-locker-${cat}`);
+                const ownedIds = playerState.owned[cat];
+                const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+                tabBtn.textContent = `${label} (${ownedIds.length})`;
+
+                grid.innerHTML = '';
+
+                // Optional "None" card for hats, shirts, pants
+                if (cat !== 'weapons') {
+                    const noneCard = document.createElement('div');
+                    const isNoneEquipped = !playerState.equipped[cat];
+                    noneCard.className = 'item-card' + (isNoneEquipped ? ' equipped' : '');
+                    noneCard.innerHTML = `
+                        <div class="rarity-tag rarity-common">Default</div>
+                        <div class="item-img-box" style="color:#666; font-size:1.5rem; font-weight:900;">∅</div>
+                        <div class="item-name">None</div>
+                        <div class="item-price" style="color:${isNoneEquipped ? '#ffcc00' : '#888'}">${isNoneEquipped ? 'Equipped' : 'Click to Unequip'}</div>
+                    `;
+                    noneCard.addEventListener('click', () => equipItem(cat, null));
+                    grid.appendChild(noneCard);
                 }
-                const storeGrid = document.getElementById(`store-${cat}-grid`);
-                for (let i = 1; i <= 54; i++) {
+
+                ownedIds.forEach(id => {
+                    const item = ITEM_BY_ID[id];
+                    if (!item) return;
+                    const isEquipped = playerState.equipped[cat] === item.id;
                     const card = document.createElement('div');
-                    card.className = 'item-card';
-                    card.innerHTML = `<div class="item-img-box"><img src="${generateItemIcon(cat, i + 6)}"></div><div class="item-name">${label} ${i + 6}</div><div class="item-price">$${i * 125}</div>`;
-                    card.addEventListener('click', () => logStatus(`Clicked Store ${label} ${i + 6} ($${i * 125})`));
-                    storeGrid.appendChild(card);
-                }
+                    card.className = 'item-card' + (isEquipped ? ' equipped' : '');
+                    card.innerHTML = `
+                        <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
+                        <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
+                        <div class="item-name" title="${item.name}">${item.name}</div>
+                        <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '★ Equipped' : 'Equip'}</div>
+                    `;
+                    card.addEventListener('click', () => equipItem(cat, item.id));
+                    grid.appendChild(card);
+                });
+            });
+            updateLoadoutSummary();
+        }
+
+        function renderStore() {
+            CATEGORIES.forEach(cat => {
+                const grid = document.getElementById(`store-${cat}-grid`);
+                const tabBtn = document.getElementById(`tab-store-${cat}`);
+                const storeItems = CATALOG[cat].filter(x => !x.starter);
+                const unownedCount = storeItems.filter(x => !playerState.owned[cat].includes(x.id)).length;
+                const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+                tabBtn.textContent = `${label} Store (${unownedCount})`;
+
+                grid.innerHTML = '';
+                storeItems.forEach(item => {
+                    const isOwned = playerState.owned[cat].includes(item.id);
+                    const isEquipped = playerState.equipped[cat] === item.id;
+                    const canAfford = playerState.coins >= item.price;
+
+                    const card = document.createElement('div');
+                    card.className = 'item-card' +
+                        (isEquipped ? ' equipped' : isOwned ? ' owned-store' : (!canAfford ? ' locked-afford' : ''));
+
+                    let statusHtml = `$${item.price.toLocaleString()}`;
+                    let statusColor = canAfford ? '#00ffcc' : '#ff6b81';
+                    if (isEquipped) {
+                        statusHtml = '★ Equipped';
+                        statusColor = '#ffcc00';
+                    } else if (isOwned) {
+                        statusHtml = 'Owned • Equip';
+                        statusColor = '#00e676';
+                    }
+
+                    card.innerHTML = `
+                        <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
+                        <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
+                        <div class="item-name" title="${item.name}">${item.name}</div>
+                        <div class="item-price" style="color:${statusColor}">${statusHtml}</div>
+                    `;
+                    card.addEventListener('click', () => buyItem(item));
+                    grid.appendChild(card);
+                });
             });
         }
-        populateItems();
 
-        // 6. Start Game & Safe 3D Initialization
-        let scene, camera, renderer, stickman, leftLeg, rightLeg, leftArm, rightArm;
-        let powerUps = [];
+        // ============================================================
+        // 4. SHARED 3D STICKMAN RIG & EQUIPMENT BUILDER
+        // ============================================================
+        function clearGroup(group) {
+            while (group.children.length > 0) {
+                group.remove(group.children[0]);
+            }
+        }
+
+        function createStickmanRig() {
+            const root = new THREE.Group();
+            const stickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 16), stickMat);
+            head.position.y = 3.8;
+            root.add(head);
+
+            const hatMount = new THREE.Group();
+            hatMount.position.set(0, 4.35, 0);
+            root.add(hatMount);
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.0, 8), stickMat);
+            torso.position.y = 2.4;
+            root.add(torso);
+
+            const shirtMount = new THREE.Group();
+            shirtMount.position.set(0, 2.45, 0);
+            root.add(shirtMount);
+
+            const pantsHipMount = new THREE.Group();
+            pantsHipMount.position.set(0, 1.45, 0);
+            root.add(pantsHipMount);
+
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.4, 1.4, 0);
+            const llMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
+            llMesh.position.y = -0.8;
+            leftLeg.add(llMesh);
+            const leftLegMount = new THREE.Group();
+            leftLeg.add(leftLegMount);
+            root.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.4, 1.4, 0);
+            const rlMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
+            rlMesh.position.y = -0.8;
+            rightLeg.add(rlMesh);
+            const rightLegMount = new THREE.Group();
+            rightLeg.add(rightLegMount);
+            root.add(rightLeg);
+
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.5, 3.1, 0);
+            const laMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
+            laMesh.position.y = -0.75;
+            leftArm.add(laMesh);
+            root.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.5, 3.1, 0);
+            const raMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
+            raMesh.position.y = -0.75;
+            rightArm.add(raMesh);
+
+            const weaponMount = new THREE.Group();
+            weaponMount.position.set(0, -1.2, -0.5);
+            rightArm.add(weaponMount);
+            root.add(rightArm);
+
+            return {
+                root, leftLeg, rightLeg, leftArm, rightArm,
+                hatMount, weaponMount, shirtMount, pantsHipMount, leftLegMount, rightLegMount
+            };
+        }
+
+        function applyLoadoutToRig(rig, equipped) {
+            if (!rig || typeof THREE === 'undefined') return;
+
+            clearGroup(rig.hatMount);
+            clearGroup(rig.weaponMount);
+            clearGroup(rig.shirtMount);
+            clearGroup(rig.pantsHipMount);
+            clearGroup(rig.leftLegMount);
+            clearGroup(rig.rightLegMount);
+
+            // --- HAT ---
+            const hat = equipped.hats ? ITEM_BY_ID[equipped.hats] : null;
+            if (hat) {
+                const mainMat = new THREE.MeshStandardMaterial({ color: hat.color, roughness: 0.35, metalness: 0.25 });
+                const accMat = new THREE.MeshStandardMaterial({ color: hat.accent, emissive: hat.accent, emissiveIntensity: 0.3 });
+
+                if (hat.style === 'crown') {
+                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.58, 0.35, 12), mainMat);
+                    band.position.y = 0.2;
+                    rig.hatMount.add(band);
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i / 5) * Math.PI * 2;
+                        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.42, 6), accMat);
+                        spike.position.set(Math.cos(angle) * 0.52, 0.52, Math.sin(angle) * 0.52);
+                        rig.hatMount.add(spike);
+                    }
+                } else if (hat.style === 'tophat') {
+                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 16), mainMat);
+                    brim.position.y = 0.08;
+                    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.55, 0.95, 16), mainMat);
+                    top.position.y = 0.55;
+                    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.59, 0.59, 0.18, 16), accMat);
+                    ribbon.position.y = 0.22;
+                    rig.hatMount.add(brim, top, ribbon);
+                } else if (hat.style === 'wizard') {
+                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.08, 16), accMat);
+                    brim.position.y = 0.08;
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.45, 12), mainMat);
+                    cone.position.y = 0.8;
+                    rig.hatMount.add(brim, cone);
+                } else if (hat.style === 'halo') {
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 10, 24), accMat);
+                    ring.rotation.x = Math.PI / 2;
+                    ring.position.y = 0.55;
+                    rig.hatMount.add(ring);
+                } else if (hat.style === 'horns') {
+                    const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.75, 8), mainMat);
+                    hornL.position.set(-0.45, 0.35, 0);
+                    hornL.rotation.z = 0.45;
+                    const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.75, 8), mainMat);
+                    hornR.position.set(0.45, 0.35, 0);
+                    hornR.rotation.z = -0.45;
+                    rig.hatMount.add(hornL, hornR);
+                } else if (hat.style === 'helmet') {
+                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), mainMat);
+                    dome.position.y = -0.42;
+                    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.45), accMat);
+                    visor.position.set(0, -0.35, -0.58);
+                    rig.hatMount.add(dome, visor);
+                } else if (hat.style === 'beanie') {
+                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mainMat);
+                    dome.position.y = -0.45;
+                    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), accMat);
+                    pom.position.y = 0.38;
+                    rig.hatMount.add(dome, pom);
+                } else {
+                    // cap
+                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mainMat);
+                    dome.position.y = -0.42;
+                    const bill = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.75), accMat);
+                    bill.position.set(0, -0.35, -0.7);
+                    rig.hatMount.add(dome, bill);
+                }
+            }
+
+            // --- WEAPON ---
+            const weapon = equipped.weapons ? ITEM_BY_ID[equipped.weapons] : CATALOG.weapons[0];
+            if (weapon) {
+                const wMat = new THREE.MeshStandardMaterial({ color: weapon.color, emissive: weapon.color, emissiveIntensity: 0.45 });
+                const accMat = new THREE.MeshStandardMaterial({ color: weapon.accent, metalness: 0.4, roughness: 0.3 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2a38, metalness: 0.5, roughness: 0.4 });
+
+                if (weapon.style === 'blade') {
+                    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 8), darkMat);
+                    hilt.rotation.x = Math.PI / 2;
+                    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.12), accMat);
+                    guard.position.z = -0.22;
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 2.2), wMat);
+                    blade.position.z = -1.35;
+                    rig.weaponMount.add(hilt, guard, blade);
+                } else if (weapon.style === 'staff') {
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 8), darkMat);
+                    rod.rotation.x = Math.PI / 2;
+                    rod.position.z = -0.8;
+                    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), wMat);
+                    orb.position.z = -2.3;
+                    rig.weaponMount.add(rod, orb);
+                } else if (weapon.style === 'cannon') {
+                    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 2.0, 12), darkMat);
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.z = -0.5;
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 16), wMat);
+                    ring.position.z = -1.4;
+                    rig.weaponMount.add(barrel, ring);
+                } else if (weapon.style === 'rifle') {
+                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 2.4), darkMat);
+                    body.position.z = -0.6;
+                    const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 1.6), wMat);
+                    core.position.set(0, 0.05, -0.7);
+                    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), accMat);
+                    scope.rotation.x = Math.PI / 2;
+                    scope.position.set(0, 0.26, -0.4);
+                    rig.weaponMount.add(body, core, scope);
+                } else {
+                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 1.75), wMat);
+                    body.position.z = -0.2;
+                    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.4), accMat);
+                    tip.position.z = -1.1;
+                    rig.weaponMount.add(body, tip);
+                }
+            }
+
+            // --- SHIRT ---
+            const shirt = equipped.shirts ? ITEM_BY_ID[equipped.shirts] : null;
+            if (shirt) {
+                const sMat = new THREE.MeshStandardMaterial({ color: shirt.color, roughness: 0.45 });
+                const aMat = new THREE.MeshStandardMaterial({ color: shirt.accent, emissive: shirt.accent, emissiveIntensity: 0.2 });
+
+                const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 1.65, 12), sMat);
+                rig.shirtMount.add(chest);
+
+                if (shirt.style === 'armor' || shirt.style === 'vest') {
+                    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.95, 0.72), aMat);
+                    plate.position.y = 0.15;
+                    rig.shirtMount.add(plate);
+                } else if (shirt.style === 'cape') {
+                    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 0.08), aMat);
+                    cape.position.set(0, -0.35, 0.48);
+                    cape.rotation.x = 0.16;
+                    rig.shirtMount.add(cape);
+                } else if (shirt.style === 'jacket' || shirt.style === 'hoodie') {
+                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.66, 0.88), aMat);
+                    rig.shirtMount.add(stripe);
+                    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 8, 16), aMat);
+                    collar.rotation.x = Math.PI / 2;
+                    collar.position.y = 0.82;
+                    rig.shirtMount.add(collar);
+                } else {
+                    const emblem = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.9, 12), aMat);
+                    emblem.rotation.x = Math.PI / 2;
+                    emblem.position.y = 0.18;
+                    rig.shirtMount.add(emblem);
+                }
+            }
+
+            // --- PANTS ---
+            const pants = equipped.pants ? ITEM_BY_ID[equipped.pants] : null;
+            if (pants) {
+                const pMat = new THREE.MeshStandardMaterial({ color: pants.color, roughness: 0.5 });
+                const aMat = new THREE.MeshStandardMaterial({ color: pants.accent, emissive: pants.accent, emissiveIntensity: 0.2 });
+
+                const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 12), aMat);
+                rig.pantsHipMount.add(belt);
+
+                const legLen = pants.style === 'shorts' ? 0.85 : 1.5;
+                const legY = -legLen / 2;
+                const radius = (pants.style === 'greaves' || pants.style === 'cyber') ? 0.24 : 0.2;
+
+                const lPant = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, legLen, 10), pMat);
+                lPant.position.y = legY;
+                rig.leftLegMount.add(lPant);
+
+                const rPant = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, legLen, 10), pMat);
+                rPant.position.y = legY;
+                rig.rightLegMount.add(rPant);
+
+                if (pants.style === 'greaves' || pants.style === 'cyber' || pants.style === 'striped') {
+                    const lBand = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, 0.25, 10), aMat);
+                    lBand.position.y = legY - 0.25;
+                    rig.leftLegMount.add(lBand);
+                    const rBand = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, 0.25, 10), aMat);
+                    rBand.position.y = legY - 0.25;
+                    rig.rightLegMount.add(rBand);
+                }
+            }
+        }
+
+        // ============================================================
+        // 5. LIVE 3D LOCKER PREVIEW
+        // ============================================================
+        let previewScene, previewCamera, previewRenderer, lockerRig;
+        let previewDragging = false, previewLastX = 0, previewYaw = 0.4;
+
+        function ensureLockerPreview() {
+            if (typeof THREE === 'undefined') return;
+            const host = document.getElementById('locker-preview-canvas');
+            if (!host) return;
+
+            if (!previewRenderer) {
+                const w = host.clientWidth || 278;
+                const h = host.clientHeight || 310;
+                previewScene = new THREE.Scene();
+                previewCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+                previewCamera.position.set(0, 3.0, 8.2);
+                previewCamera.lookAt(0, 2.3, 0);
+
+                previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                previewRenderer.setSize(w, h);
+                host.innerHTML = '';
+                host.appendChild(previewRenderer.domElement);
+
+                previewScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+                const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+                keyLight.position.set(6, 10, 8);
+                previewScene.add(keyLight);
+                const rimLight = new THREE.DirectionalLight(0x00ffcc, 0.5);
+                rimLight.position.set(-6, 4, -6);
+                previewScene.add(rimLight);
+
+                const pedestal = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.6, 1.85, 0.25, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x1c1c30, metalness: 0.4, roughness: 0.4 })
+                );
+                pedestal.position.y = -0.25;
+                previewScene.add(pedestal);
+
+                lockerRig = createStickmanRig();
+                previewScene.add(lockerRig.root);
+
+                host.addEventListener('mousedown', e => {
+                    previewDragging = true;
+                    previewLastX = e.clientX;
+                });
+                window.addEventListener('mouseup', () => { previewDragging = false; });
+                window.addEventListener('mousemove', e => {
+                    if (!previewDragging) return;
+                    previewYaw += (e.clientX - previewLastX) * 0.015;
+                    previewLastX = e.clientX;
+                });
+
+                animatePreview();
+            }
+            applyLoadoutToRig(lockerRig, playerState.equipped);
+        }
+
+        function animatePreview() {
+            requestAnimationFrame(animatePreview);
+            if (currentScreen !== 'locker-screen' || !previewRenderer || !lockerRig) return;
+            if (!previewDragging) previewYaw += 0.012;
+            lockerRig.root.rotation.y = previewYaw;
+            previewRenderer.render(previewScene, previewCamera);
+        }
+
+        // ============================================================
+        // 6. START GAME & 3D ARENA ENGINE
+        // ============================================================
+        let scene, camera, renderer, gameRig;
         let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
         let targetRotation = 0, animationTime = 0;
 
@@ -443,7 +1297,10 @@
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('hud-mode').textContent = modeName;
+            updateLoadoutSummary();
+            updateCoinDisplays();
             gameActive = true;
+            currentScreen = 'game';
 
             if (typeof THREE === 'undefined') {
                 logStatus(`Started ${modeName} (UI verified, but Three.js CDN did not load — check internet/network)`);
@@ -451,7 +1308,11 @@
             }
 
             logStatus(`Started ${modeName} — 3D Engine Active (Use WASD + Mouse)`);
-            if (!renderer) init3DWorld();
+            if (!renderer) {
+                init3DWorld();
+            } else {
+                applyLoadoutToRig(gameRig, playerState.equipped);
+            }
         }
 
         function init3DWorld() {
@@ -476,65 +1337,20 @@
             ground.rotation.x = -Math.PI / 2;
             scene.add(ground);
 
-            // Authentic Stickman
-            stickman = new THREE.Group();
-            const stickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+            const gridHelper = new THREE.GridHelper(100, 25, 0x2c2c48, 0x1e1e33);
+            gridHelper.position.y = 0.02;
+            scene.add(gridHelper);
 
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 16), stickMat);
-            head.position.y = 3.8;
-            stickman.add(head);
+            gameRig = createStickmanRig();
+            applyLoadoutToRig(gameRig, playerState.equipped);
+            scene.add(gameRig.root);
 
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.0, 8), stickMat);
-            torso.position.y = 2.4;
-            stickman.add(torso);
-
-            leftLeg = new THREE.Group();
-            leftLeg.position.set(-0.4, 1.4, 0);
-            const llMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
-            llMesh.position.y = -0.8;
-            leftLeg.add(llMesh);
-            stickman.add(leftLeg);
-
-            rightLeg = new THREE.Group();
-            rightLeg.position.set(0.4, 1.4, 0);
-            const rlMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
-            rlMesh.position.y = -0.8;
-            rightLeg.add(rlMesh);
-            stickman.add(rightLeg);
-
-            leftArm = new THREE.Group();
-            leftArm.position.set(-0.5, 3.1, 0);
-            const laMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
-            laMesh.position.y = -0.75;
-            leftArm.add(laMesh);
-            stickman.add(leftArm);
-
-            rightArm = new THREE.Group();
-            rightArm.position.set(0.5, 3.1, 0);
-            const raMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
-            raMesh.position.y = -0.75;
-            rightArm.add(raMesh);
-
-            const blaster = new THREE.Mesh(
-                new THREE.BoxGeometry(0.4, 0.4, 1.8),
-                new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x00ffcc, emissiveIntensity: 0.5 })
-            );
-            blaster.position.set(0, -1.2, -0.6);
-            rightArm.add(blaster);
-            stickman.add(rightArm);
-
-            scene.add(stickman);
-
-            // Floating Power-Ups
-            const pGeo = new THREE.OctahedronGeometry(1.1);
-            const pMat = new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xffaa00, emissiveIntensity: 0.6 });
-            for (let i = 0; i < 10; i++) {
-                const p = new THREE.Mesh(pGeo, pMat);
-                p.position.set((Math.random() - 0.5) * 60, 2.5, (Math.random() - 0.5) * 60);
-                p.userData = { baseY: 2.5, offset: Math.random() * Math.PI };
-                scene.add(p);
-                powerUps.push(p);
-            }
+            window.addEventListener('resize', () => {
+                if (!camera || !renderer) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
 
             animate3D();
         }
@@ -564,12 +1380,8 @@
             requestAnimationFrame(animate3D);
             animationTime += 0.05;
 
-            powerUps.forEach(p => {
-                p.rotation.y += 0.02;
-                p.position.y = p.userData.baseY + Math.sin(animationTime + p.userData.offset) * 0.5;
-            });
-
-            if (gameActive && stickman) {
+            if (gameActive && gameRig) {
+                const stickman = gameRig.root;
                 const speed = 0.25;
                 let moving = false;
                 if (moveForward) { stickman.translateZ(-speed); moving = true; }
@@ -577,18 +1389,22 @@
                 if (moveLeft) { stickman.translateX(-speed); moving = true; }
                 if (moveRight) { stickman.translateX(speed); moving = true; }
 
+                // Keep within arena bounds
+                stickman.position.x = Math.max(-48, Math.min(48, stickman.position.x));
+                stickman.position.z = Math.max(-48, Math.min(48, stickman.position.z));
+
                 stickman.rotation.y = targetRotation;
 
                 if (moving) {
-                    leftLeg.rotation.x = Math.sin(animationTime * 4) * 0.8;
-                    rightLeg.rotation.x = -Math.sin(animationTime * 4) * 0.8;
-                    leftArm.rotation.x = -Math.sin(animationTime * 4) * 0.8;
-                    rightArm.rotation.x = Math.sin(animationTime * 4) * 0.8;
+                    gameRig.leftLeg.rotation.x = Math.sin(animationTime * 4) * 0.8;
+                    gameRig.rightLeg.rotation.x = -Math.sin(animationTime * 4) * 0.8;
+                    gameRig.leftArm.rotation.x = -Math.sin(animationTime * 4) * 0.8;
+                    gameRig.rightArm.rotation.x = Math.sin(animationTime * 4) * 0.8;
                 } else {
-                    leftLeg.rotation.x = 0;
-                    rightLeg.rotation.x = 0;
-                    leftArm.rotation.x = 0;
-                    rightArm.rotation.x = 0;
+                    gameRig.leftLeg.rotation.x = 0;
+                    gameRig.rightLeg.rotation.x = 0;
+                    gameRig.leftArm.rotation.x = 0;
+                    gameRig.rightArm.rotation.x = 0;
                 }
 
                 camera.position.x = stickman.position.x + Math.sin(stickman.rotation.y) * 10;
@@ -599,7 +1415,11 @@
 
             if (renderer && scene && camera) renderer.render(scene, camera);
         }
+
+        // Initial UI boot
+        updateCoinDisplays();
+        renderLocker();
+        renderStore();
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </body>
 </html>
