@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stickman Rivals - Brawl Arena 3D</title>
+    <style>
+        :root {
+            --primary-red: #ff2a5f;
+            --accent-gold: #ffcc00;
+            --dark-bg: #0b0b14;
+            --card-bg: #161625;
+            --border-glow: #3a3a5c;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: #fff;
+            user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            background: radial-gradient(circle at 70% 50%, rgba(26, 26, 46, 0.96) 0%, rgba(10, 10, 15, 0.99) 80%);
+            z-index: 10;
+            padding: 40px 60px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .hero-banner-title {
+            font-size: 3.8rem;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 42, 95, 0.6);
+            margin: 0;
+        }
+        .hero-banner-subtitle {
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 35px;
+        }
+        .menu-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 340px;
+        }
+        .menu-btn {
+            background: linear-gradient(135deg, #1f1f35 0%, #2b2b45 100%);
+            border: none;
+            border-left: 6px solid var(--primary-red);
+            color: #fff;
+            padding: 15px 24px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-align: left;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s, background 0.15s, border-color 0.15s;
+            clip-path: polygon(0 0, 95% 0, 100% 100%, 0 100%);
+        }
+        .menu-btn:hover {
+            transform: translateX(8px);
+            background: linear-gradient(135deg, var(--primary-red), #ff4b2b);
+            border-left-color: var(--accent-gold);
+        }
+        .back-btn {
+            background: #252538;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .back-btn:hover {
+            background: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+        .panel-container {
+            width: 85vw;
+            height: 70vh;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 2px solid var(--border-glow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        .tabs {
+            display: flex;
+            background: #11111a;
+            border-bottom: 2px solid var(--border-glow);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            color: var(--accent-gold);
+            background: var(--card-bg);
+            border-bottom: 3px solid var(--accent-gold);
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 14px;
+        }
+        .item-card {
+            background: #1f1f30;
+            border: 2px solid #2d2d4a;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .item-card:hover {
+            border-color: var(--accent-gold);
+        }
+        .item-img-box {
+            width: 76px;
+            height: 76px;
+            background: #111118;
+            border-radius: 8px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #3d3d60;
+        }
+        .item-img-box img {
+            max-width: 68px;
+            max-height: 68px;
+        }
+        .item-name {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .item-price {
+            font-size: 0.8rem;
+            color: #00ffcc;
+        }
+        #hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 15;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            line-height: 1.6;
+        }
+        #debug-bar {
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            z-index: 9999;
+            background: rgba(15, 15, 25, 0.92);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="screen">
+        <div class="hero-banner-title">Stickman Rivals</div>
+        <div class="hero-banner-subtitle">Brawl Arena Season 1</div>
+        <div class="menu-nav-list">
+            <button type="button" class="menu-btn" id="btn-play">Play Now!</button>
+            <button type="button" class="menu-btn" id="btn-games">Games Menu</button>
+            <button type="button" class="menu-btn" id="btn-locker">Locker</button>
+            <button type="button" class="menu-btn" id="btn-store">Store</button>
+            <button type="button" class="menu-btn" id="btn-settings">Settings</button>
+        </div>
+    </div>
+
+    <!-- Games Menu (9 Modes) -->
+    <div id="games-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--accent-gold);">GAMES & PRACTICE MODES</h1>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 65vw; margin-top: 20px;">
+            <button type="button" class="menu-btn mode-start" data-mode="Practice Range">Practice Range</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Deathmatch">Deathmatch</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Team Deathmatch">Team Deathmatch</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Capture the Flag">Capture the Flag</button>
+            <button type="button" class="menu-btn mode-start" data-mode="King of the Hill">King of the Hill</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Battle Royale">Battle Royale</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Domination">Domination</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Last Stick Standing">Last Stick Standing</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Soccer">Soccer</button>
+        </div>
+    </div>
+
+    <!-- Locker Screen -->
+    <div id="locker-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--accent-gold);">LOCKER ROOM</h1>
+        <div class="panel-container">
+            <div class="tabs" id="locker-tabs">
+                <button type="button" class="tab-btn active" data-target="locker-hats">Hats (6)</button>
+                <button type="button" class="tab-btn" data-target="locker-weapons">Weapons (6)</button>
+                <button type="button" class="tab-btn" data-target="locker-shirts">Shirts (6)</button>
+                <button type="button" class="tab-btn" data-target="locker-pants">Pants (6)</button>
+            </div>
+            <div id="locker-hats" class="tab-content active"><div class="grid" id="locker-hats-grid"></div></div>
+            <div id="locker-weapons" class="tab-content"><div class="grid" id="locker-weapons-grid"></div></div>
+            <div id="locker-shirts" class="tab-content"><div class="grid" id="locker-shirts-grid"></div></div>
+            <div id="locker-pants" class="tab-content"><div class="grid" id="locker-pants-grid"></div></div>
+        </div>
+    </div>
+
+    <!-- Store Screen -->
+    <div id="store-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--accent-gold);">ITEM STORE</h1>
+        <div class="panel-container">
+            <div class="tabs" id="store-tabs">
+                <button type="button" class="tab-btn active" data-target="store-hats">Hats Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-weapons">Weapons Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-shirts">Shirts Store (54)</button>
+                <button type="button" class="tab-btn" data-target="store-pants">Pants Store (54)</button>
+            </div>
+            <div id="store-hats" class="tab-content active"><div class="grid" id="store-hats-grid"></div></div>
+            <div id="store-weapons" class="tab-content"><div class="grid" id="store-weapons-grid"></div></div>
+            <div id="store-shirts" class="tab-content"><div class="grid" id="store-shirts-grid"></div></div>
+            <div id="store-pants" class="tab-content"><div class="grid" id="store-pants-grid"></div></div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
+        <div style="background:#161625; padding:25px; border-radius:10px; width:50vw; border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
+            <p><b>Move:</b> W A S D | <b>Aim:</b> Mouse</p>
+            <p><b>Fire Weapon:</b> Left Click | <b>Jump:</b> Right Click | <b>Special:</b> Left Shift</p>
+        </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+        <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
+        <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span></div>
+        <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
+        <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
+    </div>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Live Click Verification Bar -->
+    <div id="debug-bar">Status: Ready — click any button to test</div>
+
+    <script>
+        const debugBar = document.getElementById('debug-bar');
+        function logStatus(msg) {
+            debugBar.textContent = 'Status: ' + msg;
+            console.log(msg);
+        }
+
+        let gameActive = false;
+
+        function openScreen(screenId, label) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById('hud').classList.add('hidden');
+            gameActive = false;
+
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+                logStatus('Opened ' + (label || screenId));
+            } else {
+                logStatus('ERROR: Missing screen ' + screenId);
+            }
+        }
+
+        // 1. Main Menu Handlers
+        document.getElementById('btn-play').addEventListener('click', () => startGame('Quick Match'));
+        document.getElementById('btn-games').addEventListener('click', () => openScreen('games-screen', 'Games Menu'));
+        document.getElementById('btn-locker').addEventListener('click', () => openScreen('locker-screen', 'Locker Room'));
+        document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
+        document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
+
+        // 2. Back Buttons
+        document.querySelectorAll('[data-back]').forEach(btn => {
+            btn.addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
+        });
+        document.getElementById('btn-exit-match').addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
+
+        // 3. Game Mode Buttons
+        document.querySelectorAll('.mode-start').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const modeName = btn.getAttribute('data-mode') || btn.textContent;
+                startGame(modeName);
+            });
+        });
+
+        // 4. Tab Buttons
+        function setupTabs(containerId) {
+            const container = document.getElementById(containerId);
+            container.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    const panel = container.closest('.panel-container');
+                    panel.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    const targetId = btn.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+                    logStatus('Switched tab to ' + btn.textContent);
+                });
+            });
+        }
+        setupTabs('locker-tabs');
+        setupTabs('store-tabs');
+
+        // 5. Item Thumbnail Generator & Card Click Verification
+        function generateItemIcon(type, index) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 80;
+            canvas.height = 80;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#151524';
+            ctx.fillRect(0, 0, 80, 80);
+
+            const colors = ['#ff2a5f', '#ffcc00', '#00ffcc', '#2196f3', '#9c27b0', '#ff9800'];
+            const mainColor = colors[index % colors.length];
+
+            ctx.save();
+            if (type === 'hats') {
+                ctx.fillStyle = mainColor;
+                ctx.beginPath();
+                ctx.arc(40, 48, 22, Math.PI, 0, false);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(18, 46, 44, 5);
+            } else if (type === 'weapons') {
+                ctx.translate(40, 40);
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillStyle = '#666';
+                ctx.fillRect(-4, -25, 8, 40);
+                ctx.fillStyle = mainColor;
+                ctx.fillRect(-10, 10, 20, 10);
+            } else if (type === 'shirts') {
+                ctx.fillStyle = mainColor;
+                ctx.fillRect(20, 22, 40, 40);
+                ctx.fillStyle = '#ffcc00';
+                ctx.beginPath();
+                ctx.arc(40, 42, 8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'pants') {
+                ctx.fillStyle = mainColor;
+                ctx.fillRect(24, 20, 32, 20);
+                ctx.fillStyle = '#222';
+                ctx.fillRect(26, 40, 11, 24);
+                ctx.fillRect(43, 40, 11, 24);
+            }
+            ctx.restore();
+
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('#' + index, 5, 13);
+            return canvas.toDataURL();
+        }
+
+        function populateItems() {
+            const categories = ['hats', 'weapons', 'shirts', 'pants'];
+            categories.forEach(cat => {
+                const label = cat.slice(0, -1);
+                const lockerGrid = document.getElementById(`locker-${cat}-grid`);
+                for (let i = 1; i <= 6; i++) {
+                    const card = document.createElement('div');
+                    card.className = 'item-card';
+                    card.innerHTML = `<div class="item-img-box"><img src="${generateItemIcon(cat, i)}"></div><div class="item-name">${label} ${i}</div><div class="item-price" style="color:#ffcc00">Equipped</div>`;
+                    card.addEventListener('click', () => logStatus(`Clicked Locker ${label} ${i}`));
+                    lockerGrid.appendChild(card);
+                }
+                const storeGrid = document.getElementById(`store-${cat}-grid`);
+                for (let i = 1; i <= 54; i++) {
+                    const card = document.createElement('div');
+                    card.className = 'item-card';
+                    card.innerHTML = `<div class="item-img-box"><img src="${generateItemIcon(cat, i + 6)}"></div><div class="item-name">${label} ${i + 6}</div><div class="item-price">$${i * 125}</div>`;
+                    card.addEventListener('click', () => logStatus(`Clicked Store ${label} ${i + 6} ($${i * 125})`));
+                    storeGrid.appendChild(card);
+                }
+            });
+        }
+        populateItems();
+
+        // 6. Start Game & Safe 3D Initialization
+        let scene, camera, renderer, stickman, leftLeg, rightLeg, leftArm, rightArm;
+        let powerUps = [];
+        let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
+        let targetRotation = 0, animationTime = 0;
+
+        function startGame(modeName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('hud-mode').textContent = modeName;
+            gameActive = true;
+
+            if (typeof THREE === 'undefined') {
+                logStatus(`Started ${modeName} (UI verified, but Three.js CDN did not load — check internet/network)`);
+                return;
+            }
+
+            logStatus(`Started ${modeName} — 3D Engine Active (Use WASD + Mouse)`);
+            if (!renderer) init3DWorld();
+        }
+
+        function init3DWorld() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b0b14);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(10, 20, 10);
+            scene.add(dirLight);
+
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(100, 100),
+                new THREE.MeshStandardMaterial({ color: 0x161625 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            scene.add(ground);
+
+            // Authentic Stickman
+            stickman = new THREE.Group();
+            const stickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 16), stickMat);
+            head.position.y = 3.8;
+            stickman.add(head);
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.0, 8), stickMat);
+            torso.position.y = 2.4;
+            stickman.add(torso);
+
+            leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.4, 1.4, 0);
+            const llMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
+            llMesh.position.y = -0.8;
+            leftLeg.add(llMesh);
+            stickman.add(leftLeg);
+
+            rightLeg = new THREE.Group();
+            rightLeg.position.set(0.4, 1.4, 0);
+            const rlMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8), stickMat);
+            rlMesh.position.y = -0.8;
+            rightLeg.add(rlMesh);
+            stickman.add(rightLeg);
+
+            leftArm = new THREE.Group();
+            leftArm.position.set(-0.5, 3.1, 0);
+            const laMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
+            laMesh.position.y = -0.75;
+            leftArm.add(laMesh);
+            stickman.add(leftArm);
+
+            rightArm = new THREE.Group();
+            rightArm.position.set(0.5, 3.1, 0);
+            const raMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), stickMat);
+            raMesh.position.y = -0.75;
+            rightArm.add(raMesh);
+
+            const blaster = new THREE.Mesh(
+                new THREE.BoxGeometry(0.4, 0.4, 1.8),
+                new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x00ffcc, emissiveIntensity: 0.5 })
+            );
+            blaster.position.set(0, -1.2, -0.6);
+            rightArm.add(blaster);
+            stickman.add(rightArm);
+
+            scene.add(stickman);
+
+            // Floating Power-Ups
+            const pGeo = new THREE.OctahedronGeometry(1.1);
+            const pMat = new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xffaa00, emissiveIntensity: 0.6 });
+            for (let i = 0; i < 10; i++) {
+                const p = new THREE.Mesh(pGeo, pMat);
+                p.position.set((Math.random() - 0.5) * 60, 2.5, (Math.random() - 0.5) * 60);
+                p.userData = { baseY: 2.5, offset: Math.random() * Math.PI };
+                scene.add(p);
+                powerUps.push(p);
+            }
+
+            animate3D();
+        }
+
+        window.addEventListener('keydown', e => {
+            if (!gameActive) return;
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveForward = true;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveBackward = true;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = true;
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveForward = false;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveBackward = false;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = false;
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (!gameActive) return;
+            const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            targetRotation = -mouseX * Math.PI;
+        });
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            animationTime += 0.05;
+
+            powerUps.forEach(p => {
+                p.rotation.y += 0.02;
+                p.position.y = p.userData.baseY + Math.sin(animationTime + p.userData.offset) * 0.5;
+            });
+
+            if (gameActive && stickman) {
+                const speed = 0.25;
+                let moving = false;
+                if (moveForward) { stickman.translateZ(-speed); moving = true; }
+                if (moveBackward) { stickman.translateZ(speed); moving = true; }
+                if (moveLeft) { stickman.translateX(-speed); moving = true; }
+                if (moveRight) { stickman.translateX(speed); moving = true; }
+
+                stickman.rotation.y = targetRotation;
+
+                if (moving) {
+                    leftLeg.rotation.x = Math.sin(animationTime * 4) * 0.8;
+                    rightLeg.rotation.x = -Math.sin(animationTime * 4) * 0.8;
+                    leftArm.rotation.x = -Math.sin(animationTime * 4) * 0.8;
+                    rightArm.rotation.x = Math.sin(animationTime * 4) * 0.8;
+                } else {
+                    leftLeg.rotation.x = 0;
+                    rightLeg.rotation.x = 0;
+                    leftArm.rotation.x = 0;
+                    rightArm.rotation.x = 0;
+                }
+
+                camera.position.x = stickman.position.x + Math.sin(stickman.rotation.y) * 10;
+                camera.position.z = stickman.position.z + Math.cos(stickman.rotation.y) * 10;
+                camera.position.y = stickman.position.y + 6;
+                camera.lookAt(stickman.position.x, stickman.position.y + 2, stickman.position.z);
+            }
+
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</body>
+</html>
