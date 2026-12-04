@@ -765,6 +765,102 @@
             background: var(--accent-gold);
             color: #0c0e1c;
         }
+        /* ============================================================
+           Q & E WEAPON SPECIALS BAR
+           ============================================================ */
+        #ability-bar {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 19;
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+        }
+        .ability-slot {
+            position: relative;
+            min-width: 168px;
+            padding: 10px 48px 10px 14px;
+            border-radius: 10px;
+            background: rgba(16, 20, 42, 0.88);
+            border: 2.5px solid #0c0e1c;
+            border-bottom: 4px solid var(--neon-cyan);
+            box-shadow: 4px 4px 0 #0c0e1c, 0 0 16px rgba(0, 245, 212, 0.22);
+            color: #fff;
+            cursor: pointer;
+            overflow: hidden;
+            text-align: left;
+            transition: transform 0.1s ease, filter 0.15s ease;
+            touch-action: none;
+        }
+        .ability-slot.slot-e {
+            border-bottom-color: var(--accent-gold);
+            box-shadow: 4px 4px 0 #0c0e1c, 0 0 16px rgba(255, 208, 43, 0.22);
+        }
+        .ability-slot:hover:not(.on-cooldown) {
+            transform: translateY(-2px);
+            filter: brightness(1.12);
+        }
+        .ability-slot.on-cooldown {
+            opacity: 0.72;
+            cursor: default;
+        }
+        .ability-key {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--neon-cyan);
+            color: #0c0e1c;
+            font-weight: 900;
+            font-size: 0.78rem;
+            margin-right: 6px;
+        }
+        .ability-slot.slot-e .ability-key {
+            background: var(--accent-gold);
+        }
+        .ability-name {
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.3px;
+            color: #f4f7ff;
+            white-space: nowrap;
+        }
+        .ability-cd-fill {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 100%;
+            width: 0%;
+            background: rgba(8, 10, 22, 0.68);
+            pointer-events: none;
+            transition: width 0.05s linear;
+        }
+        .ability-cd-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #ffd02b;
+            text-shadow: 1px 1px 0 #0c0e1c;
+            pointer-events: none;
+        }
+        @media (max-width: 820px) {
+            #ability-bar {
+                bottom: 18px;
+                gap: 8px;
+            }
+            .ability-slot {
+                min-width: 104px;
+                padding: 7px 9px;
+            }
+            .ability-name {
+                font-size: 0.68rem;
+            }
+        }
         .username-card {
             background: rgba(16, 20, 42, 0.92);
             border: 3px solid #0c0e1c;
@@ -1044,7 +1140,7 @@
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
         <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
         <div style="background:#161625; padding:25px; border-radius:10px; width:min(560px, 90vw); border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
-            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space / Right Click to Jump &bull; R to Reload</p>
+            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space / Right Click to Jump &bull; <b>Q / E</b> Weapon Specials &bull; R to Reload</p>
             <p><b>Mobile / Touch:</b> Left Joystick to Move &bull; Drag Screen to Aim &bull; Right Buttons to Attack, Jump &amp; Reload</p>
             <button type="button" class="touch-toggle-btn" id="btn-toggle-mobile-controls">Mobile Touch Controls: Auto</button>
             <div class="settings-name-row">
@@ -1065,7 +1161,7 @@
             <div><b>Online:</b> <span id="hud-online-count" style="color:#00f5d4; font-weight:900;">1</span></div>
         </div>
         <div id="hud-practice-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
-            <div><b>HP:</b> <span id="hud-hp" style="color:#00f5d4; font-weight:900;">100/100</span></div>
+            <div><b>HP:</b> <span id="hud-hp" style="color:#00f5d4; font-weight:900;">250/250</span></div>
             <div><b>KOs:</b> <span id="hud-kos" style="color:#ffd02b; font-weight:900;">0</span></div>
         </div>
         <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
@@ -1083,6 +1179,20 @@
             <button type="button" class="touch-btn" id="btn-touch-jump">Jump</button>
             <button type="button" class="touch-btn" id="btn-touch-fire">Attack</button>
         </div>
+    </div>
+
+    <!-- Q & E Weapon Specials Bar -->
+    <div id="ability-bar" class="hidden">
+        <button type="button" class="ability-slot slot-q" id="btn-special-q">
+            <div class="ability-cd-fill" id="cd-fill-q"></div>
+            <span class="ability-key">Q</span><span class="ability-name" id="special-name-q">Special 1</span>
+            <span class="ability-cd-text" id="cd-text-q"></span>
+        </button>
+        <button type="button" class="ability-slot slot-e" id="btn-special-e">
+            <div class="ability-cd-fill" id="cd-fill-e"></div>
+            <span class="ability-key">E</span><span class="ability-name" id="special-name-e">Special 2</span>
+            <span class="ability-cd-text" id="cd-text-e"></span>
+        </button>
     </div>
 
     <!-- Anime Speed Lines & Crosshair -->
@@ -1527,6 +1637,8 @@
             document.getElementById('speed-lines').classList.remove('active');
             const mc = document.getElementById('mobile-controls');
             if (mc) mc.classList.add('hidden');
+            const ab = document.getElementById('ability-bar');
+            if (ab) ab.classList.add('hidden');
             isFiring = false;
             gameActive = false;
             if (typeof resetInputState === 'function') resetInputState();
@@ -4114,7 +4226,8 @@
         }
 
         let currentMode = 'Quick Match';
-        let playerHP = 100, playerMaxHP = 100, playerHealTimer = 0, practiceKOs = 0;
+        let playerHP = 250, playerMaxHP = 250, playerHealTimer = 0, practiceKOs = 0;
+        let spawnProtectUntil = 0;
         let aiOpponents = [];
 
         function updatePracticeHUD() {
@@ -4126,8 +4239,9 @@
                 const hpEl = document.getElementById('hud-hp');
                 const koEl = document.getElementById('hud-kos');
                 if (hpEl) {
+                    const pct = playerHP / playerMaxHP;
                     hpEl.textContent = `${Math.max(0, Math.round(playerHP))}/${playerMaxHP}`;
-                    hpEl.style.color = playerHP > 50 ? '#00f5d4' : playerHP > 25 ? '#ffd02b' : '#ff2a5f';
+                    hpEl.style.color = pct > 0.5 ? '#00f5d4' : pct > 0.25 ? '#ffd02b' : '#ff2a5f';
                 }
                 if (koEl) koEl.textContent = practiceKOs;
             }
@@ -4209,25 +4323,25 @@
                 {
                     name: 'Crimson Ronin',
                     skin: 0xff2a5f, shadow: 0x8a002b, shoe: 0xd91b4a,
-                    style: 'melee', speed: 0.20, maxHp: 100, color: '#ff2a5f',
+                    style: 'melee', speed: 0.20, maxHp: 240, color: '#ff2a5f',
                     loadout: { hats: 'hats-6', weapons: 'weapons-6', shirts: 'shirts-5', pants: 'pants-9' }
                 },
                 {
                     name: 'Cyber Striker',
                     skin: 0x00e5ff, shadow: 0x006080, shoe: 0x0284c7,
-                    style: 'ranged', speed: 0.16, maxHp: 100, color: '#00f5d4',
+                    style: 'ranged', speed: 0.16, maxHp: 220, color: '#00f5d4',
                     loadout: { hats: 'hats-4', weapons: 'weapons-8', shirts: 'shirts-6', pants: 'pants-10' }
                 },
                 {
                     name: 'Phantom Lancer',
                     skin: 0xc084fc, shadow: 0x581c87, shoe: 0x9333ea,
-                    style: 'melee', speed: 0.22, maxHp: 90, color: '#c084fc',
+                    style: 'melee', speed: 0.22, maxHp: 210, color: '#c084fc',
                     loadout: { hats: 'hats-5', weapons: 'weapons-3', shirts: 'shirts-7', pants: 'pants-7' }
                 },
                 {
                     name: 'Solar Gunner',
                     skin: 0xff9f1c, shadow: 0x9a3412, shoe: 0xea580c,
-                    style: 'ranged', speed: 0.15, maxHp: 115, color: '#ffd02b',
+                    style: 'ranged', speed: 0.15, maxHp: 260, color: '#ffd02b',
                     loadout: { hats: 'hats-9', weapons: 'weapons-1', shirts: 'shirts-9', pants: 'pants-5' }
                 }
             ];
@@ -4299,8 +4413,43 @@
             }
         }
 
+        function getSafeRespawnPoint() {
+            const candidates = [
+                [-34, -34], [34, -34], [-34, 34], [34, 34],
+                [0, -39], [0, 39], [-39, 0], [39, 0]
+            ];
+            const threats = [];
+            aiOpponents.forEach(b => {
+                if (b.alive && b.rig && b.rig.root) threats.push(b.rig.root.position);
+            });
+            if (typeof remotePlayers !== 'undefined') {
+                Object.values(remotePlayers).forEach(rp => {
+                    if (rp.rig && rp.rig.root) threats.push(rp.rig.root.position);
+                });
+            }
+            if (threats.length === 0) {
+                const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                return { x: pick[0] + (Math.random() - 0.5) * 4, z: pick[1] + (Math.random() - 0.5) * 4 };
+            }
+            let best = candidates[0];
+            let bestMinDist = -1;
+            candidates.forEach(pt => {
+                let minD = Infinity;
+                threats.forEach(t => {
+                    const d = Math.hypot(pt[0] - t.x, pt[1] - t.z);
+                    if (d < minD) minD = d;
+                });
+                if (minD > bestMinDist) {
+                    bestMinDist = minD;
+                    best = pt;
+                }
+            });
+            return { x: best[0] + (Math.random() - 0.5) * 3, z: best[1] + (Math.random() - 0.5) * 3 };
+        }
+
         function damagePlayer(dmg, attackerName = '') {
             if (!gameActive || (currentMode !== 'Practice Range' && currentMode !== 'Quick Match')) return;
+            if (Date.now() < spawnProtectUntil) return;
             playerHP = Math.max(0, playerHP - dmg);
             playerHealTimer = 240; // ~4s before auto-heal starts
             updatePracticeHUD();
@@ -4311,15 +4460,15 @@
             }
             if (playerHP <= 0) {
                 playerHP = playerMaxHP;
+                spawnProtectUntil = Date.now() + 1500;
                 if (gameRig) {
-                    const rx = (Math.random() - 0.5) * 32;
-                    const rz = (Math.random() - 0.5) * 32;
-                    gameRig.root.position.set(currentMode === 'Quick Match' ? rx : 0, 0, currentMode === 'Quick Match' ? rz : 0);
+                    const sp = getSafeRespawnPoint();
+                    gameRig.root.position.set(sp.x, 0, sp.z);
                     velocityY = 0;
                     isGrounded = true;
                 }
                 updatePracticeHUD();
-                showToast(attackerName ? `KO'd by ${attackerName}! Respawned.` : 'Respawned!', true);
+                showToast(attackerName ? `KO'd by ${attackerName}! Respawned safely.` : 'Respawned!', true);
             }
         }
 
@@ -4706,7 +4855,7 @@
                     try: data.ry || 0,
                     moving: false,
                     grounded: true,
-                    hp: typeof data.hp === 'number' ? data.hp : 100,
+                    hp: typeof data.hp === 'number' ? data.hp : playerMaxHP,
                     runPhase: 0,
                     meleeAnim: 0,
                     meleeType: 'swing',
@@ -4826,7 +4975,7 @@
                             rp.hp = typeof msg.hp === 'number' ? msg.hp : rp.hp;
                             rp.lastSeen = Date.now();
                             // Update HP bar
-                            const ratio = Math.max(0, Math.min(1, rp.hp / 100));
+                            const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
                             rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
                             rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
                             rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
@@ -5017,6 +5166,374 @@
             });
         }
 
+        // ============================================================
+        // 6C. Q & E WEAPON SPECIAL ABILITIES (2 PER WEAPON, 5s COOLDOWN)
+        // ============================================================
+        const SPECIAL_COOLDOWN_MS = 5000;
+        const specialCooldownEnd = { q: 0, e: 0 };
+        let activeDash = null;
+
+        const WEAPON_SPECIALS = {
+            katana:       { q: { name: 'Flash Step Slash', kind: 'dashSlash' },    e: { name: 'Crescent Wave', kind: 'waveBeam' } },
+            buster:       { q: { name: 'Titan Cleave', kind: 'waveBeam' },         e: { name: 'Meteor Slam', kind: 'meteorSlam' } },
+            scythe:       { q: { name: 'Soul Vortex', kind: 'vortexPull' },        e: { name: 'Phantom Reap', kind: 'blinkStrike' } },
+            excalibur:    { q: { name: 'Solar Beam', kind: 'railLaser' },          e: { name: 'Radiant Nova', kind: 'novaBurst' } },
+            halberd:      { q: { name: 'Glacier Slam', kind: 'meteorSlam' },       e: { name: 'Frost Cyclone', kind: 'vortexPull' } },
+            spear:        { q: { name: 'Dragon Dash', kind: 'dashSlash' },         e: { name: 'Lance Volley', kind: 'rapidBarrage' } },
+            trident:      { q: { name: 'Thunder Bolt', kind: 'railLaser' },        e: { name: 'Tidal Nova', kind: 'novaBurst' } },
+            hammer:       { q: { name: 'Quake Slam', kind: 'meteorSlam' },         e: { name: 'Shock Ring', kind: 'flameRing' } },
+            battleaxe:    { q: { name: 'Berserk Spin', kind: 'vortexPull' },       e: { name: 'Cleave Wave', kind: 'waveBeam' } },
+            bostaff:      { q: { name: 'Wind Vault', kind: 'dashSlash' },          e: { name: 'Tempest Spin', kind: 'vortexPull' } },
+            chainsaw:     { q: { name: 'Overdrive Rush', kind: 'dashSlash' },      e: { name: 'Sawblade Nova', kind: 'novaBurst' } },
+            gloves:       { q: { name: 'Meteor Upper', kind: 'meteorSlam' },       e: { name: 'Sonic Barrage', kind: 'rapidBarrage' } },
+            lightsaber:   { q: { name: 'Force Blink', kind: 'blinkStrike' },       e: { name: 'Saber Wave', kind: 'waveBeam' } },
+            twinblade:    { q: { name: 'Twin Cyclone', kind: 'vortexPull' },       e: { name: 'Hyper Blink', kind: 'blinkStrike' } },
+            mace:         { q: { name: 'Gravity Smash', kind: 'meteorSlam' },      e: { name: 'Starburst Ring', kind: 'flameRing' } },
+            wrench:       { q: { name: 'Turbo Charge', kind: 'dashSlash' },        e: { name: 'Scrap Nova', kind: 'novaBurst' } },
+            lollipop:     { q: { name: 'Sugar Rush', kind: 'dashSlash' },          e: { name: 'Candy Ring', kind: 'flameRing' } },
+            guitar:       { q: { name: 'Power Chord', kind: 'waveBeam' },          e: { name: 'Amp Nova', kind: 'novaBurst' } },
+            blaster:      { q: { name: 'Plasma Volley', kind: 'rapidBarrage' },    e: { name: 'Overcharge Orbs', kind: 'homingOrbs' } },
+            smg:          { q: { name: 'Bullet Storm', kind: 'rapidBarrage' },     e: { name: 'Tactical Blink', kind: 'blinkStrike' } },
+            railgun:      { q: { name: 'Hyperion Beam', kind: 'railLaser' },       e: { name: 'EMP Nova', kind: 'novaBurst' } },
+            cannon:       { q: { name: 'Triple Mortar', kind: 'homingOrbs' },      e: { name: 'Inferno Ring', kind: 'flameRing' } },
+            bowblaster:   { q: { name: 'Arrow Rain', kind: 'rapidBarrage' },       e: { name: 'Star Piercer', kind: 'railLaser' } },
+            minigun:      { q: { name: 'Gatling Fan', kind: 'rapidBarrage' },      e: { name: 'Bullet Nova', kind: 'novaBurst' } },
+            shotgun:      { q: { name: 'Mega Buckshot', kind: 'rapidBarrage' },    e: { name: 'Concuss Ring', kind: 'flameRing' } },
+            wizstaff:     { q: { name: 'Arcane Orbs', kind: 'homingOrbs' },        e: { name: 'Supernova', kind: 'novaBurst' } },
+            rpg:          { q: { name: 'Cluster Missiles', kind: 'homingOrbs' },   e: { name: 'Rocket Slam', kind: 'meteorSlam' } },
+            flamethrower: { q: { name: 'Inferno Wave', kind: 'waveBeam' },         e: { name: 'Ring of Fire', kind: 'flameRing' } },
+            crossbow:     { q: { name: 'Shadow Piercer', kind: 'railLaser' },      e: { name: 'Phantom Blink', kind: 'blinkStrike' } },
+            boomerang:    { q: { name: 'Tri-Boomerang', kind: 'rapidBarrage' },    e: { name: 'Whirlwind', kind: 'vortexPull' } }
+        };
+
+        function getCurrentWeaponSpecials() {
+            const w = ITEM_BY_ID[playerState.equipped.weapons] || CATALOG.weapons[0];
+            const style = w ? w.style : 'blaster';
+            const spec = WEAPON_SPECIALS[style] || WEAPON_SPECIALS.blaster;
+            return {
+                color: w ? w.color : '#00f5d4',
+                accent: w ? w.accent : '#ffd02b',
+                q: spec.q,
+                e: spec.e
+            };
+        }
+
+        function updateSpecialBarUI() {
+            const spec = getCurrentWeaponSpecials();
+            const now = Date.now();
+            ['q', 'e'].forEach(slot => {
+                const nameEl = document.getElementById(`special-name-${slot}`);
+                const fillEl = document.getElementById(`cd-fill-${slot}`);
+                const textEl = document.getElementById(`cd-text-${slot}`);
+                const btnEl = document.getElementById(`btn-special-${slot}`);
+                if (nameEl) nameEl.textContent = spec[slot].name;
+                const rem = Math.max(0, specialCooldownEnd[slot] - now);
+                if (rem > 0) {
+                    const pct = (rem / SPECIAL_COOLDOWN_MS) * 100;
+                    if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+                    if (textEl) textEl.textContent = (rem / 1000).toFixed(1) + 's';
+                    if (btnEl) btnEl.classList.add('on-cooldown');
+                } else {
+                    if (fillEl) fillEl.style.width = '0%';
+                    if (textEl) textEl.textContent = '';
+                    if (btnEl) btnEl.classList.remove('on-cooldown');
+                }
+            });
+        }
+
+        function playSpecialSfx() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                [300, 520, 780].forEach((f, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.04);
+                    osc.frequency.exponentialRampToValueAtTime(f * 0.45, now + idx * 0.04 + 0.24);
+                    gain.gain.setValueAtTime(0.11, now + idx * 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.26);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.04);
+                    osc.stop(now + idx * 0.04 + 0.28);
+                });
+            } catch {}
+        }
+
+        function spawnSpecialShockwave(pos, colorHex, maxRadius = 6.5) {
+            if (!scene) return;
+            const fxGroup = new THREE.Group();
+            fxGroup.position.set(pos.x, pos.y + 0.6, pos.z);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+            const ring1 = new THREE.Mesh(new THREE.TorusGeometry(maxRadius * 0.45, 0.22, 8, 32), mat);
+            ring1.rotation.x = Math.PI / 2;
+            const ring2 = new THREE.Mesh(new THREE.TorusGeometry(maxRadius * 0.28, 0.12, 8, 28), mat);
+            ring2.rotation.x = Math.PI / 2;
+            ring2.position.y = 0.6;
+            fxGroup.add(ring1, ring2);
+            fxGroup.userData = { life: 1.0, type: 'spin', dir: 1 };
+            scene.add(fxGroup);
+            meleeEffects.push(fxGroup);
+        }
+
+        function dealSpecialAoeDamage(centerPos, radius, dmg, pullIn = false) {
+            aiOpponents.forEach(bot => {
+                if (!bot.alive) return;
+                const bp = bot.rig.root.position;
+                const dx = bp.x - centerPos.x;
+                const dz = bp.z - centerPos.z;
+                const d = Math.hypot(dx, dz) || 0.01;
+                if (d <= radius) {
+                    const dir = pullIn ? -1 : 1;
+                    damageAIOpponent(bot, dmg, (dx / d) * dir * 1.4, (dz / d) * dir * 1.4);
+                }
+            });
+            if (typeof remotePlayers !== 'undefined') {
+                Object.values(remotePlayers).forEach(rp => {
+                    const bp = rp.rig.root.position;
+                    const dx = bp.x - centerPos.x;
+                    const dz = bp.z - centerPos.z;
+                    const d = Math.hypot(dx, dz) || 0.01;
+                    if (d <= radius) {
+                        const dir = pullIn ? -1 : 1;
+                        hitRemotePlayer(rp, dmg, (dx / d) * dir * 1.4, (dz / d) * dir * 1.4);
+                    }
+                });
+            }
+        }
+
+        function spawnEnergyLance(origin, dir, colorHex, accentHex, dmg = 34) {
+            if (!scene) return;
+            const lance = new THREE.Group();
+            const shaftMat = new THREE.MeshBasicMaterial({ color: colorHex });
+            const tipMat = new THREE.MeshBasicMaterial({ color: accentHex || 0xffffff });
+            const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 3.6, 8), shaftMat), 1.15);
+            shaft.rotation.x = Math.PI / 2;
+            const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.15, 6), tipMat), 1.15);
+            tip.rotation.x = Math.PI / 2;
+            tip.position.z = 2.25;
+            const guard = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 6, 14), tipMat);
+            guard.position.z = 1.55;
+            lance.add(shaft, tip, guard);
+            lance.position.copy(origin);
+            lance.lookAt(origin.clone().add(dir));
+            const speed = 3.55;
+            lance.userData = {
+                vx: dir.x * speed,
+                vy: dir.y * speed,
+                vz: dir.z * speed,
+                color: colorHex,
+                explosive: true,
+                dmg,
+                fromAI: false,
+                life: 75
+            };
+            scene.add(lance);
+            projectiles.push(lance);
+            spawnImpactSparks(origin, accentHex || colorHex);
+            if (typeof broadcastMultiplayerEvent === 'function') {
+                broadcastMultiplayerEvent({
+                    type: 'shoot',
+                    x: origin.x, y: origin.y, z: origin.z,
+                    vx: lance.userData.vx, vy: lance.userData.vy, vz: lance.userData.vz,
+                    color: colorHex, size: 0.34, beamStretch: 4.5, explosive: true
+                });
+            }
+        }
+
+        function spawnSpecialProjectile(origin, dir, opts) {
+            if (!scene) return;
+            const mat = new THREE.MeshBasicMaterial({ color: opts.color });
+            const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(opts.size || 0.45, 12, 12), mat), 1.2);
+            bolt.scale.set(opts.scaleX || 1.0, opts.scaleY || 1.0, opts.scaleZ || 2.6);
+            bolt.position.copy(origin);
+            bolt.lookAt(origin.clone().add(dir));
+            bolt.userData = {
+                vx: dir.x * (opts.speed || 2.6),
+                vy: dir.y * (opts.speed || 2.6),
+                vz: dir.z * (opts.speed || 2.6),
+                color: opts.color,
+                explosive: !!opts.explosive,
+                dmg: opts.dmg || 40,
+                fromAI: false,
+                life: opts.life || 85
+            };
+            scene.add(bolt);
+            projectiles.push(bolt);
+            if (typeof broadcastMultiplayerEvent === 'function') {
+                broadcastMultiplayerEvent({
+                    type: 'shoot',
+                    x: origin.x, y: origin.y, z: origin.z,
+                    vx: bolt.userData.vx, vy: bolt.userData.vy, vz: bolt.userData.vz,
+                    color: opts.color, size: opts.size || 0.45,
+                    beamStretch: opts.scaleZ || 2.6,
+                    explosive: !!opts.explosive
+                });
+            }
+        }
+
+        function triggerWeaponSpecial(slot) {
+            if (!gameActive || !gameRig || !scene || !camera) return;
+            const now = Date.now();
+            if (now < specialCooldownEnd[slot]) return;
+
+            const spec = getCurrentWeaponSpecials();
+            const ability = spec[slot];
+            specialCooldownEnd[slot] = now + SPECIAL_COOLDOWN_MS;
+            updateSpecialBarUI();
+            playSpecialSfx();
+
+            const pPos = gameRig.root.position;
+            const rotY = gameRig.root.rotation.y;
+            const fwd = new THREE.Vector3(-Math.sin(rotY), 0, -Math.cos(rotY)).normalize();
+            const origin = new THREE.Vector3(pPos.x, pPos.y + 3.2, pPos.z);
+            const col = slot === 'q' ? spec.color : spec.accent;
+
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+            const aimPt = new THREE.Vector3();
+            raycaster.ray.at(80, aimPt);
+            const aimDir = aimPt.sub(origin).normalize();
+
+            if (ability.kind === 'dashSlash') {
+                // Multi-frame high-speed anime Dragon Dash with glowing afterimage rings & piercing thrust finish!
+                activeDash = {
+                    frames: 12,
+                    maxFrames: 12,
+                    dirX: fwd.x,
+                    dirZ: fwd.z,
+                    speed: 1.55,
+                    color: col,
+                    accent: spec.accent,
+                    hitSet: new Set()
+                };
+                velocityY = Math.max(velocityY, 0.16);
+                spawnSpecialShockwave(pPos, col, 4.8);
+                spawnMeleeVfx('stab', col, 1.75, 0);
+            } else if (ability.kind === 'waveBeam') {
+                // Huge piercing anime crescent energy wave
+                meleeComboStep = 2; meleeAnim = 1.0;
+                spawnMeleeVfx('swing', col, 1.9, 2);
+                spawnSpecialProjectile(origin, aimDir, {
+                    color: col, size: 0.72, scaleX: 2.8, scaleY: 0.45, scaleZ: 1.6,
+                    speed: 2.8, dmg: 95, explosive: true
+                });
+            } else if (ability.kind === 'meteorSlam') {
+                // Leap + massive ground shockwave slam
+                velocityY = 0.42;
+                isGrounded = false;
+                meleeComboStep = 2; meleeAnim = 1.0;
+                spawnSpecialShockwave(pPos, col, 9.5);
+                spawnImpactSparks(origin, col);
+                spawnImpactSparks(origin, 0xffd02b);
+                dealSpecialAoeDamage(pPos, 10.5, 110, false);
+            } else if (ability.kind === 'novaBurst') {
+                // 360° radial storm of 10 energy bolts + shockwave
+                meleeComboStep = 3; meleeAnim = 1.0;
+                spawnSpecialShockwave(pPos, col, 8.5);
+                dealSpecialAoeDamage(pPos, 7.5, 75, false);
+                for (let i = 0; i < 10; i++) {
+                    const a = (i / 10) * Math.PI * 2;
+                    const d = new THREE.Vector3(Math.cos(a), 0.04, Math.sin(a)).normalize();
+                    spawnSpecialProjectile(origin, d, { color: i % 2 === 0 ? col : spec.accent, size: 0.36, speed: 2.4, dmg: 55, life: 55 });
+                }
+            } else if (ability.kind === 'rapidBarrage') {
+                // 7-Lance Anime Halo Barrage: hop up + staggered rapid-fire glowing 3D energy lances converging on crosshair!
+                velocityY = Math.max(velocityY, 0.28);
+                isGrounded = false;
+                meleeComboStep = 2; meleeAnim = 1.0;
+                recoilKick = 0.85;
+                spawnSpecialShockwave(pPos, col, 5.2);
+
+                const rightVec = new THREE.Vector3(Math.cos(rotY), 0, -Math.sin(rotY));
+                const offsets = [
+                    [-2.4, 1.6], [2.4, 1.6],
+                    [-1.6, 2.5], [1.6, 2.5],
+                    [-0.8, 3.0], [0.8, 3.0],
+                    [0.0, 3.3]
+                ];
+                offsets.forEach(([ox, oy], idx) => {
+                    setTimeout(() => {
+                        if (!gameActive || !gameRig || !camera || !scene) return;
+                        const curPos = gameRig.root.position;
+                        const launchOrigin = new THREE.Vector3(
+                            curPos.x + rightVec.x * ox,
+                            curPos.y + 2.2 + oy,
+                            curPos.z + rightVec.z * ox
+                        );
+                        const rc = new THREE.Raycaster();
+                        rc.setFromCamera(new THREE.Vector2(0, 0), camera);
+                        const targetPt = new THREE.Vector3();
+                        rc.ray.at(55, targetPt);
+                        const lanceDir = targetPt.sub(launchOrigin).normalize();
+                        spawnEnergyLance(launchOrigin, lanceDir, idx % 2 === 0 ? col : spec.accent, idx % 2 === 0 ? spec.accent : '#ffffff', 55);
+                        playShootSfx();
+                    }, idx * 48);
+                });
+            } else if (ability.kind === 'homingOrbs') {
+                // Triple explosive plasma orbs
+                recoilKick = 0.9;
+                [-0.18, 0, 0.18].forEach(ang => {
+                    const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                    spawnSpecialProjectile(origin, d, { color: col, size: 0.62, scaleZ: 1.2, speed: 2.1, dmg: 75, explosive: true, life: 85 });
+                });
+            } else if (ability.kind === 'vortexPull') {
+                // 360° cyclone that pulls enemies in and deals heavy damage
+                meleeComboStep = 3; meleeAnim = 1.0;
+                spawnMeleeVfx('swing', col, 2.2, 3);
+                spawnSpecialShockwave(pPos, col, 9.0);
+                dealSpecialAoeDamage(pPos, 11.0, 100, true);
+            } else if (ability.kind === 'railLaser') {
+                // Hyper-velocity piercing rail beam
+                recoilKick = 1.0;
+                spawnSpecialProjectile(origin, aimDir, {
+                    color: col, size: 0.38, scaleX: 1.0, scaleY: 1.0, scaleZ: 10.5,
+                    speed: 5.2, dmg: 130, explosive: true, life: 60
+                });
+                spawnImpactSparks(origin, col);
+            } else if (ability.kind === 'flameRing') {
+                // Expanding fiery/elemental ring blast around player
+                meleeComboStep = 3; meleeAnim = 1.0;
+                spawnSpecialShockwave(pPos, col, 10.0);
+                spawnSpecialShockwave(pPos, spec.accent, 6.5);
+                dealSpecialAoeDamage(pPos, 10.5, 105, false);
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    spawnImpactSparks(new THREE.Vector3(pPos.x + Math.cos(a) * 5, pPos.y + 1.5, pPos.z + Math.sin(a) * 5), col);
+                }
+            } else if (ability.kind === 'blinkStrike') {
+                // Teleport blink forward 14u + arrival shockwave
+                spawnImpactSparks(origin, col);
+                pPos.x = Math.max(-46, Math.min(46, pPos.x + fwd.x * 14));
+                pPos.z = Math.max(-46, Math.min(46, pPos.z + fwd.z * 14));
+                meleeComboStep = 3; meleeAnim = 1.0;
+                spawnSpecialShockwave(pPos, col, 8.5);
+                spawnImpactSparks(new THREE.Vector3(pPos.x, pPos.y + 3.0, pPos.z), spec.accent);
+                dealSpecialAoeDamage(pPos, 9.0, 115, false);
+            }
+
+            showToast(`[${slot.toUpperCase()}] ${ability.name}!`);
+        }
+
+        const btnSpecialQ = document.getElementById('btn-special-q');
+        const btnSpecialE = document.getElementById('btn-special-e');
+        if (btnSpecialQ) {
+            btnSpecialQ.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                e.preventDefault(); e.stopPropagation();
+                triggerWeaponSpecial('q');
+            });
+        }
+        if (btnSpecialE) {
+            btnSpecialE.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                e.preventDefault(); e.stopPropagation();
+                triggerWeaponSpecial('e');
+            });
+        }
+
         function startGame(modeName) {
             currentMode = modeName || 'Quick Match';
             playerHP = playerMaxHP;
@@ -5025,6 +5542,11 @@
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('crosshair').classList.remove('hidden');
+            const ab = document.getElementById('ability-bar');
+            if (ab) ab.classList.remove('hidden');
+            specialCooldownEnd.q = 0;
+            specialCooldownEnd.e = 0;
+            updateSpecialBarUI();
             document.getElementById('hud-mode').textContent = currentMode;
             updateLoadoutSummary();
             updatePracticeHUD();
@@ -5058,9 +5580,9 @@
                 spawnPracticeAIOpponents();
             } else if (currentMode === 'Quick Match') {
                 clearAIOpponents();
-                const rx = (Math.random() - 0.5) * 24;
-                const rz = (Math.random() - 0.5) * 24;
-                gameRig.root.position.set(rx, 0, rz);
+                const sp = getSafeRespawnPoint();
+                gameRig.root.position.set(sp.x, 0, sp.z);
+                spawnProtectUntil = Date.now() + 1500;
                 joinGlobalOnlineServer();
             } else {
                 clearAIOpponents();
@@ -5321,6 +5843,8 @@
             if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = true;
             if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
             if (e.code === 'KeyR') startReload();
+            if (e.code === 'KeyQ') triggerWeaponSpecial('q');
+            if (e.code === 'KeyE') triggerWeaponSpecial('e');
         });
 
         window.addEventListener('keyup', e => {
@@ -5334,7 +5858,7 @@
 
         window.addEventListener('mousedown', e => {
             if (!gameActive || Date.now() - lastTouchTime < 700) return;
-            if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, button')) return;
+            if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, #ability-bar, button')) return;
             if (e.button === 0) {
                 isFiring = true;
                 fireWeapon();
@@ -5780,6 +6304,57 @@
                         strafeDir = inputX;
                     }
 
+                    // Active Dragon Dash / Flash-Step Dash multi-frame motion, trail rings & slicing hitbox!
+                    if (activeDash) {
+                        stickman.position.x += activeDash.dirX * activeDash.speed;
+                        stickman.position.z += activeDash.dirZ * activeDash.speed;
+                        moving = true;
+                        if (speedLinesEl) speedLinesEl.classList.add('active');
+
+                        // Trail sparks + anime wind ring every 2 frames
+                        if (activeDash.frames % 2 === 0) {
+                            const trailPos = new THREE.Vector3(stickman.position.x, stickman.position.y + 2.6, stickman.position.z);
+                            spawnImpactSparks(trailPos, activeDash.frames % 4 === 0 ? activeDash.color : activeDash.accent);
+                            spawnDustPuff(stickman.position.x, stickman.position.z, stickman.position.y);
+                            const ringFx = new THREE.Group();
+                            ringFx.position.copy(trailPos);
+                            ringFx.rotation.y = stickman.rotation.y;
+                            const rMat = new THREE.MeshBasicMaterial({ color: activeDash.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+                            const rMesh = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.10, 8, 22), rMat);
+                            ringFx.add(rMesh);
+                            ringFx.userData = { life: 0.75, type: 'stab' };
+                            scene.add(ringFx);
+                            meleeEffects.push(ringFx);
+                        }
+
+                        // Slice enemies along dash path (once per target for crisp 115 dmg + knockback)
+                        aiOpponents.forEach(bot => {
+                            if (!bot.alive || activeDash.hitSet.has(bot.idx)) return;
+                            const bp = bot.rig.root.position;
+                            if (Math.hypot(bp.x - stickman.position.x, bp.z - stickman.position.z) < 5.2) {
+                                activeDash.hitSet.add(bot.idx);
+                                damageAIOpponent(bot, 115, activeDash.dirX * 1.8, activeDash.dirZ * 1.8);
+                            }
+                        });
+                        if (typeof remotePlayers !== 'undefined') {
+                            Object.values(remotePlayers).forEach(rp => {
+                                if (activeDash.hitSet.has(rp.id)) return;
+                                const bp = rp.rig.root.position;
+                                if (Math.hypot(bp.x - stickman.position.x, bp.z - stickman.position.z) < 5.2) {
+                                    activeDash.hitSet.add(rp.id);
+                                    hitRemotePlayer(rp, 115, activeDash.dirX * 1.8, activeDash.dirZ * 1.8);
+                                }
+                            });
+                        }
+
+                        activeDash.frames--;
+                        if (activeDash.frames <= 0) {
+                            spawnSpecialShockwave(stickman.position, activeDash.color, 7.2);
+                            spawnMeleeVfx('swing', activeDash.accent, 2.0, 0);
+                            activeDash = null;
+                        }
+                    }
+
                     // Keep within arena walls
                     stickman.position.x = Math.max(-47, Math.min(47, stickman.position.x));
                     stickman.position.z = Math.max(-47, Math.min(47, stickman.position.z));
@@ -6010,7 +6585,23 @@
                         }
                     }
 
-                    const armLerp = meleeAnim > 0 ? 0.62 : 0.34;
+                    if (activeDash) {
+                        // Low aerodynamic anime dragon-pierce dash pose!
+                        rArmTarget = 1.62;
+                        rElbowTarget = 0.05;
+                        rArmYawTarget = 0;
+                        lArmTarget = -1.35;
+                        lElbowTarget = 0.25;
+                        lThighTarget = 0.85;
+                        rThighTarget = -0.95;
+                        lKneeTarget = -0.95;
+                        rKneeTarget = -0.35;
+                        meleeLean = -0.58;
+                        meleeTwist = -0.32;
+                        meleeHop = 0.22;
+                    }
+
+                    const armLerp = (meleeAnim > 0 || activeDash) ? 0.65 : 0.34;
                     gameRig.leftLeg.rotation.x += (lThighTarget - gameRig.leftLeg.rotation.x) * 0.65;
                     gameRig.rightLeg.rotation.x += (rThighTarget - gameRig.rightLeg.rotation.x) * 0.65;
                     gameRig.leftKnee.rotation.x += (lKneeTarget - gameRig.leftKnee.rotation.x) * 0.65;
@@ -6068,6 +6659,7 @@
                     );
                     updateAIOpponents();
                     updateRemotePlayers();
+                    updateSpecialBarUI();
                 } else if (currentScreen === 'title-screen') {
                     if (speedLinesEl) speedLinesEl.classList.remove('active');
                     if (titleRivalRig) titleRivalRig.root.visible = true;
