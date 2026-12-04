@@ -907,7 +907,7 @@
             color: #b8c2e0;
             font-size: 0.92rem;
         }
-        #username-input, #settings-username-input {
+        #username-input, #password-input, #signin-username, #signin-password, #settings-username-input {
             width: 100%;
             padding: 12px 16px;
             border-radius: 8px;
@@ -919,15 +919,59 @@
             outline: none;
             transition: border-color 0.15s;
         }
-        #username-input:focus, #settings-username-input:focus {
+        #username-input:focus, #password-input:focus, #signin-username:focus, #signin-password:focus, #settings-username-input:focus {
             border-color: var(--neon-cyan);
         }
-        #username-error {
+        .auth-input-gap {
+            margin-top: 10px;
+        }
+        #username-error, #signin-error {
             min-height: 20px;
             margin-top: 8px;
             color: #ff6b81;
             font-size: 0.84rem;
             font-weight: 700;
+        }
+        .top-right-signin-btn {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            z-index: 30;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 2.5px solid var(--neon-cyan);
+            background: rgba(16, 20, 42, 0.88);
+            color: #00f5d4;
+            font-size: 0.92rem;
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #0c0e1c, 0 0 16px rgba(0, 245, 212, 0.28);
+            transition: transform 0.12s, background 0.15s, color 0.15s;
+        }
+        .top-right-signin-btn:hover {
+            background: var(--neon-cyan);
+            color: #0c0e1c;
+            transform: translateY(-1px);
+        }
+        .auth-secondary-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 2px solid #384068;
+            background: rgba(24, 28, 52, 0.85);
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .auth-secondary-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
         }
         .username-submit-btn {
             margin-top: 10px;
@@ -1046,19 +1090,36 @@
         </div>
     </div>
 
-    <!-- First-Time Fighter Username Screen -->
+    <!-- First-Time Fighter Account Creation Screen -->
     <div id="username-screen" class="screen hidden">
+        <button type="button" class="top-right-signin-btn" id="btn-top-signin-create">Sign In</button>
         <div class="username-card">
-            <h2>Create Your Fighter Name</h2>
-            <p>Pick a username for your stickman — it will be saved automatically for next time.</p>
+            <h2>Create Your Account</h2>
+            <p>Pick a username and password — your progress and gear will be saved for next time.</p>
             <input type="text" id="username-input" maxlength="18" placeholder="Enter username..." autocomplete="off">
+            <input type="password" id="password-input" class="auth-input-gap" maxlength="32" placeholder="Create password..." autocomplete="new-password">
             <div id="username-error"></div>
-            <button type="button" class="username-submit-btn" id="btn-save-username">Enter Arena →</button>
+            <button type="button" class="username-submit-btn" id="btn-save-username">Create Account →</button>
+        </div>
+    </div>
+
+    <!-- Sign In Screen -->
+    <div id="signin-screen" class="screen hidden">
+        <div class="username-card" style="border-top-color: var(--neon-cyan);">
+            <h2 style="color: var(--neon-cyan);">Sign In</h2>
+            <p>Sign in with your Stickman Rivals username and password.</p>
+            <input type="text" id="signin-username" maxlength="18" placeholder="Username..." autocomplete="username">
+            <input type="password" id="signin-password" class="auth-input-gap" maxlength="32" placeholder="Password..." autocomplete="current-password">
+            <div id="signin-error"></div>
+            <button type="button" class="username-submit-btn" id="btn-do-signin" style="background: linear-gradient(135deg, #00c9a7 0%, #0088ff 100%);">Sign In →</button>
+            <button type="button" class="auth-secondary-btn" id="btn-goto-create">Create New Account</button>
+            <button type="button" class="auth-secondary-btn" id="btn-signin-back">← Back</button>
         </div>
     </div>
 
     <!-- Main Menu -->
     <div id="main-menu" class="screen hidden">
+        <button type="button" class="top-right-signin-btn" id="btn-top-signin-menu">Sign In</button>
         <div class="hero-banner-title">Stickman Rivals</div>
         <div class="hero-banner-subtitle">3D Brawl Arena &bull; Season 1</div>
         <div class="player-badge">Fighter: <span class="player-username">Fighter</span></div>
@@ -1535,10 +1596,10 @@
         }
 
         let playerState = loadState();
-        const DEV_OWNER_NAME = 'r a n d o w (dev1)';
+        const DEV_OWNER_NORMALIZED = 'randow(dev1)';
         function applyDevUnlockIfOwner() {
-            const uname = (playerState.username || '').trim().toLowerCase();
-            if (uname === DEV_OWNER_NAME) {
+            const uname = (playerState.username || '').trim().toLowerCase().replace(/\s+/g, '');
+            if (uname === DEV_OWNER_NORMALIZED) {
                 let changed = false;
                 CATEGORIES.forEach(cat => {
                     if (playerState.owned[cat].length < CATALOG[cat].length) {
@@ -1555,11 +1616,46 @@
         }
         applyDevUnlockIfOwner();
 
+        const ACCOUNTS_KEY = 'stickman_rivals_accounts_v1';
+
+        function hashPassword(pw) {
+            let h = 5381;
+            const s = 'sr_salt_' + String(pw || '');
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) + h) ^ s.charCodeAt(i);
+            }
+            return (h >>> 0).toString(16);
+        }
+
+        function loadAccounts() {
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAccounts(accts) {
+            try {
+                localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accts));
+            } catch {}
+        }
+
         function saveState() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(playerState));
                 if (playerState.username) {
                     localStorage.setItem(USERNAME_KEY, playerState.username);
+                    const accts = loadAccounts();
+                    const key = playerState.username.trim().toLowerCase();
+                    if (accts[key]) {
+                        accts[key].username = playerState.username;
+                        accts[key].coins = playerState.coins;
+                        accts[key].owned = playerState.owned;
+                        accts[key].equipped = playerState.equipped;
+                        saveAccounts(accts);
+                    }
                 }
             } catch (e) {
                 console.warn('Could not save state:', e);
@@ -1644,34 +1740,169 @@
             }
         }
 
+        let signInReturnScreen = 'username-screen';
+
+        function openSignInScreen(fromScreen) {
+            signInReturnScreen = fromScreen || 'main-menu';
+            openScreen('signin-screen', 'Sign In');
+            const errEl = document.getElementById('signin-error');
+            if (errEl) errEl.textContent = '';
+            const uInp = document.getElementById('signin-username');
+            const pInp = document.getElementById('signin-password');
+            if (uInp) uInp.value = '';
+            if (pInp) pInp.value = '';
+            const backBtn = document.getElementById('btn-signin-back');
+            if (backBtn) backBtn.classList.toggle('hidden', signInReturnScreen === 'username-screen');
+            if (uInp) setTimeout(() => uInp.focus(), 60);
+        }
+
         function submitInitialUsername() {
             const input = document.getElementById('username-input');
+            const pwInput = document.getElementById('password-input');
             const errEl = document.getElementById('username-error');
             const name = (input ? input.value : '').trim().slice(0, 18);
+            const pw = pwInput ? pwInput.value : '';
             if (!name) {
                 if (errEl) errEl.textContent = 'Please enter a username to continue.';
                 if (input) input.focus();
                 return;
             }
+            if (pw.length < 3) {
+                if (errEl) errEl.textContent = 'Please create a password (at least 3 characters).';
+                if (pwInput) pwInput.focus();
+                return;
+            }
+            const accts = loadAccounts();
+            const key = name.toLowerCase();
+            if (accts[key]) {
+                if (errEl) errEl.textContent = 'Account already exists — click Sign In in the top right!';
+                return;
+            }
             if (errEl) errEl.textContent = '';
-            playerState.username = name;
+
+            // Initialize fresh account state for this new user
+            const fresh = createDefaultState();
+            fresh.username = name;
+            playerState = fresh;
             applyDevUnlockIfOwner();
+
+            accts[key] = {
+                username: playerState.username,
+                passwordHash: hashPassword(pw),
+                coins: playerState.coins,
+                owned: playerState.owned,
+                equipped: playerState.equipped
+            };
+            saveAccounts(accts);
             saveState();
+
+            if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
+            if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
             updateUsernameDisplays();
             updateCoinDisplays();
-            showToast(`Welcome, ${name}!`);
+            updateLoadoutSummary();
+            showToast(`Account created! Welcome, ${name}!`);
+            enterMainMenu();
+        }
+
+        function submitSignIn() {
+            const uInp = document.getElementById('signin-username');
+            const pInp = document.getElementById('signin-password');
+            const errEl = document.getElementById('signin-error');
+            const name = (uInp ? uInp.value : '').trim();
+            const pw = pInp ? pInp.value : '';
+            if (!name || !pw) {
+                if (errEl) errEl.textContent = 'Please enter both your username and password.';
+                return;
+            }
+            const accts = loadAccounts();
+            const acct = accts[name.toLowerCase()];
+            if (!acct || acct.passwordHash !== hashPassword(pw)) {
+                if (errEl) errEl.textContent = 'Invalid username or password.';
+                return;
+            }
+            if (errEl) errEl.textContent = '';
+
+            const def = createDefaultState();
+            playerState = {
+                username: acct.username,
+                coins: typeof acct.coins === 'number' ? acct.coins : def.coins,
+                owned: acct.owned || def.owned,
+                equipped: acct.equipped || def.equipped
+            };
+            applyDevUnlockIfOwner();
+            saveState();
+
+            if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
+            if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
+            updateUsernameDisplays();
+            updateCoinDisplays();
+            updateLoadoutSummary();
+            showToast(`Signed in as ${playerState.username}!`);
             enterMainMenu();
         }
 
         const btnSaveUsername = document.getElementById('btn-save-username');
         if (btnSaveUsername) btnSaveUsername.addEventListener('click', submitInitialUsername);
         const usernameInputEl = document.getElementById('username-input');
+        const passwordInputEl = document.getElementById('password-input');
         if (usernameInputEl) {
             usernameInputEl.addEventListener('keydown', e => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
+                    if (passwordInputEl) passwordInputEl.focus();
+                }
+            });
+        }
+        if (passwordInputEl) {
+            passwordInputEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
                     submitInitialUsername();
                 }
+            });
+        }
+
+        const btnDoSignin = document.getElementById('btn-do-signin');
+        if (btnDoSignin) btnDoSignin.addEventListener('click', submitSignIn);
+        const signinUserEl = document.getElementById('signin-username');
+        const signinPassEl = document.getElementById('signin-password');
+        if (signinUserEl) {
+            signinUserEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (signinPassEl) signinPassEl.focus();
+                }
+            });
+        }
+        if (signinPassEl) {
+            signinPassEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitSignIn();
+                }
+            });
+        }
+
+        const btnTopSignInCreate = document.getElementById('btn-top-signin-create');
+        if (btnTopSignInCreate) btnTopSignInCreate.addEventListener('click', () => openSignInScreen('username-screen'));
+        const btnTopSignInMenu = document.getElementById('btn-top-signin-menu');
+        if (btnTopSignInMenu) btnTopSignInMenu.addEventListener('click', () => openSignInScreen('main-menu'));
+        const btnGotoCreate = document.getElementById('btn-goto-create');
+        if (btnGotoCreate) {
+            btnGotoCreate.addEventListener('click', () => {
+                openScreen('username-screen', 'Create Account');
+                const errEl = document.getElementById('username-error');
+                if (errEl) errEl.textContent = '';
+                if (usernameInputEl) { usernameInputEl.value = ''; setTimeout(() => usernameInputEl.focus(), 60); }
+                if (passwordInputEl) passwordInputEl.value = '';
+            });
+        }
+        const btnSigninBack = document.getElementById('btn-signin-back');
+        if (btnSigninBack) {
+            btnSigninBack.addEventListener('click', () => {
+                if (signInReturnScreen === 'main-menu') enterMainMenu();
+                else openScreen('username-screen', 'Create Account');
             });
         }
 
