@@ -861,6 +861,28 @@
                 font-size: 0.68rem;
             }
         }
+        #chest-prompt {
+            position: fixed;
+            bottom: 94px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            padding: 10px 20px;
+            border-radius: 999px;
+            background: rgba(12, 24, 34, 0.90);
+            border: 2.5px solid #22c55e;
+            box-shadow: 0 4px 18px rgba(34, 197, 94, 0.42), 3px 3px 0 #0c0e1c;
+            color: #dcfce7;
+            font-weight: 900;
+            font-size: 0.92rem;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #chest-prompt span {
+            color: #4ade80;
+        }
         .username-card {
             background: rgba(16, 20, 42, 0.92);
             border: 3px solid #0c0e1c;
@@ -1140,7 +1162,7 @@
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
         <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
         <div style="background:#161625; padding:25px; border-radius:10px; width:min(560px, 90vw); border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
-            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space / Right Click to Jump &bull; <b>Q / E</b> Weapon Specials &bull; R to Reload</p>
+            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space to Jump &bull; <b>Right Click</b> Open Health Chest &bull; <b>Q / E</b> Weapon Specials &bull; R to Reload</p>
             <p><b>Mobile / Touch:</b> Left Joystick to Move &bull; Drag Screen to Aim &bull; Right Buttons to Attack, Jump &amp; Reload</p>
             <button type="button" class="touch-toggle-btn" id="btn-toggle-mobile-controls">Mobile Touch Controls: Auto</button>
             <div class="settings-name-row">
@@ -1162,6 +1184,7 @@
         </div>
         <div id="hud-practice-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
             <div><b>HP:</b> <span id="hud-hp" style="color:#00f5d4; font-weight:900;">250/250</span></div>
+            <div id="hud-lives-row"><b>Lives:</b> <span id="hud-lives" style="color:#ff4d7d; font-weight:900;">5/5</span></div>
             <div><b>KOs:</b> <span id="hud-kos" style="color:#ffd02b; font-weight:900;">0</span></div>
         </div>
         <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
@@ -1181,6 +1204,9 @@
         </div>
     </div>
 
+    <!-- Chest Open Prompt -->
+    <button type="button" id="chest-prompt" class="hidden"><span>[Right Click]</span> Open Health Chest (+100 HP)</button>
+
     <!-- Q & E Weapon Specials Bar -->
     <div id="ability-bar" class="hidden">
         <button type="button" class="ability-slot slot-q" id="btn-special-q">
@@ -1198,6 +1224,16 @@
     <!-- Anime Speed Lines & Crosshair -->
     <div id="speed-lines"></div>
     <div id="crosshair" class="hidden"></div>
+
+    <!-- Eliminated (Out of Lives) Overlay -->
+    <div id="eliminated-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.78); backdrop-filter: blur(6px);">
+        <div class="username-card" style="border-top-color: #ff2a5f;">
+            <h2 style="color:#ff2a5f; font-size:1.9rem;">ELIMINATED!</h2>
+            <p id="eliminated-summary">You ran out of lives in this round.</p>
+            <button type="button" class="username-submit-btn" id="btn-play-again">Play Again (5 Lives)</button>
+            <button type="button" class="back-btn" data-back style="margin-top:12px; width:100%;">← Back to Menu</button>
+        </div>
+    </div>
 
     <!-- Toast Notification -->
     <div id="toast"></div>
@@ -1488,6 +1524,26 @@
         }
 
         let playerState = loadState();
+        const DEV_OWNER_NAME = 'r a n d o w (dev1)';
+        function applyDevUnlockIfOwner() {
+            const uname = (playerState.username || '').trim().toLowerCase();
+            if (uname === DEV_OWNER_NAME) {
+                let changed = false;
+                CATEGORIES.forEach(cat => {
+                    if (playerState.owned[cat].length < CATALOG[cat].length) {
+                        playerState.owned[cat] = CATALOG[cat].map(x => x.id);
+                        changed = true;
+                    }
+                });
+                if (playerState.coins < 999999) {
+                    playerState.coins = 999999;
+                    changed = true;
+                }
+                if (changed) saveState();
+            }
+        }
+        applyDevUnlockIfOwner();
+
         function saveState() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(playerState));
@@ -1588,8 +1644,10 @@
             }
             if (errEl) errEl.textContent = '';
             playerState.username = name;
+            applyDevUnlockIfOwner();
             saveState();
             updateUsernameDisplays();
+            updateCoinDisplays();
             showToast(`Welcome, ${name}!`);
             enterMainMenu();
         }
@@ -1616,8 +1674,10 @@
                     return;
                 }
                 playerState.username = name;
+                applyDevUnlockIfOwner();
                 saveState();
                 updateUsernameDisplays();
+                updateCoinDisplays();
                 showToast(`Username saved as ${name}!`);
             });
         }
@@ -1639,6 +1699,8 @@
             if (mc) mc.classList.add('hidden');
             const ab = document.getElementById('ability-bar');
             if (ab) ab.classList.add('hidden');
+            const cp = document.getElementById('chest-prompt');
+            if (cp) cp.classList.add('hidden');
             isFiring = false;
             gameActive = false;
             if (typeof resetInputState === 'function') resetInputState();
@@ -1691,6 +1753,8 @@
                     document.getElementById(targetId).classList.add('active');
                     if (containerId === 'store-tabs') {
                         renderStore();
+                    } else if (containerId === 'locker-tabs') {
+                        renderLocker();
                     }
                     logStatus('Switched tab to ' + btn.textContent);
                 });
@@ -2137,45 +2201,50 @@
 
         function renderLocker() {
             CATEGORIES.forEach(cat => {
-                const grid = document.getElementById(`locker-${cat}-grid`);
                 const tabBtn = document.getElementById(`tab-locker-${cat}`);
                 const ownedIds = playerState.owned[cat];
                 const label = cat.charAt(0).toUpperCase() + cat.slice(1);
                 tabBtn.textContent = `${label} (${ownedIds.length})`;
-
-                grid.innerHTML = '';
-
-                // Optional "None" card for hats, shirts, pants
-                if (cat !== 'weapons') {
-                    const noneCard = document.createElement('div');
-                    const isNoneEquipped = !playerState.equipped[cat];
-                    noneCard.className = 'item-card' + (isNoneEquipped ? ' equipped' : '');
-                    noneCard.innerHTML = `
-                        <div class="rarity-tag rarity-common">Default</div>
-                        <div class="item-img-box" style="color:#666; font-size:1.5rem; font-weight:900;">&empty;</div>
-                        <div class="item-name">None</div>
-                        <div class="item-price" style="color:${isNoneEquipped ? '#ffcc00' : '#888'}">${isNoneEquipped ? 'Equipped' : 'Click to Unequip'}</div>
-                    `;
-                    noneCard.addEventListener('click', () => equipItem(cat, null));
-                    grid.appendChild(noneCard);
-                }
-
-                ownedIds.forEach(id => {
-                    const item = ITEM_BY_ID[id];
-                    if (!item) return;
-                    const isEquipped = playerState.equipped[cat] === item.id;
-                    const card = document.createElement('div');
-                    card.className = 'item-card' + (isEquipped ? ' equipped' : '');
-                    card.innerHTML = `
-                        <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
-                        <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
-                        <div class="item-name" title="${item.name}">${item.name}</div>
-                        <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '&#9733; Equipped' : 'Equip'}</div>
-                    `;
-                    card.addEventListener('click', () => equipItem(cat, item.id));
-                    grid.appendChild(card);
-                });
             });
+
+            // Lazy-render ONLY the active Locker tab so 800 unlocked items load instantaneously!
+            const activeTab = document.querySelector('#locker-tabs .tab-btn.active');
+            const activeCat = activeTab ? activeTab.getAttribute('data-target').replace('locker-', '') : 'hats';
+            const grid = document.getElementById(`locker-${activeCat}-grid`);
+            const ownedIds = playerState.owned[activeCat];
+            grid.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+            if (activeCat !== 'weapons') {
+                const noneCard = document.createElement('div');
+                const isNoneEquipped = !playerState.equipped[activeCat];
+                noneCard.className = 'item-card' + (isNoneEquipped ? ' equipped' : '');
+                noneCard.innerHTML = `
+                    <div class="rarity-tag rarity-common">Default</div>
+                    <div class="item-img-box" style="color:#666; font-size:1.5rem; font-weight:900;">&empty;</div>
+                    <div class="item-name">None</div>
+                    <div class="item-price" style="color:${isNoneEquipped ? '#ffcc00' : '#888'}">${isNoneEquipped ? 'Equipped' : 'Click to Unequip'}</div>
+                `;
+                noneCard.addEventListener('click', () => equipItem(activeCat, null));
+                frag.appendChild(noneCard);
+            }
+
+            ownedIds.forEach(id => {
+                const item = ITEM_BY_ID[id];
+                if (!item) return;
+                const isEquipped = playerState.equipped[activeCat] === item.id;
+                const card = document.createElement('div');
+                card.className = 'item-card' + (isEquipped ? ' equipped' : '');
+                card.innerHTML = `
+                    <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
+                    <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
+                    <div class="item-name" title="${item.name}">${item.name}</div>
+                    <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '&#9733; Equipped' : 'Equip'}</div>
+                `;
+                card.addEventListener('click', () => equipItem(activeCat, item.id));
+                frag.appendChild(card);
+            });
+            grid.appendChild(frag);
             updateLoadoutSummary();
         }
 
@@ -4227,24 +4296,33 @@
 
         let currentMode = 'Quick Match';
         let playerHP = 250, playerMaxHP = 250, playerHealTimer = 0, practiceKOs = 0;
+        const PLAYER_MAX_LIVES = 5;
+        let playerLives = PLAYER_MAX_LIVES;
         let spawnProtectUntil = 0;
         let aiOpponents = [];
 
         function updatePracticeHUD() {
             const box = document.getElementById('hud-practice-stats');
             if (!box) return;
-            const showCombat = currentMode === 'Practice Range' || currentMode === 'Quick Match';
-            box.classList.toggle('hidden', !showCombat);
-            if (showCombat) {
-                const hpEl = document.getElementById('hud-hp');
-                const koEl = document.getElementById('hud-kos');
-                if (hpEl) {
-                    const pct = playerHP / playerMaxHP;
-                    hpEl.textContent = `${Math.max(0, Math.round(playerHP))}/${playerMaxHP}`;
-                    hpEl.style.color = pct > 0.5 ? '#00f5d4' : pct > 0.25 ? '#ffd02b' : '#ff2a5f';
-                }
-                if (koEl) koEl.textContent = practiceKOs;
+            box.classList.remove('hidden');
+            const isPractice = currentMode === 'Practice Range';
+            const hpEl = document.getElementById('hud-hp');
+            const livesRow = document.getElementById('hud-lives-row');
+            const livesEl = document.getElementById('hud-lives');
+            const koEl = document.getElementById('hud-kos');
+            if (hpEl) {
+                const pct = playerHP / playerMaxHP;
+                hpEl.textContent = `${Math.max(0, Math.round(playerHP))}/${playerMaxHP}`;
+                hpEl.style.color = pct > 0.5 ? '#00f5d4' : pct > 0.25 ? '#ffd02b' : '#ff2a5f';
             }
+            if (livesRow) {
+                livesRow.classList.toggle('hidden', isPractice);
+            }
+            if (livesEl && !isPractice) {
+                livesEl.textContent = `${Math.max(0, playerLives)}/${PLAYER_MAX_LIVES}`;
+                livesEl.style.color = playerLives > 2 ? '#ff4d7d' : playerLives === 2 ? '#ffd02b' : '#ff2a5f';
+            }
+            if (koEl) koEl.textContent = practiceKOs;
         }
 
         function playHitSfx(isKO = false) {
@@ -4308,11 +4386,11 @@
 
         function getPracticeSpawnPoint(idx) {
             const pts = [
-                [-22, -22], [22, -22], [-22, 22], [22, 22],
-                [0, -34], [34, 0], [-34, 0], [0, 34]
+                [-42, -42], [42, -42], [-42, 42], [42, 42],
+                [0, -68], [68, 0], [-68, 0], [0, 68]
             ];
             const p = pts[idx % pts.length];
-            return { x: p[0] + (Math.random() - 0.5) * 4, z: p[1] + (Math.random() - 0.5) * 4 };
+            return { x: p[0] + (Math.random() - 0.5) * 6, z: p[1] + (Math.random() - 0.5) * 6 };
         }
 
         function spawnPracticeAIOpponents() {
@@ -4415,8 +4493,9 @@
 
         function getSafeRespawnPoint() {
             const candidates = [
-                [-34, -34], [34, -34], [-34, 34], [34, 34],
-                [0, -39], [0, 39], [-39, 0], [39, 0]
+                [-115, -115], [115, -115], [-115, 115], [115, 115],
+                [0, -125], [0, 125], [-125, 0], [125, 0],
+                [-75, -95], [75, 95], [95, -75], [-95, 75]
             ];
             const threats = [];
             aiOpponents.forEach(b => {
@@ -4448,10 +4527,9 @@
         }
 
         function damagePlayer(dmg, attackerName = '') {
-            if (!gameActive || (currentMode !== 'Practice Range' && currentMode !== 'Quick Match')) return;
+            if (!gameActive) return;
             if (Date.now() < spawnProtectUntil) return;
             playerHP = Math.max(0, playerHP - dmg);
-            playerHealTimer = 240; // ~4s before auto-heal starts
             updatePracticeHUD();
             if (gameRig) {
                 const p = gameRig.root.position.clone();
@@ -4459,6 +4537,31 @@
                 spawnImpactSparks(p, 0xff2a5f);
             }
             if (playerHP <= 0) {
+                const isPractice = currentMode === 'Practice Range';
+                if (!isPractice) {
+                    playerLives = Math.max(0, playerLives - 1);
+                    updatePracticeHUD();
+                    if (playerLives <= 0) {
+                        // Out of lives: end this round!
+                        gameActive = false;
+                        isFiring = false;
+                        if (typeof resetInputState === 'function') resetInputState();
+                        const mc = document.getElementById('mobile-controls');
+                        if (mc) mc.classList.add('hidden');
+                        const ab = document.getElementById('ability-bar');
+                        if (ab) ab.classList.add('hidden');
+                        const cp = document.getElementById('chest-prompt');
+                        if (cp) cp.classList.add('hidden');
+                        document.getElementById('crosshair').classList.add('hidden');
+                        const sum = document.getElementById('eliminated-summary');
+                        if (sum) {
+                            sum.textContent = `${attackerName ? `Eliminated by ${attackerName}! ` : ''}0 lives remaining • Final KOs: ${practiceKOs}`;
+                        }
+                        const elim = document.getElementById('eliminated-screen');
+                        if (elim) elim.classList.remove('hidden');
+                        return;
+                    }
+                }
                 playerHP = playerMaxHP;
                 spawnProtectUntil = Date.now() + 1500;
                 if (gameRig) {
@@ -4468,21 +4571,19 @@
                     isGrounded = true;
                 }
                 updatePracticeHUD();
-                showToast(attackerName ? `KO'd by ${attackerName}! Respawned safely.` : 'Respawned!', true);
+                const livesNote = isPractice ? '' : ` (${playerLives} ${playerLives === 1 ? 'life' : 'lives'} left)`;
+                showToast((attackerName ? `KO'd by ${attackerName}!` : 'KO!') + livesNote, true);
             }
+        }
+
+        const btnPlayAgain = document.getElementById('btn-play-again');
+        if (btnPlayAgain) {
+            btnPlayAgain.addEventListener('click', () => startGame(currentMode));
         }
 
         function updateAIOpponents() {
             if (!gameActive || !gameRig || aiOpponents.length === 0) return;
             const pPos = gameRig.root.position;
-
-            // Gentle auto-heal in Practice Range out of combat
-            if (playerHealTimer > 0) {
-                playerHealTimer--;
-            } else if (playerHP < playerMaxHP) {
-                playerHP = Math.min(playerMaxHP, playerHP + 0.15);
-                updatePracticeHUD();
-            }
 
             aiOpponents.forEach(bot => {
                 if (!bot.alive) {
@@ -4575,8 +4676,8 @@
 
                 const prevX = root.position.x;
                 const prevZ = root.position.z;
-                root.position.x = Math.max(-46, Math.min(46, root.position.x + vx));
-                root.position.z = Math.max(-46, Math.min(46, root.position.z + vz));
+                root.position.x = Math.max(-144, Math.min(144, root.position.x + vx));
+                root.position.z = Math.max(-144, Math.min(144, root.position.z + vz));
 
                 // Solid obstacle collision for bots
                 const botR = 0.85;
@@ -5050,6 +5151,7 @@
                 moving: moveForward || moveBackward || moveLeft || moveRight || Math.hypot(joyX, joyY) > 0.1,
                 grounded: isGrounded,
                 hp: Math.round(playerHP),
+                lives: playerLives,
                 equipped: playerState.equipped
             };
             try {
@@ -5087,13 +5189,6 @@
         function updateRemotePlayers() {
             if (!gameActive || currentMode !== 'Quick Match') return;
             const now = Date.now();
-            // Gentle auto-heal out of combat in Global Online too
-            if (playerHealTimer > 0) {
-                playerHealTimer--;
-            } else if (playerHP < playerMaxHP) {
-                playerHP = Math.min(playerMaxHP, playerHP + 0.12);
-                updatePracticeHUD();
-            }
 
             Object.keys(remotePlayers).forEach(id => {
                 const rp = remotePlayers[id];
@@ -5506,8 +5601,8 @@
             } else if (ability.kind === 'blinkStrike') {
                 // Teleport blink forward 14u + arrival shockwave
                 spawnImpactSparks(origin, col);
-                pPos.x = Math.max(-46, Math.min(46, pPos.x + fwd.x * 14));
-                pPos.z = Math.max(-46, Math.min(46, pPos.z + fwd.z * 14));
+                pPos.x = Math.max(-144, Math.min(144, pPos.x + fwd.x * 14));
+                pPos.z = Math.max(-144, Math.min(144, pPos.z + fwd.z * 14));
                 meleeComboStep = 3; meleeAnim = 1.0;
                 spawnSpecialShockwave(pPos, col, 8.5);
                 spawnImpactSparks(new THREE.Vector3(pPos.x, pPos.y + 3.0, pPos.z), spec.accent);
@@ -5537,6 +5632,7 @@
         function startGame(modeName) {
             currentMode = modeName || 'Quick Match';
             playerHP = playerMaxHP;
+            playerLives = PLAYER_MAX_LIVES;
             playerHealTimer = 0;
             practiceKOs = 0;
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
@@ -5605,9 +5701,156 @@
             dustPuffs.push(puff);
         }
 
+        let healthChests = [];
+
+        function playChestOpenSfx() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.055);
+                    gain.gain.setValueAtTime(0.11, now + i * 0.055);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.055);
+                    osc.stop(now + i * 0.055 + 0.28);
+                });
+            } catch {}
+        }
+
+        function buildHealthChests() {
+            healthChests = [];
+            if (!scene) return;
+            const chestMat = makeToonMat(0x7c3f18);
+            const goldMat = makeToonMat(0xffd02b, 0xffa000, 0.35);
+            const healthMat = makeToonMat(0x22c55e, 0x00ff88, 0.75);
+
+            const coords = [
+                [0, -48], [0, 48], [-48, 0], [48, 0],
+                [-65, -65], [65, -65], [-65, 65], [65, 65],
+                [-115, 0], [115, 0], [0, -115], [0, 115]
+            ];
+            coords.forEach(([cx, cz]) => {
+                const group = new THREE.Group();
+                group.position.set(cx, 0, cz);
+
+                // Base wooden/gold chest box
+                const base = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.35, 1.75), chestMat));
+                base.position.y = 0.68;
+                base.castShadow = true;
+                base.receiveShadow = true;
+                const trim = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.24, 1.88), goldMat));
+                trim.position.y = 1.28;
+                const clasp = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.22), goldMat));
+                clasp.position.set(0, 1.24, 0.94);
+
+                // Hinged lid pivot at back edge
+                const lidPivot = new THREE.Group();
+                lidPivot.position.set(0, 1.36, -0.88);
+                const lid = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.62, 1.78), chestMat));
+                lid.position.set(0, 0.31, 0.88);
+                const lidBand = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.18, 1.88), goldMat));
+                lidBand.position.set(0, 0.56, 0.88);
+                lidPivot.add(lid, lidBand);
+
+                // Floating glowing emerald "+" health crystal above closed chest
+                const beacon = new THREE.Group();
+                beacon.position.set(0, 3.1, 0);
+                const vBar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.32), healthMat), 1.12);
+                const hBar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.32, 0.32), healthMat), 1.12);
+                beacon.add(vBar, hBar);
+
+                group.add(base, trim, clasp, lidPivot, beacon);
+                scene.add(group);
+
+                healthChests.push({
+                    group,
+                    lidPivot,
+                    beacon,
+                    x: cx,
+                    z: cz,
+                    opened: false,
+                    respawnAt: 0
+                });
+            });
+        }
+
+        function findNearestClosedChest() {
+            if (!gameRig || healthChests.length === 0) return null;
+            const p = gameRig.root.position;
+            let best = null, bestD = 8.2;
+            for (let i = 0; i < healthChests.length; i++) {
+                const ch = healthChests[i];
+                if (ch.opened) continue;
+                const d = Math.hypot(p.x - ch.x, p.z - ch.z);
+                if (d < bestD) {
+                    bestD = d;
+                    best = ch;
+                }
+            }
+            return best;
+        }
+
+        function tryOpenNearbyChest() {
+            if (!gameActive || !gameRig) return false;
+            const ch = findNearestClosedChest();
+            if (!ch) return false;
+
+            ch.opened = true;
+            ch.respawnAt = Date.now() + 20000; // Respawns after 20s
+            ch.beacon.visible = false;
+
+            const before = playerHP;
+            playerHP = Math.min(playerMaxHP, playerHP + 100);
+            const gained = Math.round(playerHP - before);
+            updatePracticeHUD();
+            playChestOpenSfx();
+            spawnImpactSparks(new THREE.Vector3(ch.x, 2.2, ch.z), 0x22c55e);
+            spawnImpactSparks(new THREE.Vector3(ch.x, 2.4, ch.z), 0xffd02b);
+            showToast(gained > 0 ? `Opened Health Chest! +${gained} HP` : 'Opened Health Chest! (HP Full)');
+            return true;
+        }
+
+        function updateHealthChests() {
+            if (healthChests.length === 0) return;
+            const now = Date.now();
+            healthChests.forEach(ch => {
+                if (ch.opened && now >= ch.respawnAt) {
+                    ch.opened = false;
+                    ch.beacon.visible = true;
+                }
+                const targetLid = ch.opened ? -1.45 : 0;
+                ch.lidPivot.rotation.x += (targetLid - ch.lidPivot.rotation.x) * 0.18;
+                if (!ch.opened && ch.beacon) {
+                    ch.beacon.rotation.y += 0.04;
+                    ch.beacon.position.y = 3.05 + Math.sin(animationTime * 2.2 + ch.x) * 0.28;
+                }
+            });
+
+            const promptEl = document.getElementById('chest-prompt');
+            if (promptEl) {
+                const near = gameActive ? findNearestClosedChest() : null;
+                promptEl.classList.toggle('hidden', !near);
+            }
+        }
+
+        const chestPromptBtn = document.getElementById('chest-prompt');
+        if (chestPromptBtn) {
+            chestPromptBtn.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                e.preventDefault(); e.stopPropagation();
+                tryOpenNearbyChest();
+            });
+        }
+
         function buildArenaScenery() {
-            // Vibrant Anime Sky Dome (deep cobalt zenith -> bright sky blue -> warm anime sunset horizon)
-            const skyGeo = new THREE.SphereGeometry(220, 32, 20);
+            // Vibrant Anime Sky Dome (expanded for huge 300x300 battleground!)
+            const skyGeo = new THREE.SphereGeometry(460, 32, 20);
             const skyMat = new THREE.ShaderMaterial({
                 side: THREE.BackSide,
                 depthWrite: false,
@@ -5641,18 +5884,19 @@
 
             // Stylized Glowing Anime Sun
             const sun = new THREE.Mesh(
-                new THREE.SphereGeometry(14, 24, 24),
+                new THREE.SphereGeometry(22, 24, 24),
                 new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
             );
-            sun.position.set(65, 72, -135);
+            sun.position.set(140, 120, -260);
             scene.add(sun);
 
             // Puffy Cel-Shaded Anime Clouds
             cloudsGroup = new THREE.Group();
             const cloudMat = makeToonMat(0xffffff, 0xffd6e8, 0.12);
             const cloudCoords = [
-                [-55, 42, -75, 1.3], [42, 48, -90, 1.5], [-85, 36, 15, 1.2],
-                [80, 40, 25, 1.4], [-25, 52, 85, 1.25], [35, 38, 78, 1.1]
+                [-120, 62, -160, 2.2], [95, 70, -190, 2.5], [-180, 56, 35, 2.0],
+                [175, 60, 55, 2.4], [-60, 74, 180, 2.1], [85, 58, 165, 1.9],
+                [-140, 68, 120, 2.2], [140, 66, -90, 2.3]
             ];
             cloudCoords.forEach(([cx, cy, cz, sc]) => {
                 const c = new THREE.Group();
@@ -5670,79 +5914,103 @@
             });
             scene.add(cloudsGroup);
 
-            // Cel-Shaded Anime Arena Floor
+            // Massive 300x300 Cel-Shaded Anime Arena Floor
             const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(104, 104),
+                new THREE.PlaneGeometry(310, 310),
                 makeToonMat(0x28355c)
             );
             ground.rotation.x = -Math.PI / 2;
             ground.receiveShadow = true;
             scene.add(ground);
 
-            const gridHelper = new THREE.GridHelper(100, 25, 0x6280c8, 0x394b80);
+            const gridHelper = new THREE.GridHelper(300, 60, 0x6280c8, 0x394b80);
             gridHelper.position.y = 0.03;
             scene.add(gridHelper);
 
-            // Crisp Anime Court Rings
+            // Crisp Anime Court Rings (Center, Mid, and Outer Battle Rings)
             const ringCyanMat = makeToonMat(0x00f5d4, 0x00f5d4, 0.45);
             const ringRedMat = makeToonMat(0xff2a5f, 0xff2a5f, 0.45);
             const ringGoldMat = makeToonMat(0xffd633, 0xffd633, 0.45);
 
-            const centerRing = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.16, 10, 48), ringCyanMat);
+            const centerRing = new THREE.Mesh(new THREE.TorusGeometry(8.5, 0.20, 10, 48), ringCyanMat);
             centerRing.rotation.x = Math.PI / 2;
             centerRing.position.y = 0.08;
             scene.add(centerRing);
 
-            const outerRing = new THREE.Mesh(new THREE.TorusGeometry(22, 0.18, 10, 64), ringRedMat);
+            const midRing = new THREE.Mesh(new THREE.TorusGeometry(45, 0.24, 10, 80), ringRedMat);
+            midRing.rotation.x = Math.PI / 2;
+            midRing.position.y = 0.07;
+            scene.add(midRing);
+
+            const outerRing = new THREE.Mesh(new THREE.TorusGeometry(98, 0.28, 10, 96), ringGoldMat);
             outerRing.rotation.x = Math.PI / 2;
             outerRing.position.y = 0.07;
             scene.add(outerRing);
 
-            // Cel-Shaded Perimeter Arena Walls with Bold Ink Edges
+            // Cel-Shaded Perimeter Arena Walls (300x300!)
             const wallMat = makeToonMat(0x3a4a7a);
             const wallSpecs = [
-                { x: 0, z: -50, w: 100, d: 2.0, trim: ringCyanMat },
-                { x: 0, z: 50, w: 100, d: 2.0, trim: ringRedMat },
-                { x: -50, z: 0, w: 2.0, d: 100, trim: ringCyanMat },
-                { x: 50, z: 0, w: 2.0, d: 100, trim: ringRedMat }
+                { x: 0, z: -150, w: 300, d: 3.0, trim: ringCyanMat },
+                { x: 0, z: 150, w: 300, d: 3.0, trim: ringRedMat },
+                { x: -150, z: 0, w: 3.0, d: 300, trim: ringCyanMat },
+                { x: 150, z: 0, w: 3.0, d: 300, trim: ringRedMat }
             ];
             wallSpecs.forEach(ws => {
-                const wall = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 6, ws.d), wallMat));
-                wall.position.set(ws.x, 3, ws.z);
+                const wall = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 10, ws.d), wallMat));
+                wall.position.set(ws.x, 5, ws.z);
                 wall.receiveShadow = true;
                 wall.castShadow = true;
                 scene.add(wall);
 
-                const trim = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 0.35, ws.d + 0.2), ws.trim));
-                trim.position.set(ws.x, 6.15, ws.z);
+                const trim = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(ws.w, 0.45, ws.d + 0.25), ws.trim));
+                trim.position.set(ws.x, 10.2, ws.z);
                 scene.add(trim);
             });
 
-            // 4 Tall Anime Corner Towers
+            // 8 Tall Anime Perimeter & Mid Towers
             const pillarMat = makeToonMat(0x465a92);
-            [[-48, -48], [48, -48], [-48, 48], [48, 48]].forEach(([px, pz], idx) => {
-                const pillar = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 22, 8), pillarMat));
-                pillar.position.set(px, 11, pz);
+            [
+                [-146, -146], [146, -146], [-146, 146], [146, 146],
+                [0, -146], [0, 146], [-146, 0], [146, 0]
+            ].forEach(([px, pz], idx) => {
+                const pillar = addAnimeEdges(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 34, 8), pillarMat));
+                pillar.position.set(px, 17, pz);
                 pillar.castShadow = true;
                 scene.add(pillar);
 
-                const beacon = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.26, 8, 24), idx % 2 === 0 ? ringCyanMat : ringRedMat);
+                const beacon = new THREE.Mesh(new THREE.TorusGeometry(3.65, 0.34, 8, 24), idx % 2 === 0 ? ringCyanMat : ringRedMat);
                 beacon.rotation.x = Math.PI / 2;
-                beacon.position.set(px, 19, pz);
+                beacon.position.set(px, 29, pz);
                 scene.add(beacon);
             });
 
-            // Cel-Shaded Cover Crates & Barriers with Black Ink Edges
+            // Expanded Cover Crates, Fortresses & Jump Platforms across the 300x300 Arena
             const crateMat = makeToonMat(0x4c5f98);
             const coverPositions = [
-                { x: -16, z: -14, w: 4.5, h: 3.4, d: 4.5, mat: ringCyanMat },
-                { x: 16, z: -14, w: 4.5, h: 3.4, d: 4.5, mat: ringRedMat },
-                { x: -16, z: 14, w: 4.5, h: 3.4, d: 4.5, mat: ringRedMat },
-                { x: 16, z: 14, w: 4.5, h: 3.4, d: 4.5, mat: ringCyanMat },
-                { x: 0, z: -28, w: 10, h: 2.8, d: 2.4, mat: ringGoldMat },
-                { x: 0, z: 28, w: 10, h: 2.8, d: 2.4, mat: ringGoldMat },
-                { x: -30, z: 0, w: 2.4, h: 2.8, d: 10, mat: ringCyanMat },
-                { x: 30, z: 0, w: 2.4, h: 2.8, d: 10, mat: ringRedMat }
+                // Inner Combat Ring
+                { x: -18, z: -18, w: 5.5, h: 3.4, d: 5.5, mat: ringCyanMat },
+                { x: 18, z: -18, w: 5.5, h: 3.4, d: 5.5, mat: ringRedMat },
+                { x: -18, z: 18, w: 5.5, h: 3.4, d: 5.5, mat: ringRedMat },
+                { x: 18, z: 18, w: 5.5, h: 3.4, d: 5.5, mat: ringCyanMat },
+                // Mid Barriers
+                { x: 0, z: -36, w: 14, h: 3.0, d: 3.0, mat: ringGoldMat },
+                { x: 0, z: 36, w: 14, h: 3.0, d: 3.0, mat: ringGoldMat },
+                { x: -36, z: 0, w: 3.0, h: 3.0, d: 14, mat: ringCyanMat },
+                { x: 36, z: 0, w: 3.0, h: 3.0, d: 14, mat: ringRedMat },
+                // Outer Quadrant Bunkers & Jump Platforms
+                { x: -75, z: -75, w: 12, h: 4.5, d: 12, mat: ringCyanMat },
+                { x: 75, z: -75, w: 12, h: 4.5, d: 12, mat: ringRedMat },
+                { x: -75, z: 75, w: 12, h: 4.5, d: 12, mat: ringRedMat },
+                { x: 75, z: 75, w: 12, h: 4.5, d: 12, mat: ringCyanMat },
+                { x: -75, z: -28, w: 6, h: 3.2, d: 16, mat: ringGoldMat },
+                { x: 75, z: 28, w: 6, h: 3.2, d: 16, mat: ringGoldMat },
+                { x: -28, z: 75, w: 16, h: 3.2, d: 6, mat: ringCyanMat },
+                { x: 28, z: -75, w: 16, h: 3.2, d: 6, mat: ringRedMat },
+                // Far Outpost Walls
+                { x: -115, z: -55, w: 16, h: 5.0, d: 5, mat: ringCyanMat },
+                { x: 115, z: 55, w: 16, h: 5.0, d: 5, mat: ringRedMat },
+                { x: -55, z: 115, w: 5, h: 5.0, d: 16, mat: ringGoldMat },
+                { x: 55, z: -115, w: 5, h: 5.0, d: 16, mat: ringGoldMat }
             ];
             coverPositions.forEach(c => {
                 const box = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(c.w, c.h, c.d), crateMat));
@@ -5757,22 +6025,25 @@
                     minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2
                 });
 
-                const cap = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(c.w + 0.16, 0.24, c.d + 0.16), c.mat));
-                cap.position.set(c.x, c.h + 0.12, c.z);
+                const cap = addAnimeEdges(new THREE.Mesh(new THREE.BoxGeometry(c.w + 0.18, 0.26, c.d + 0.18), c.mat));
+                cap.position.set(c.x, c.h + 0.13, c.z);
                 scene.add(cap);
             });
 
+            // Build 12 Glowing 3D Health Chests across the arena!
+            buildHealthChests();
+
             // Floating Anime Sparkles / Petals in Sky
-            const pCount = 200;
+            const pCount = 320;
             const positions = new Float32Array(pCount * 3);
             for (let i = 0; i < pCount; i++) {
-                positions[i * 3] = (Math.random() - 0.5) * 140;
-                positions[i * 3 + 1] = 2 + Math.random() * 38;
-                positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+                positions[i * 3] = (Math.random() - 0.5) * 300;
+                positions[i * 3 + 1] = 2 + Math.random() * 55;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 300;
             }
             const pGeo = new THREE.BufferGeometry();
             pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.45, transparent: true, opacity: 0.75 });
+            const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, opacity: 0.75 });
             skyParticles = new THREE.Points(pGeo, pMat);
             scene.add(skyParticles);
         }
@@ -5782,9 +6053,9 @@
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x4bc3ff);
-            scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0042);
+            scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0018);
 
-            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 350);
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 680);
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -5863,7 +6134,10 @@
                 isFiring = true;
                 fireWeapon();
             } else if (e.button === 2) {
-                triggerJump();
+                if (!tryOpenNearbyChest()) {
+                    // Right click opens nearby Health Chests!
+                    showToast('Move closer to a glowing Health Chest to open it!');
+                }
             }
         });
 
@@ -6141,7 +6415,7 @@
                 b.position.z += b.userData.vz;
                 b.userData.life--;
 
-                let hit = b.position.y <= 0.15 || Math.abs(b.position.x) >= 49 || Math.abs(b.position.z) >= 49;
+                let hit = b.position.y <= 0.15 || Math.abs(b.position.x) >= 149 || Math.abs(b.position.z) >= 149;
                 if (!hit) {
                     for (let c = 0; c < arenaColliders.length; c++) {
                         const col = arenaColliders[c];
@@ -6355,9 +6629,9 @@
                         }
                     }
 
-                    // Keep within arena walls
-                    stickman.position.x = Math.max(-47, Math.min(47, stickman.position.x));
-                    stickman.position.z = Math.max(-47, Math.min(47, stickman.position.z));
+                    // Keep within 300x300 arena walls
+                    stickman.position.x = Math.max(-145, Math.min(145, stickman.position.x));
+                    stickman.position.z = Math.max(-145, Math.min(145, stickman.position.z));
 
                     // Solid 3D obstacle collision + landing on top of cover blocks!
                     const playerR = 0.85;
@@ -6659,6 +6933,7 @@
                     );
                     updateAIOpponents();
                     updateRemotePlayers();
+                    updateHealthChests();
                     updateSpecialBarUI();
                 } else if (currentScreen === 'title-screen') {
                     if (speedLinesEl) speedLinesEl.classList.remove('active');
@@ -6774,7 +7049,7 @@
         // Initial UI & Live 3D Lobby Boot
         updateUsernameDisplays();
         updateCoinDisplays();
-        renderLocker();
+        updateLoadoutSummary();
         init3DWorld();
     </script>
 </body>
