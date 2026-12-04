@@ -228,7 +228,7 @@
             background: #141422;
             border-bottom: 1px solid var(--border-glow);
         }
-        #store-search {
+        #store-search, #locker-search {
             flex: 1;
             min-width: 180px;
             padding: 8px 14px;
@@ -240,7 +240,7 @@
             outline: none;
             transition: border-color 0.15s;
         }
-        #store-search:focus {
+        #store-search:focus, #locker-search:focus {
             border-color: var(--accent-gold);
         }
         .filter-group {
@@ -1104,6 +1104,17 @@
                         <button type="button" class="tab-btn" data-target="locker-weapons" id="tab-locker-weapons">Weapons (6)</button>
                         <button type="button" class="tab-btn" data-target="locker-shirts" id="tab-locker-shirts">Shirts (6)</button>
                         <button type="button" class="tab-btn" data-target="locker-pants" id="tab-locker-pants">Pants (6)</button>
+                    </div>
+                    <div class="store-toolbar">
+                        <input type="text" id="locker-search" placeholder="Search your locker by name or 3D mod...">
+                        <div class="filter-group" id="locker-rarity-filters">
+                            <button type="button" class="filter-btn active" data-rarity="all">All</button>
+                            <button type="button" class="filter-btn" data-rarity="common">Common</button>
+                            <button type="button" class="filter-btn" data-rarity="rare">Rare</button>
+                            <button type="button" class="filter-btn" data-rarity="epic">Epic</button>
+                            <button type="button" class="filter-btn" data-rarity="legendary">Legendary</button>
+                        </div>
+                        <div class="store-count-info" id="locker-count-info">Showing all</div>
                     </div>
                     <div id="locker-hats" class="tab-content active"><div class="grid" id="locker-hats-grid"></div></div>
                     <div id="locker-weapons" class="tab-content"><div class="grid" id="locker-weapons-grid"></div></div>
@@ -2199,6 +2210,25 @@
             logStatus(`Purchased ${item.name} for $${item.price}`);
         }
 
+        let lockerSearchQuery = '';
+        let lockerRarityFilter = 'all';
+
+        const lockerSearchEl = document.getElementById('locker-search');
+        if (lockerSearchEl) {
+            lockerSearchEl.addEventListener('input', e => {
+                lockerSearchQuery = e.target.value.trim().toLowerCase();
+                renderLocker();
+            });
+        }
+        document.querySelectorAll('#locker-rarity-filters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#locker-rarity-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                lockerRarityFilter = btn.getAttribute('data-rarity') || 'all';
+                renderLocker();
+            });
+        });
+
         function renderLocker() {
             CATEGORIES.forEach(cat => {
                 const tabBtn = document.getElementById(`tab-locker-${cat}`);
@@ -2212,10 +2242,27 @@
             const activeCat = activeTab ? activeTab.getAttribute('data-target').replace('locker-', '') : 'hats';
             const grid = document.getElementById(`locker-${activeCat}-grid`);
             const ownedIds = playerState.owned[activeCat];
+            const filteredItems = ownedIds
+                .map(id => ITEM_BY_ID[id])
+                .filter(item => {
+                    if (!item) return false;
+                    if (lockerRarityFilter !== 'all' && item.rarity !== lockerRarityFilter) return false;
+                    if (lockerSearchQuery) {
+                        const hay = (item.name + ' ' + (item.mod || '') + ' ' + item.style).toLowerCase();
+                        if (!hay.includes(lockerSearchQuery)) return false;
+                    }
+                    return true;
+                });
+
+            const countInfo = document.getElementById('locker-count-info');
+            if (countInfo) {
+                countInfo.textContent = `Showing ${filteredItems.length} of ${ownedIds.length}`;
+            }
+
             grid.innerHTML = '';
 
             const frag = document.createDocumentFragment();
-            if (activeCat !== 'weapons') {
+            if (activeCat !== 'weapons' && !lockerSearchQuery && lockerRarityFilter === 'all') {
                 const noneCard = document.createElement('div');
                 const isNoneEquipped = !playerState.equipped[activeCat];
                 noneCard.className = 'item-card' + (isNoneEquipped ? ' equipped' : '');
@@ -2229,21 +2276,26 @@
                 frag.appendChild(noneCard);
             }
 
-            ownedIds.forEach(id => {
-                const item = ITEM_BY_ID[id];
-                if (!item) return;
-                const isEquipped = playerState.equipped[activeCat] === item.id;
-                const card = document.createElement('div');
-                card.className = 'item-card' + (isEquipped ? ' equipped' : '');
-                card.innerHTML = `
-                    <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
-                    <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
-                    <div class="item-name" title="${item.name}">${item.name}</div>
-                    <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '&#9733; Equipped' : 'Equip'}</div>
-                `;
-                card.addEventListener('click', () => equipItem(activeCat, item.id));
-                frag.appendChild(card);
-            });
+            if (filteredItems.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 36px; color: #888; font-size: 1rem;';
+                emptyMsg.textContent = 'No matching items in your locker.';
+                frag.appendChild(emptyMsg);
+            } else {
+                filteredItems.forEach(item => {
+                    const isEquipped = playerState.equipped[activeCat] === item.id;
+                    const card = document.createElement('div');
+                    card.className = 'item-card' + (isEquipped ? ' equipped' : '');
+                    card.innerHTML = `
+                        <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
+                        <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
+                        <div class="item-name" title="${item.name}">${item.name}</div>
+                        <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '&#9733; Equipped' : 'Equip'}</div>
+                    `;
+                    card.addEventListener('click', () => equipItem(activeCat, item.id));
+                    frag.appendChild(card);
+                });
+            }
             grid.appendChild(frag);
             updateLoadoutSummary();
         }
