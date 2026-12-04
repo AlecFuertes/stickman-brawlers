@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Stickman Rivals - Brawl Arena 3D</title>
     <style>
         :root {
@@ -23,11 +23,14 @@
             background: var(--dark-bg);
             color: #fff;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
         #canvas-container {
             position: fixed;
             inset: 0;
             z-index: 1;
+            touch-action: none;
         }
         .screen {
             position: fixed;
@@ -641,6 +644,264 @@
             from { opacity: 0; transform: translateX(-42px); }
             to { opacity: 1; transform: translateX(0); }
         }
+
+        /* ============================================================
+           MOBILE TOUCH CONTROLS
+           ============================================================ */
+        #mobile-controls {
+            position: fixed;
+            inset: 0;
+            z-index: 18;
+            pointer-events: none;
+            touch-action: none;
+        }
+        #mobile-joy-zone {
+            position: fixed;
+            left: 22px;
+            bottom: 24px;
+            width: 144px;
+            height: 144px;
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #mobile-joy-base {
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: rgba(16, 20, 42, 0.42);
+            border: 2.5px solid rgba(0, 245, 212, 0.55);
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 245, 212, 0.14);
+            position: relative;
+            backdrop-filter: blur(4px);
+        }
+        #mobile-joy-knob {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff4b8, #ffd02b 58%, #e07a00 100%);
+            border: 2.5px solid #0c0e1c;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        #mobile-actions {
+            position: fixed;
+            right: 22px;
+            bottom: 24px;
+            width: 176px;
+            height: 168px;
+            pointer-events: none;
+            touch-action: none;
+        }
+        .touch-btn {
+            position: absolute;
+            border-radius: 50%;
+            border: 2.5px solid rgba(12, 14, 28, 0.85);
+            color: #fff;
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            touch-action: none;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.48);
+            transition: transform 0.08s ease, opacity 0.1s ease;
+        }
+        .touch-btn.pressed {
+            transform: scale(0.90);
+            filter: brightness(1.22);
+        }
+        #btn-touch-fire {
+            right: 4px;
+            bottom: 6px;
+            width: 84px;
+            height: 84px;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, rgba(255, 42, 95, 0.72), rgba(255, 107, 43, 0.72));
+            border-color: rgba(255, 208, 43, 0.85);
+        }
+        #btn-touch-jump {
+            left: 4px;
+            bottom: 10px;
+            width: 68px;
+            height: 68px;
+            font-size: 0.78rem;
+            background: rgba(0, 245, 212, 0.42);
+            border-color: rgba(0, 245, 212, 0.85);
+        }
+        #btn-touch-reload {
+            right: 14px;
+            top: 2px;
+            width: 56px;
+            height: 56px;
+            font-size: 0.68rem;
+            background: rgba(255, 208, 43, 0.42);
+            border-color: rgba(255, 208, 43, 0.85);
+            color: #fffbe6;
+        }
+        .touch-toggle-btn {
+            margin-top: 12px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-gold);
+            background: #23233b;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+        .touch-toggle-btn:hover {
+            background: var(--accent-gold);
+            color: #0c0e1c;
+        }
+        .username-card {
+            background: rgba(16, 20, 42, 0.92);
+            border: 3px solid #0c0e1c;
+            border-top: 5px solid var(--accent-gold);
+            box-shadow: 7px 7px 0 #0c0e1c, 0 0 36px rgba(0, 245, 212, 0.18);
+            border-radius: 14px;
+            padding: 30px 34px;
+            width: min(440px, 90vw);
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .username-card h2 {
+            margin: 0 0 8px 0;
+            color: var(--accent-gold);
+            font-size: 1.55rem;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        .username-card p {
+            margin: 0 0 18px 0;
+            color: #b8c2e0;
+            font-size: 0.92rem;
+        }
+        #username-input, #settings-username-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2.5px solid #384068;
+            background: #0b0d19;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        #username-input:focus, #settings-username-input:focus {
+            border-color: var(--neon-cyan);
+        }
+        #username-error {
+            min-height: 20px;
+            margin-top: 8px;
+            color: #ff6b81;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+        .username-submit-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2.5px solid #0c0e1c;
+            background: linear-gradient(135deg, #ff2a5f 0%, #ff6b2b 100%);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #0c0e1c;
+            transition: transform 0.1s, filter 0.15s;
+        }
+        .username-submit-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+        .player-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            margin-bottom: 10px;
+            border-radius: 999px;
+            background: rgba(16, 20, 42, 0.85);
+            border: 2px solid var(--neon-cyan);
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #d8e4ff;
+        }
+        .player-badge span {
+            color: var(--neon-cyan);
+        }
+        .settings-name-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: center;
+        }
+        .settings-name-row input {
+            flex: 1;
+        }
+        @media (max-width: 820px) {
+            #hud {
+                top: 10px;
+                left: 10px;
+                padding: 8px 12px;
+                min-width: 155px;
+                font-size: 0.8rem;
+                line-height: 1.45;
+            }
+            .panel-container {
+                width: 96vw;
+                height: 78vh;
+            }
+            .locker-layout {
+                flex-direction: column-reverse;
+            }
+            .locker-preview-pane {
+                width: 100%;
+                border-left: none;
+                border-bottom: 2px solid var(--border-glow);
+                padding: 10px;
+                flex-direction: row;
+                gap: 12px;
+            }
+            #locker-preview-canvas {
+                width: 150px;
+                height: 150px;
+                flex-shrink: 0;
+            }
+            .tab-btn {
+                padding: 10px 6px;
+                font-size: 0.82rem;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+                gap: 10px;
+            }
+            .menu-btn {
+                width: 240px;
+                padding: 12px 18px;
+                font-size: 1.05rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -667,10 +928,22 @@
         </div>
     </div>
 
+    <!-- First-Time Fighter Username Screen -->
+    <div id="username-screen" class="screen hidden">
+        <div class="username-card">
+            <h2>Create Your Fighter Name</h2>
+            <p>Pick a username for your stickman — it will be saved automatically for next time.</p>
+            <input type="text" id="username-input" maxlength="18" placeholder="Enter username..." autocomplete="off">
+            <div id="username-error"></div>
+            <button type="button" class="username-submit-btn" id="btn-save-username">Enter Arena →</button>
+        </div>
+    </div>
+
     <!-- Main Menu -->
     <div id="main-menu" class="screen hidden">
         <div class="hero-banner-title">Stickman Rivals</div>
         <div class="hero-banner-subtitle">3D Brawl Arena &bull; Season 1</div>
+        <div class="player-badge">Fighter: <span class="player-username">Fighter</span></div>
         <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
             <button type="button" class="menu-btn" id="btn-play">Play Now!</button>
@@ -723,6 +996,7 @@
                     <div style="font-size:0.85rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
                     <div id="locker-preview-canvas"></div>
                     <div class="loadout-summary">
+                        <div>Fighter: <span class="player-username">Fighter</span></div>
                         <div>Hat: <span id="loadout-hat">None</span></div>
                         <div>Weapon: <span id="loadout-weapon">Plasma Blaster</span></div>
                         <div>Shirt: <span id="loadout-shirt">None</span></div>
@@ -769,18 +1043,46 @@
     <div id="settings-screen" class="screen hidden">
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
         <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
-        <div style="background:#161625; padding:25px; border-radius:10px; width:50vw; border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
-            <p><b>Move:</b> W A S D | <b>Aim:</b> Mouse</p>
-            <p><b>Fire / Melee:</b> Left Click | <b>Jump:</b> Space or Right Click | <b>Reload:</b> R</p>
+        <div style="background:#161625; padding:25px; border-radius:10px; width:min(560px, 90vw); border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
+            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space / Right Click to Jump &bull; R to Reload</p>
+            <p><b>Mobile / Touch:</b> Left Joystick to Move &bull; Drag Screen to Aim &bull; Right Buttons to Attack, Jump &amp; Reload</p>
+            <button type="button" class="touch-toggle-btn" id="btn-toggle-mobile-controls">Mobile Touch Controls: Auto</button>
+            <div class="settings-name-row">
+                <input type="text" id="settings-username-input" maxlength="18" placeholder="Fighter username..." autocomplete="off">
+                <button type="button" class="touch-toggle-btn" id="btn-settings-save-name" style="margin-top:0; white-space:nowrap;">Save Name</button>
+            </div>
         </div>
     </div>
 
     <!-- In-Game HUD -->
     <div id="hud" class="hidden">
+        <div><b>Fighter:</b> <span class="player-username" style="color:#00f5d4;">Fighter</span></div>
         <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
         <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span></div>
         <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
+        <div id="hud-online-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+            <div><b>Server:</b> <span id="hud-server-status" style="color:#ffd02b; font-weight:900;">Connecting...</span></div>
+            <div><b>Online:</b> <span id="hud-online-count" style="color:#00f5d4; font-weight:900;">1</span></div>
+        </div>
+        <div id="hud-practice-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+            <div><b>HP:</b> <span id="hud-hp" style="color:#00f5d4; font-weight:900;">100/100</span></div>
+            <div><b>KOs:</b> <span id="hud-kos" style="color:#ffd02b; font-weight:900;">0</span></div>
+        </div>
         <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
+    </div>
+
+    <!-- Mobile Touch Controls Overlay -->
+    <div id="mobile-controls" class="hidden">
+        <div id="mobile-joy-zone">
+            <div id="mobile-joy-base">
+                <div id="mobile-joy-knob"></div>
+            </div>
+        </div>
+        <div id="mobile-actions">
+            <button type="button" class="touch-btn" id="btn-touch-reload">Reload</button>
+            <button type="button" class="touch-btn" id="btn-touch-jump">Jump</button>
+            <button type="button" class="touch-btn" id="btn-touch-fire">Attack</button>
+        </div>
     </div>
 
     <!-- Anime Speed Lines & Crosshair -->
@@ -794,6 +1096,7 @@
     <div id="canvas-container"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script>
         function logStatus(msg) {
             console.log(msg);
@@ -1021,8 +1324,13 @@
         }
         buildCatalog();
 
+        const USERNAME_KEY = 'stickman_rivals_username';
+
         function createDefaultState() {
+            let savedName = '';
+            try { savedName = (localStorage.getItem(USERNAME_KEY) || '').trim(); } catch {}
             return {
+                username: savedName,
                 coins: 4000,
                 owned: {
                     hats: CATALOG.hats.filter(x => x.starter).map(x => x.id),
@@ -1042,10 +1350,14 @@
         function loadState() {
             try {
                 const raw = localStorage.getItem(SAVE_KEY);
-                if (!raw) return createDefaultState();
-                const parsed = JSON.parse(raw);
                 const def = createDefaultState();
+                if (!raw) return def;
+                const parsed = JSON.parse(raw);
+                const savedName = (typeof parsed.username === 'string' && parsed.username.trim())
+                    ? parsed.username.trim()
+                    : def.username;
                 return {
+                    username: savedName,
                     coins: typeof parsed.coins === 'number' ? parsed.coins : def.coins,
                     owned: {
                         hats: Array.isArray(parsed.owned?.hats) ? parsed.owned.hats : def.owned.hats,
@@ -1069,9 +1381,21 @@
         function saveState() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(playerState));
+                if (playerState.username) {
+                    localStorage.setItem(USERNAME_KEY, playerState.username);
+                }
             } catch (e) {
                 console.warn('Could not save state:', e);
             }
+        }
+
+        function updateUsernameDisplays() {
+            const display = playerState.username || 'Fighter';
+            document.querySelectorAll('.player-username').forEach(el => {
+                el.textContent = display;
+            });
+            const settingsInput = document.getElementById('settings-username-input');
+            if (settingsInput) settingsInput.value = playerState.username || '';
         }
 
         function updateCoinDisplays() {
@@ -1115,6 +1439,16 @@
             } catch {}
         }
 
+        function enterMainMenu() {
+            openScreen('main-menu', 'Main Menu');
+            const mm = document.getElementById('main-menu');
+            if (mm) {
+                mm.classList.remove('menu-enter');
+                void mm.offsetWidth;
+                mm.classList.add('menu-enter');
+            }
+        }
+
         function dismissTitleScreen() {
             if (titleDismissed) return;
             titleDismissed = true;
@@ -1124,13 +1458,58 @@
                 ts.classList.add('exiting');
                 setTimeout(() => ts.classList.add('hidden'), 430);
             }
-            openScreen('main-menu', 'Main Menu');
-            const mm = document.getElementById('main-menu');
-            if (mm) {
-                mm.classList.remove('menu-enter');
-                void mm.offsetWidth;
-                mm.classList.add('menu-enter');
+            if (!playerState.username) {
+                openScreen('username-screen', 'Create Username');
+                const input = document.getElementById('username-input');
+                if (input) setTimeout(() => input.focus(), 80);
+            } else {
+                enterMainMenu();
             }
+        }
+
+        function submitInitialUsername() {
+            const input = document.getElementById('username-input');
+            const errEl = document.getElementById('username-error');
+            const name = (input ? input.value : '').trim().slice(0, 18);
+            if (!name) {
+                if (errEl) errEl.textContent = 'Please enter a username to continue.';
+                if (input) input.focus();
+                return;
+            }
+            if (errEl) errEl.textContent = '';
+            playerState.username = name;
+            saveState();
+            updateUsernameDisplays();
+            showToast(`Welcome, ${name}!`);
+            enterMainMenu();
+        }
+
+        const btnSaveUsername = document.getElementById('btn-save-username');
+        if (btnSaveUsername) btnSaveUsername.addEventListener('click', submitInitialUsername);
+        const usernameInputEl = document.getElementById('username-input');
+        if (usernameInputEl) {
+            usernameInputEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitInitialUsername();
+                }
+            });
+        }
+
+        const btnSettingsSaveName = document.getElementById('btn-settings-save-name');
+        if (btnSettingsSaveName) {
+            btnSettingsSaveName.addEventListener('click', () => {
+                const inp = document.getElementById('settings-username-input');
+                const name = (inp ? inp.value : '').trim().slice(0, 18);
+                if (!name) {
+                    showToast('Username cannot be empty', true);
+                    return;
+                }
+                playerState.username = name;
+                saveState();
+                updateUsernameDisplays();
+                showToast(`Username saved as ${name}!`);
+            });
         }
 
         document.getElementById('title-screen').addEventListener('click', dismissTitleScreen);
@@ -1146,8 +1525,13 @@
             document.getElementById('hud').classList.add('hidden');
             document.getElementById('crosshair').classList.add('hidden');
             document.getElementById('speed-lines').classList.remove('active');
+            const mc = document.getElementById('mobile-controls');
+            if (mc) mc.classList.add('hidden');
             isFiring = false;
             gameActive = false;
+            if (typeof resetInputState === 'function') resetInputState();
+            if (typeof clearAIOpponents === 'function') clearAIOpponents();
+            if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
             currentScreen = screenId;
 
             const target = document.getElementById(screenId);
@@ -2443,38 +2827,38 @@
                     g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'halberd') {
-                    // Long Frost Halberd Polearm
+                    // Long Frost Halberd Polearm (gripped near the middle)
                     const g = new THREE.Group();
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 4.3, 10), darkMat), 1.10);
-                    shaft.position.y = 1.05;
+                    shaft.position.y = 0.25;
                     const spike = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.78, 6), accMat), 1.08);
-                    spike.position.y = 3.55;
+                    spike.position.y = 2.75;
                     const axe = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 0.08, 16, 1, false, -0.7, 1.4), wMat), 1.06);
-                    axe.rotation.z = Math.PI / 2; axe.position.set(0, 2.95, -0.20);
+                    axe.rotation.z = Math.PI / 2; axe.position.set(0, 2.15, -0.20);
                     g.add(shaft, spike, axe);
                     g.rotation.x = -Math.PI / 2 + 0.25;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'spear') {
-                    // Full-Length Shadow Spear (long shaft extending behind grip & far out in front!)
+                    // Full-Length Shadow Spear (gripped right near the middle!)
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 4.4, 10), wMat), 1.10);
-                    shaft.rotation.x = Math.PI / 2; shaft.position.z = -1.05;
+                    shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.25;
                     const buttCap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 8), accMat), 1.08);
-                    buttCap.rotation.x = Math.PI / 2; buttCap.position.z = 1.25;
+                    buttCap.rotation.x = Math.PI / 2; buttCap.position.z = 2.05;
                     const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 10), accMat);
-                    tassel.rotation.x = Math.PI / 2; tassel.position.z = -3.05;
+                    tassel.rotation.x = Math.PI / 2; tassel.position.z = -2.25;
                     const head = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.85, 6), metalMat), 1.08);
-                    head.rotation.x = -Math.PI / 2; head.position.z = -3.60;
+                    head.rotation.x = -Math.PI / 2; head.position.z = -2.80;
                     rig.weaponMount.add(shaft, buttCap, tassel, head);
                 } else if (weapon.style === 'trident') {
-                    // Full-Length Golden Thunder Trident
+                    // Full-Length Golden Thunder Trident (gripped near the middle)
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.1, 10), wMat), 1.10);
-                    shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.95;
+                    shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.20;
                     const cross = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.10, 0.12), wMat), 1.08);
-                    cross.position.z = -3.00;
+                    cross.position.z = -2.25;
                     [-0.34, 0, 0.34].forEach((px, idx) => {
                         const prong = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, idx === 1 ? 0.92 : 0.70, 6), idx === 1 ? accMat : wMat), 1.08);
                         prong.rotation.x = -Math.PI / 2;
-                        prong.position.set(px, 0, idx === 1 ? -3.46 : -3.35);
+                        prong.position.set(px, 0, idx === 1 ? -2.71 : -2.60);
                         rig.weaponMount.add(prong);
                     });
                     rig.weaponMount.add(shaft, cross);
@@ -3293,6 +3677,18 @@
                     previewYaw += (e.clientX - previewLastX) * 0.015;
                     previewLastX = e.clientX;
                 });
+                host.addEventListener('touchstart', e => {
+                    if (e.touches.length > 0) {
+                        previewDragging = true;
+                        previewLastX = e.touches[0].clientX;
+                    }
+                }, { passive: true });
+                window.addEventListener('touchend', () => { previewDragging = false; });
+                window.addEventListener('touchmove', e => {
+                    if (!previewDragging || e.touches.length === 0) return;
+                    previewYaw += (e.touches[0].clientX - previewLastX) * 0.018;
+                    previewLastX = e.touches[0].clientX;
+                }, { passive: true });
 
                 animatePreview();
             }
@@ -3327,10 +3723,13 @@
         let meleeAnim = 0;
         let meleeType = 'swing';
         let meleeSwingDir = 1;
+        let meleeComboStep = 0;
+        let lastMeleeTime = 0;
+        let shootAnimVariant = 0;
         let magSize = 12, currentAmmo = 12, reserveAmmo = 36, isReloading = false, reloadTimer = null;
         let audioCtx = null;
         let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
-        let velocityY = 0, isGrounded = true;
+        let velocityY = 0, isGrounded = true, landingSquash = 0;
         let targetRotation = 0, targetPitch = 0, animationTime = 0;
 
         function triggerJump() {
@@ -3381,6 +3780,14 @@
             const cfg = getWeaponConfig();
             if (el.parentElement) {
                 el.parentElement.classList.toggle('hidden', !!cfg.isMelee);
+            }
+            const touchReloadBtn = document.getElementById('btn-touch-reload');
+            if (touchReloadBtn) {
+                touchReloadBtn.classList.toggle('hidden', !!cfg.isMelee);
+            }
+            const touchFireBtn = document.getElementById('btn-touch-fire');
+            if (touchFireBtn) {
+                touchFireBtn.textContent = cfg.isMelee ? 'Attack' : 'Fire';
             }
             if (!cfg.isMelee) {
                 el.textContent = isReloading ? 'Reloading...' : `${currentAmmo}/${reserveAmmo}`;
@@ -3437,7 +3844,7 @@
             } catch {}
         }
 
-        function spawnMeleeVfx(type, colorHex, scaleMult = 1.0) {
+        function spawnMeleeVfx(type, colorHex, scaleMult = 1.0, comboStep = 0) {
             if (!scene || !gameRig) return;
             const rotY = gameRig.root.rotation.y;
             const fxGroup = new THREE.Group();
@@ -3449,28 +3856,67 @@
             const mat = new THREE.MeshBasicMaterial({
                 color: colorHex,
                 transparent: true,
-                opacity: 0.9,
+                opacity: 0.92,
                 side: THREE.DoubleSide
             });
 
-            if (type === 'swing') {
-                // Wide horizontal glowing anime crescent sword slash arc
-                const arc = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.15, 8, 24, Math.PI * 0.90), mat);
-                arc.rotation.x = Math.PI / 2;
-                arc.rotation.z = Math.PI * 0.55;
-                arc.position.z = -1.2;
-                fxGroup.rotation.z = meleeSwingDir * 0.07;
-                fxGroup.add(arc);
-                fxGroup.userData = { life: 1.0, type: 'swing', dir: meleeSwingDir };
+            if (comboStep === 3) {
+                // Move 4 Finisher: Full 360° anime whirlwind cyclone ring!
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.16, 8, 32), mat);
+                ring.rotation.x = Math.PI / 2;
+                const inner = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.08, 8, 28), mat);
+                inner.rotation.x = Math.PI / 2;
+                inner.position.y = 0.28;
+                fxGroup.add(ring, inner);
+                fxGroup.userData = { life: 1.0, type: 'spin', dir: meleeSwingDir };
+            } else if (type === 'swing') {
+                if (comboStep === 2) {
+                    // Move 3: Vertical overhead anime cleave arc!
+                    const arc = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.16, 8, 24, Math.PI * 0.92), mat);
+                    arc.rotation.y = Math.PI / 2;
+                    arc.rotation.z = -0.35;
+                    arc.position.set(0.25, 0.35, -1.35);
+                    fxGroup.add(arc);
+                    fxGroup.userData = { life: 1.0, type: 'overhead' };
+                } else {
+                    // Move 1 & 2: Alternating angled diagonal/horizontal crescent slash arcs!
+                    const arc = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.15, 8, 24, Math.PI * 0.90), mat);
+                    arc.rotation.x = Math.PI / 2;
+                    arc.rotation.z = Math.PI * 0.55;
+                    arc.position.z = -1.2;
+                    fxGroup.rotation.z = comboStep === 0 ? 0.28 : -0.34;
+                    fxGroup.add(arc);
+                    fxGroup.userData = { life: 1.0, type: 'swing', dir: meleeSwingDir };
+                }
             } else {
-                // Sharp anime spear/staff thrust ring & energy tip
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 8, 20), mat);
-                ring.position.set(0.35, 0, -2.8);
-                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.8, 10), mat);
-                tip.rotation.x = -Math.PI / 2;
-                tip.position.set(0.35, 0, -3.7);
-                fxGroup.add(ring, tip);
-                fxGroup.userData = { life: 1.0, type: 'stab' };
+                // Spear / Trident / Gloves combo VFX
+                if (comboStep === 1) {
+                    // Wide horizontal polearm sweep arc
+                    const arc = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.13, 8, 24, Math.PI * 0.95), mat);
+                    arc.rotation.x = Math.PI / 2;
+                    arc.rotation.z = Math.PI * 0.52;
+                    arc.position.z = -1.3;
+                    fxGroup.add(arc);
+                    fxGroup.userData = { life: 1.0, type: 'swing', dir: 1 };
+                } else if (comboStep === 2) {
+                    // Rising diagonal uppercut thrust
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.10, 8, 20), mat);
+                    ring.position.set(0.30, 0.45, -2.5);
+                    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.36, 2.0, 10), mat);
+                    tip.rotation.x = -Math.PI / 2 + 0.42;
+                    tip.position.set(0.30, 0.85, -3.4);
+                    fxGroup.add(ring, tip);
+                    fxGroup.userData = { life: 1.0, type: 'stab' };
+                } else {
+                    // Sharp forward spear thrust ring & energy tip
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 8, 20), mat);
+                    ring.position.set(0.35, 0, -2.8);
+                    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.8, 10), mat);
+                    tip.rotation.x = -Math.PI / 2;
+                    tip.position.set(0.35, 0, -3.7);
+                    fxGroup.add(ring, tip);
+                    fxGroup.userData = { life: 1.0, type: 'stab' };
+                }
             }
             scene.add(fxGroup);
             meleeEffects.push(fxGroup);
@@ -3516,19 +3962,75 @@
             if (!gameActive || !gameRig || !camera || !scene || fireCooldown > 0) return;
             const cfg = getWeaponConfig();
 
-            // Melee weapons (swords & staffs): swing or stab instead of shooting ammo!
+            // Melee weapons (swords & staffs): 4-move anime combo variety!
             if (cfg.isMelee) {
+                const nowMs = Date.now();
+                if (nowMs - lastMeleeTime > 1250) {
+                    meleeComboStep = 0;
+                } else {
+                    meleeComboStep = (meleeComboStep + 1) % 4;
+                }
+                lastMeleeTime = nowMs;
                 fireCooldown = cfg.rate;
                 meleeType = cfg.meleeType;
-                if (meleeType === 'swing') meleeSwingDir = -meleeSwingDir;
+                meleeSwingDir = meleeComboStep % 2 === 0 ? 1 : -1;
                 meleeAnim = 1.0;
-                playMeleeSfx(meleeType);
-                spawnMeleeVfx(meleeType, cfg.color, cfg.slashScale || 1.0);
+                playMeleeSfx(meleeComboStep === 3 ? 'swing' : meleeType);
+                spawnMeleeVfx(meleeType, cfg.color, cfg.slashScale || 1.0, meleeComboStep);
+                if (typeof broadcastMultiplayerEvent === 'function') {
+                    broadcastMultiplayerEvent({
+                        type: 'melee',
+                        comboStep: meleeComboStep,
+                        meleeType,
+                        color: cfg.color,
+                        scale: cfg.slashScale || 1.0
+                    });
+                }
 
                 const ch = document.getElementById('crosshair');
                 if (ch) {
                     ch.classList.add('firing');
                     setTimeout(() => ch.classList.remove('firing'), 90);
+                }
+
+                // Check melee hit against Practice Range AI opponents & Online Players
+                const pPos = gameRig.root.position;
+                const rotY = gameRig.root.rotation.y;
+                const fwdX = -Math.sin(rotY);
+                const fwdZ = -Math.cos(rotY);
+                const reach = 6.2 * Math.min(1.45, cfg.slashScale || 1.0);
+                if (aiOpponents.length > 0) {
+                    aiOpponents.forEach(bot => {
+                        if (!bot.alive) return;
+                        const dx = bot.rig.root.position.x - pPos.x;
+                        const dz = bot.rig.root.position.z - pPos.z;
+                        const dy = Math.abs(bot.rig.root.position.y - pPos.y);
+                        const dist = Math.hypot(dx, dz);
+                        if (dist <= reach && dy < 4.5) {
+                            const dot = dist > 0.01 ? (dx * fwdX + dz * fwdZ) / dist : 1;
+                            if (dot > 0.15 || dist < 2.6 || meleeComboStep === 3) {
+                                const nx = dist > 0.01 ? dx / dist : fwdX;
+                                const nz = dist > 0.01 ? dz / dist : fwdZ;
+                                damageAIOpponent(bot, cfg.meleeType === 'stab' ? 40 : 35, nx, nz);
+                            }
+                        }
+                    });
+                }
+                if (typeof remotePlayers !== 'undefined') {
+                    Object.values(remotePlayers).forEach(rp => {
+                        const dx = rp.rig.root.position.x - pPos.x;
+                        const dz = rp.rig.root.position.z - pPos.z;
+                        const dy = Math.abs(rp.rig.root.position.y - pPos.y);
+                        const dist = Math.hypot(dx, dz);
+                        if (dist <= reach && dy < 4.5) {
+                            const dot = dist > 0.01 ? (dx * fwdX + dz * fwdZ) / dist : 1;
+                            if (dot > 0.15 || dist < 2.6 || meleeComboStep === 3) {
+                                const nx = dist > 0.01 ? dx / dist : fwdX;
+                                const nz = dist > 0.01 ? dz / dist : fwdZ;
+                                hitRemotePlayer(rp, cfg.meleeType === 'stab' ? 35 : 30, nx, nz);
+                            }
+                        }
+                    });
                 }
                 return;
             }
@@ -3542,6 +4044,7 @@
             currentAmmo--;
             fireCooldown = cfg.rate;
             recoilKick = 0.65;
+            shootAnimVariant = (shootAnimVariant + 1) % 3;
             updateAmmoHUD();
             playShootSfx();
 
@@ -3584,10 +4087,22 @@
                     vz: pDir.z * cfg.speed,
                     color: cfg.color,
                     explosive: !!cfg.explosive,
+                    dmg: cfg.explosive ? 45 : (cfg.pellets ? 18 : (cfg.rate <= 5 ? 12 : 25)),
+                    fromAI: false,
                     life: 85
                 };
                 scene.add(bolt);
                 projectiles.push(bolt);
+                if (typeof broadcastMultiplayerEvent === 'function') {
+                    broadcastMultiplayerEvent({
+                        type: 'shoot',
+                        x: muzzlePos.x, y: muzzlePos.y, z: muzzlePos.z,
+                        vx: pDir.x * cfg.speed, vy: pDir.y * cfg.speed, vz: pDir.z * cfg.speed,
+                        color: cfg.color, size: cfg.size,
+                        beamStretch: cfg.beamStretch || 2.2,
+                        explosive: !!cfg.explosive
+                    });
+                }
             }
 
             // Brief muzzle flash puff
@@ -3598,19 +4113,930 @@
             }
         }
 
+        let currentMode = 'Quick Match';
+        let playerHP = 100, playerMaxHP = 100, playerHealTimer = 0, practiceKOs = 0;
+        let aiOpponents = [];
+
+        function updatePracticeHUD() {
+            const box = document.getElementById('hud-practice-stats');
+            if (!box) return;
+            const showCombat = currentMode === 'Practice Range' || currentMode === 'Quick Match';
+            box.classList.toggle('hidden', !showCombat);
+            if (showCombat) {
+                const hpEl = document.getElementById('hud-hp');
+                const koEl = document.getElementById('hud-kos');
+                if (hpEl) {
+                    hpEl.textContent = `${Math.max(0, Math.round(playerHP))}/${playerMaxHP}`;
+                    hpEl.style.color = playerHP > 50 ? '#00f5d4' : playerHP > 25 ? '#ffd02b' : '#ff2a5f';
+                }
+                if (koEl) koEl.textContent = practiceKOs;
+            }
+        }
+
+        function playHitSfx(isKO = false) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = isKO ? 'square' : 'triangle';
+                const now = audioCtx.currentTime;
+                if (isKO) {
+                    osc.frequency.setValueAtTime(540, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else {
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                }
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+            } catch {}
+        }
+
+        function createFloatingHealthBar() {
+            const group = new THREE.Group();
+            group.position.set(0, 6.2, 0);
+            const bg = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.3, 0.34),
+                new THREE.MeshBasicMaterial({ color: 0x0c0e1c, side: THREE.DoubleSide })
+            );
+            const fillGeo = new THREE.PlaneGeometry(2.14, 0.22);
+            const fillMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide });
+            const fill = new THREE.Mesh(fillGeo, fillMat);
+            fill.position.z = 0.02;
+            group.add(bg, fill);
+            return { group, fill, fillMat };
+        }
+
+        function updateBotHealthBar(bot) {
+            const ratio = Math.max(0, Math.min(1, bot.hp / bot.maxHp));
+            bot.hpBar.fill.scale.x = Math.max(0.001, ratio);
+            bot.hpBar.fill.position.x = -(1 - ratio) * 1.07;
+            bot.hpBar.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
+        }
+
+        function clearAIOpponents() {
+            if (scene && aiOpponents.length > 0) {
+                aiOpponents.forEach(bot => {
+                    if (bot.rig && bot.rig.root) scene.remove(bot.rig.root);
+                });
+            }
+            aiOpponents = [];
+        }
+
+        function getPracticeSpawnPoint(idx) {
+            const pts = [
+                [-22, -22], [22, -22], [-22, 22], [22, 22],
+                [0, -34], [34, 0], [-34, 0], [0, 34]
+            ];
+            const p = pts[idx % pts.length];
+            return { x: p[0] + (Math.random() - 0.5) * 4, z: p[1] + (Math.random() - 0.5) * 4 };
+        }
+
+        function spawnPracticeAIOpponents() {
+            clearAIOpponents();
+            if (!scene) return;
+
+            const specs = [
+                {
+                    name: 'Crimson Ronin',
+                    skin: 0xff2a5f, shadow: 0x8a002b, shoe: 0xd91b4a,
+                    style: 'melee', speed: 0.20, maxHp: 100, color: '#ff2a5f',
+                    loadout: { hats: 'hats-6', weapons: 'weapons-6', shirts: 'shirts-5', pants: 'pants-9' }
+                },
+                {
+                    name: 'Cyber Striker',
+                    skin: 0x00e5ff, shadow: 0x006080, shoe: 0x0284c7,
+                    style: 'ranged', speed: 0.16, maxHp: 100, color: '#00f5d4',
+                    loadout: { hats: 'hats-4', weapons: 'weapons-8', shirts: 'shirts-6', pants: 'pants-10' }
+                },
+                {
+                    name: 'Phantom Lancer',
+                    skin: 0xc084fc, shadow: 0x581c87, shoe: 0x9333ea,
+                    style: 'melee', speed: 0.22, maxHp: 90, color: '#c084fc',
+                    loadout: { hats: 'hats-5', weapons: 'weapons-3', shirts: 'shirts-7', pants: 'pants-7' }
+                },
+                {
+                    name: 'Solar Gunner',
+                    skin: 0xff9f1c, shadow: 0x9a3412, shoe: 0xea580c,
+                    style: 'ranged', speed: 0.15, maxHp: 115, color: '#ffd02b',
+                    loadout: { hats: 'hats-9', weapons: 'weapons-1', shirts: 'shirts-9', pants: 'pants-5' }
+                }
+            ];
+
+            specs.forEach((spec, idx) => {
+                const rig = createStickmanRig(spec.skin, spec.shadow, spec.shoe);
+                applyLoadoutToRig(rig, spec.loadout);
+                const hpBar = createFloatingHealthBar();
+                rig.root.add(hpBar.group);
+
+                const sp = getPracticeSpawnPoint(idx);
+                rig.root.position.set(sp.x, 0, sp.z);
+                scene.add(rig.root);
+
+                const bot = {
+                    idx,
+                    name: spec.name,
+                    rig,
+                    hpBar,
+                    style: spec.style,
+                    speed: spec.speed,
+                    color: spec.color,
+                    hp: spec.maxHp,
+                    maxHp: spec.maxHp,
+                    alive: true,
+                    respawnTimer: 0,
+                    attackCooldown: 40 + Math.floor(Math.random() * 50),
+                    meleeAnim: 0,
+                    runPhase: Math.random() * 6,
+                    strafeDir: Math.random() < 0.5 ? -1 : 1,
+                    strafeTimer: 60 + Math.floor(Math.random() * 90),
+                    vy: 0,
+                    grounded: true,
+                    kbX: 0,
+                    kbZ: 0
+                };
+                updateBotHealthBar(bot);
+                aiOpponents.push(bot);
+            });
+        }
+
+        function damageAIOpponent(bot, dmg, kbDirX = 0, kbDirZ = 0) {
+            if (!bot || !bot.alive) return;
+            bot.hp -= dmg;
+            bot.kbX += kbDirX * 0.65;
+            bot.kbZ += kbDirZ * 0.65;
+            const hitPos = bot.rig.root.position.clone();
+            hitPos.y += 3.2;
+            spawnImpactSparks(hitPos, bot.color);
+
+            if (bot.hp <= 0) {
+                bot.hp = 0;
+                bot.alive = false;
+                bot.respawnTimer = 150; // ~2.5s
+                bot.rig.root.visible = false;
+                spawnImpactSparks(hitPos, 0xffd02b);
+                spawnImpactSparks(hitPos, 0x00f5d4);
+                playHitSfx(true);
+
+                practiceKOs++;
+                playerState.coins += 25;
+                saveState();
+                updateCoinDisplays();
+                updatePracticeHUD();
+                showToast(`KO! ${bot.name} (+25 coins)`);
+            } else {
+                playHitSfx(false);
+                updateBotHealthBar(bot);
+            }
+        }
+
+        function damagePlayer(dmg, attackerName = '') {
+            if (!gameActive || (currentMode !== 'Practice Range' && currentMode !== 'Quick Match')) return;
+            playerHP = Math.max(0, playerHP - dmg);
+            playerHealTimer = 240; // ~4s before auto-heal starts
+            updatePracticeHUD();
+            if (gameRig) {
+                const p = gameRig.root.position.clone();
+                p.y += 3.0;
+                spawnImpactSparks(p, 0xff2a5f);
+            }
+            if (playerHP <= 0) {
+                playerHP = playerMaxHP;
+                if (gameRig) {
+                    const rx = (Math.random() - 0.5) * 32;
+                    const rz = (Math.random() - 0.5) * 32;
+                    gameRig.root.position.set(currentMode === 'Quick Match' ? rx : 0, 0, currentMode === 'Quick Match' ? rz : 0);
+                    velocityY = 0;
+                    isGrounded = true;
+                }
+                updatePracticeHUD();
+                showToast(attackerName ? `KO'd by ${attackerName}! Respawned.` : 'Respawned!', true);
+            }
+        }
+
+        function updateAIOpponents() {
+            if (!gameActive || !gameRig || aiOpponents.length === 0) return;
+            const pPos = gameRig.root.position;
+
+            // Gentle auto-heal in Practice Range out of combat
+            if (playerHealTimer > 0) {
+                playerHealTimer--;
+            } else if (playerHP < playerMaxHP) {
+                playerHP = Math.min(playerMaxHP, playerHP + 0.15);
+                updatePracticeHUD();
+            }
+
+            aiOpponents.forEach(bot => {
+                if (!bot.alive) {
+                    bot.respawnTimer--;
+                    if (bot.respawnTimer <= 0) {
+                        const sp = getPracticeSpawnPoint(bot.idx + Math.floor(Math.random() * 4));
+                        bot.rig.root.position.set(sp.x, 0, sp.z);
+                        bot.hp = bot.maxHp;
+                        bot.alive = true;
+                        bot.vy = 0;
+                        bot.grounded = true;
+                        bot.kbX = 0;
+                        bot.kbZ = 0;
+                        bot.attackCooldown = 50;
+                        bot.rig.root.visible = true;
+                        updateBotHealthBar(bot);
+                        spawnImpactSparks(new THREE.Vector3(sp.x, 2.5, sp.z), bot.color);
+                    }
+                    return;
+                }
+
+                const root = bot.rig.root;
+                if (camera && bot.hpBar && bot.hpBar.group) {
+                    bot.hpBar.group.lookAt(camera.position);
+                }
+
+                const dx = pPos.x - root.position.x;
+                const dz = pPos.z - root.position.z;
+                const dist = Math.hypot(dx, dz) || 0.001;
+                const dirX = dx / dist;
+                const dirZ = dz / dist;
+
+                // Face the player smoothly (forward is -Z)
+                const desiredYaw = Math.atan2(-dirX, -dirZ);
+                let diff = desiredYaw - root.rotation.y;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                root.rotation.y += diff * 0.14;
+
+                bot.strafeTimer--;
+                if (bot.strafeTimer <= 0) {
+                    bot.strafeDir = -bot.strafeDir;
+                    bot.strafeTimer = 70 + Math.floor(Math.random() * 90);
+                }
+
+                const perpX = -dirZ * bot.strafeDir;
+                const perpZ = dirX * bot.strafeDir;
+
+                let vx = 0, vz = 0;
+                if (bot.style === 'melee') {
+                    if (dist > 4.2) {
+                        vx = dirX * bot.speed + perpX * bot.speed * 0.25;
+                        vz = dirZ * bot.speed + perpZ * bot.speed * 0.25;
+                    } else {
+                        vx = perpX * bot.speed * 0.45;
+                        vz = perpZ * bot.speed * 0.45;
+                    }
+                } else {
+                    // Ranged bot keeps 15–24u distance and strafes
+                    if (dist > 24) {
+                        vx = dirX * bot.speed + perpX * bot.speed * 0.35;
+                        vz = dirZ * bot.speed + perpZ * bot.speed * 0.35;
+                    } else if (dist < 13) {
+                        vx = -dirX * bot.speed * 0.8 + perpX * bot.speed * 0.55;
+                        vz = -dirZ * bot.speed * 0.8 + perpZ * bot.speed * 0.55;
+                    } else {
+                        vx = perpX * bot.speed * 0.85;
+                        vz = perpZ * bot.speed * 0.85;
+                    }
+                }
+
+                // Soft separation from other bots
+                aiOpponents.forEach(other => {
+                    if (other === bot || !other.alive) return;
+                    const sx = root.position.x - other.rig.root.position.x;
+                    const sz = root.position.z - other.rig.root.position.z;
+                    const sd = Math.hypot(sx, sz);
+                    if (sd > 0.01 && sd < 4.0) {
+                        const push = (4.0 - sd) * 0.05;
+                        vx += (sx / sd) * push;
+                        vz += (sz / sd) * push;
+                    }
+                });
+
+                // Apply knockback decay
+                vx += bot.kbX;
+                vz += bot.kbZ;
+                bot.kbX *= 0.80;
+                bot.kbZ *= 0.80;
+
+                const prevX = root.position.x;
+                const prevZ = root.position.z;
+                root.position.x = Math.max(-46, Math.min(46, root.position.x + vx));
+                root.position.z = Math.max(-46, Math.min(46, root.position.z + vz));
+
+                // Solid obstacle collision for bots
+                const botR = 0.85;
+                let groundY = 0;
+                for (let c = 0; c < arenaColliders.length; c++) {
+                    const col = arenaColliders[c];
+                    if (root.position.x + botR > col.minX && root.position.x - botR < col.maxX &&
+                        root.position.z + botR > col.minZ && root.position.z - botR < col.maxZ) {
+                        if (root.position.y >= col.maxY - 0.55 && bot.vy <= 0) {
+                            groundY = Math.max(groundY, col.maxY);
+                        } else if (root.position.y < col.maxY - 0.35) {
+                            const pushL = (root.position.x + botR) - col.minX;
+                            const pushR = col.maxX - (root.position.x - botR);
+                            const pushF = (root.position.z + botR) - col.minZ;
+                            const pushB = col.maxZ - (root.position.z - botR);
+                            const m = Math.min(pushL, pushR, pushF, pushB);
+                            if (m === pushL) root.position.x = col.minX - botR;
+                            else if (m === pushR) root.position.x = col.maxX + botR;
+                            else if (m === pushF) root.position.z = col.minZ - botR;
+                            else root.position.z = col.maxZ + botR;
+                            // Hop over obstacle occasionally
+                            if (bot.grounded && Math.random() < 0.08) {
+                                bot.vy = 0.52;
+                                bot.grounded = false;
+                            }
+                        }
+                    }
+                }
+
+                // Gravity & occasional combat hop
+                if (bot.grounded && Math.random() < 0.004) {
+                    bot.vy = 0.48;
+                    bot.grounded = false;
+                }
+                if (!bot.grounded || root.position.y > groundY) {
+                    bot.vy -= 0.032;
+                    root.position.y += bot.vy;
+                    if (root.position.y <= groundY) {
+                        root.position.y = groundY;
+                        bot.vy = 0;
+                        bot.grounded = true;
+                    }
+                }
+
+                // Grounded running stride animation
+                const distMoved = Math.hypot(root.position.x - prevX, root.position.z - prevZ);
+                if (distMoved > 0.02 && bot.grounded) {
+                    bot.runPhase += distMoved / 2.2;
+                    const ls = Math.sin(bot.runPhase), lc = Math.cos(bot.runPhase);
+                    const rs = -ls, rc = -lc;
+                    bot.rig.leftLeg.rotation.x = ls * 0.95;
+                    bot.rig.rightLeg.rotation.x = rs * 0.95;
+                    bot.rig.leftKnee.rotation.x = -(0.06 + Math.max(0, lc) * 1.1);
+                    bot.rig.rightKnee.rotation.x = -(0.06 + Math.max(0, rc) * 1.1);
+                    bot.rig.leftArm.rotation.x = -ls * 0.9;
+                    bot.rig.leftElbow.rotation.x = 0.85;
+                } else {
+                    bot.rig.leftLeg.rotation.x *= 0.85;
+                    bot.rig.rightLeg.rotation.x *= 0.85;
+                    bot.rig.leftKnee.rotation.x *= 0.85;
+                    bot.rig.rightKnee.rotation.x *= 0.85;
+                }
+
+                // Attack logic (melee swing or ranged bolt)
+                if (bot.attackCooldown > 0) bot.attackCooldown--;
+                if (bot.meleeAnim > 0.01) bot.meleeAnim = Math.max(0, bot.meleeAnim - 0.09); else bot.meleeAnim = 0;
+
+                if (bot.style === 'melee') {
+                    if (dist < 5.0 && bot.attackCooldown <= 0) {
+                        bot.attackCooldown = 58 + Math.floor(Math.random() * 24);
+                        bot.meleeAnim = 1.0;
+                        bot.meleeVariant = Math.floor(Math.random() * 3);
+                        if (dist < 4.6 && Math.abs(pPos.y - root.position.y) < 3.5) {
+                            damagePlayer(12);
+                        }
+                    }
+                    if (bot.meleeAnim > 0) {
+                        const bt = 1 - bot.meleeAnim;
+                        const s = Math.sin(bt * Math.PI);
+                        if (bot.meleeVariant === 1) {
+                            // Overhead vertical cleave
+                            bot.rig.rightArm.rotation.x = 2.65 - bt * 2.10;
+                            bot.rig.rightArm.rotation.y = 0;
+                            bot.rig.rightElbow.rotation.x = 0.30 + s * 0.35;
+                        } else if (bot.meleeVariant === 2) {
+                            // Forward thrust lunge
+                            bot.rig.rightArm.rotation.x = 0.50 + s * 1.15;
+                            bot.rig.rightArm.rotation.y = 0;
+                            bot.rig.rightElbow.rotation.x = 1.20 - s * 1.10;
+                        } else {
+                            // Horizontal anime sweep
+                            bot.rig.rightArm.rotation.x = 1.25;
+                            bot.rig.rightArm.rotation.y = (0.5 - bot.meleeAnim) * 2.4;
+                            bot.rig.rightElbow.rotation.x = 0.30 + s * 0.40;
+                        }
+                    } else {
+                        bot.rig.rightArm.rotation.x = 0.45;
+                        bot.rig.rightArm.rotation.y *= 0.85;
+                        bot.rig.rightElbow.rotation.x = 1.05;
+                    }
+                } else {
+                    bot.rig.rightArm.rotation.x = 0.85;
+                    bot.rig.rightArm.rotation.y = 0;
+                    bot.rig.rightElbow.rotation.x = 0.72;
+                    if (dist < 40 && bot.attackCooldown <= 0) {
+                        bot.attackCooldown = 78 + Math.floor(Math.random() * 45);
+                        const muzzle = new THREE.Vector3(0, 0, -1.2);
+                        bot.rig.weaponMount.localToWorld(muzzle);
+                        const target = new THREE.Vector3(
+                            pPos.x + (Math.random() - 0.5) * 1.4,
+                            pPos.y + 3.0 + (Math.random() - 0.5) * 0.6,
+                            pPos.z + (Math.random() - 0.5) * 1.4
+                        );
+                        const bDir = target.sub(muzzle).normalize();
+                        const boltMat = new THREE.MeshBasicMaterial({ color: bot.color });
+                        const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), boltMat), 1.22);
+                        bolt.scale.set(0.85, 0.85, 2.0);
+                        bolt.position.copy(muzzle);
+                        bolt.lookAt(muzzle.clone().add(bDir));
+                        bolt.userData = {
+                            vx: bDir.x * 1.45,
+                            vy: bDir.y * 1.45,
+                            vz: bDir.z * 1.45,
+                            color: bot.color,
+                            explosive: false,
+                            dmg: 10,
+                            fromAI: true,
+                            life: 95
+                        };
+                        scene.add(bolt);
+                        projectiles.push(bolt);
+                        spawnImpactSparks(muzzle, bot.color);
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // 6B. REAL-TIME GLOBAL ONLINE MULTIPLAYER (PLAY NOW! SERVER)
+        // ============================================================
+        const MY_CLIENT_ID = 'sr_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+        const MP_ROOM_PREFIX = 'stickman-rivals/global-arena-v1';
+        const MP_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt'
+        ];
+        const REMOTE_SKINS = [
+            [0x00e5ff, 0x006080, 0x0284c7],
+            [0xff2a5f, 0x8a002b, 0xd91b4a],
+            [0xc084fc, 0x581c87, 0x9333ea],
+            [0x34d399, 0x065f46, 0x059669],
+            [0xff9f1c, 0x9a3412, 0xea580c],
+            [0xf472b6, 0x9d174d, 0xdb2777]
+        ];
+        let mpClient = null;
+        let mpConnected = false;
+        let mpSyncInterval = null;
+        let mpFallbackTimer = null;
+        let remotePlayers = {};
+
+        function updateOnlineHUD(statusText = null) {
+            const box = document.getElementById('hud-online-stats');
+            if (!box) return;
+            const isOnlineMode = currentMode === 'Quick Match';
+            box.classList.toggle('hidden', !isOnlineMode);
+            if (!isOnlineMode) return;
+
+            const statusEl = document.getElementById('hud-server-status');
+            const countEl = document.getElementById('hud-online-count');
+            if (statusEl && statusText !== null) {
+                statusEl.textContent = statusText;
+                statusEl.style.color = statusText === 'Live Global' ? '#00f5d4' : (statusText === 'Offline' ? '#ff6b81' : '#ffd02b');
+            }
+            if (countEl) {
+                countEl.textContent = (1 + Object.keys(remotePlayers).length) + ' in arena';
+            }
+        }
+
+        function createFloatingNameplate(nameText) {
+            const group = new THREE.Group();
+            group.position.set(0, 6.45, 0);
+
+            // Name canvas texture
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = 'rgba(12, 14, 28, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 240, 48, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#00f5d4';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((nameText || 'Fighter').slice(0, 16), 128, 33);
+
+            const tex = new THREE.CanvasTexture(c);
+            const namePlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.2, 0.78),
+                new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
+            );
+            namePlane.position.y = 0.48;
+
+            const bg = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.3, 0.30),
+                new THREE.MeshBasicMaterial({ color: 0x0c0e1c, side: THREE.DoubleSide })
+            );
+            const fill = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.14, 0.20),
+                new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide })
+            );
+            fill.position.z = 0.02;
+
+            group.add(namePlane, bg, fill);
+            return { group, fill, fillMat: fill.material, namePlane, tex };
+        }
+
+        function spawnRemoteMeleeVfx(rp, meleeTypeArg, colorHex, scaleMult = 1.0, comboStep = 0) {
+            if (!scene || !rp || !rp.rig) return;
+            const fxGroup = new THREE.Group();
+            fxGroup.position.copy(rp.rig.root.position);
+            fxGroup.position.y += 3.2;
+            fxGroup.rotation.y = rp.rig.root.rotation.y;
+            fxGroup.scale.setScalar(scaleMult);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex || '#00f5d4', transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+            if (comboStep === 3) {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.14, 8, 28), mat);
+                ring.rotation.x = Math.PI / 2;
+                fxGroup.add(ring);
+                fxGroup.userData = { life: 1.0, type: 'spin', dir: 1 };
+            } else if (meleeTypeArg === 'swing') {
+                const arc = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.14, 8, 22, Math.PI * 0.9), mat);
+                arc.rotation.x = Math.PI / 2;
+                arc.rotation.z = Math.PI * 0.55;
+                arc.position.z = -1.2;
+                fxGroup.add(arc);
+                fxGroup.userData = { life: 1.0, type: 'swing', dir: comboStep % 2 === 0 ? 1 : -1 };
+            } else {
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.30, 1.7, 10), mat);
+                tip.rotation.x = -Math.PI / 2;
+                tip.position.set(0.35, 0, -3.5);
+                fxGroup.add(tip);
+                fxGroup.userData = { life: 1.0, type: 'stab' };
+            }
+            scene.add(fxGroup);
+            meleeEffects.push(fxGroup);
+        }
+
+        function getOrCreateRemotePlayer(id, data) {
+            let rp = remotePlayers[id];
+            if (!rp && scene) {
+                let hash = 0;
+                for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+                const skin = REMOTE_SKINS[Math.abs(hash) % REMOTE_SKINS.length];
+                const rig = createStickmanRig(skin[0], skin[1], skin[2]);
+                const equipped = data.equipped || { hats: 'hats-1', weapons: 'weapons-1', shirts: 'shirts-3', pants: 'pants-1' };
+                applyLoadoutToRig(rig, equipped);
+                const nameplate = createFloatingNameplate(data.name || 'Fighter');
+                rig.root.add(nameplate.group);
+                rig.root.position.set(data.x || 0, data.y || 0, data.z || 0);
+                scene.add(rig.root);
+
+                rp = {
+                    id,
+                    name: data.name || 'Fighter',
+                    rig,
+                    nameplate,
+                    equippedKey: JSON.stringify(equipped),
+                    tx: data.x || 0,
+                    ty: data.y || 0,
+                    tz: data.z || 0,
+                    try: data.ry || 0,
+                    moving: false,
+                    grounded: true,
+                    hp: typeof data.hp === 'number' ? data.hp : 100,
+                    runPhase: 0,
+                    meleeAnim: 0,
+                    meleeType: 'swing',
+                    meleeComboStep: 0,
+                    lastSeen: Date.now()
+                };
+                remotePlayers[id] = rp;
+                updateOnlineHUD();
+                showToast(`${rp.name} joined the arena!`);
+            }
+            return rp;
+        }
+
+        function removeRemotePlayer(id) {
+            const rp = remotePlayers[id];
+            if (!rp) return;
+            if (scene && rp.rig && rp.rig.root) scene.remove(rp.rig.root);
+            if (rp.nameplate && rp.nameplate.tex) rp.nameplate.tex.dispose();
+            delete remotePlayers[id];
+            updateOnlineHUD();
+        }
+
+        function clearAllRemotePlayers() {
+            Object.keys(remotePlayers).forEach(removeRemotePlayer);
+        }
+
+        function broadcastMultiplayerEvent(evt) {
+            if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match') return;
+            try {
+                evt.id = MY_CLIENT_ID;
+                evt.name = playerState.username || 'Fighter';
+                mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify(evt), { qos: 0 });
+            } catch {}
+        }
+
+        function hitRemotePlayer(rp, dmg, kbX, kbZ) {
+            if (!rp) return;
+            const hitPos = rp.rig.root.position.clone();
+            hitPos.y += 3.2;
+            spawnImpactSparks(hitPos, '#00f5d4');
+            playHitSfx(false);
+            broadcastMultiplayerEvent({
+                type: 'hit',
+                targetId: rp.id,
+                dmg,
+                kbX,
+                kbZ,
+                attackerName: playerState.username || 'Fighter'
+            });
+            if (rp.hp - dmg <= 0) {
+                practiceKOs++;
+                playerState.coins += 50;
+                saveState();
+                updateCoinDisplays();
+                updatePracticeHUD();
+                playHitSfx(true);
+                showToast(`KO! ${rp.name} (+50 coins)`);
+            }
+        }
+
+        function connectToBroker(brokerIdx = 0) {
+            if (typeof mqtt === 'undefined') {
+                updateOnlineHUD('Offline');
+                return;
+            }
+            if (mpClient) {
+                try { mpClient.end(true); } catch {}
+                mpClient = null;
+            }
+            clearTimeout(mpFallbackTimer);
+            const url = MP_BROKERS[brokerIdx % MP_BROKERS.length];
+            updateOnlineHUD('Connecting...');
+
+            try {
+                const client = mqtt.connect(url, {
+                    clientId: MY_CLIENT_ID,
+                    clean: true,
+                    connectTimeout: 5000,
+                    reconnectPeriod: 4000
+                });
+                mpClient = client;
+
+                mpFallbackTimer = setTimeout(() => {
+                    if (!mpConnected && brokerIdx + 1 < MP_BROKERS.length && gameActive && currentMode === 'Quick Match') {
+                        connectToBroker(brokerIdx + 1);
+                    }
+                }, 5200);
+
+                client.on('connect', () => {
+                    if (mpClient !== client) return;
+                    clearTimeout(mpFallbackTimer);
+                    mpConnected = true;
+                    updateOnlineHUD('Live Global');
+                    client.subscribe(`${MP_ROOM_PREFIX}/state/+`);
+                    client.subscribe(`${MP_ROOM_PREFIX}/event/+`);
+                    // Immediately publish presence
+                    publishMyState();
+                    clearInterval(mpSyncInterval);
+                    mpSyncInterval = setInterval(publishMyState, 65);
+                });
+
+                client.on('message', (topic, payload) => {
+                    if (!gameActive || currentMode !== 'Quick Match') return;
+                    try {
+                        const msg = JSON.parse(payload.toString());
+                        if (!msg || !msg.id || msg.id === MY_CLIENT_ID) return;
+
+                        if (topic.includes('/state/')) {
+                            const rp = getOrCreateRemotePlayer(msg.id, msg);
+                            if (!rp) return;
+                            rp.tx = typeof msg.x === 'number' ? msg.x : rp.tx;
+                            rp.ty = typeof msg.y === 'number' ? msg.y : rp.ty;
+                            rp.tz = typeof msg.z === 'number' ? msg.z : rp.tz;
+                            rp.try = typeof msg.ry === 'number' ? msg.ry : rp.try;
+                            rp.moving = !!msg.moving;
+                            rp.grounded = msg.grounded !== false;
+                            rp.hp = typeof msg.hp === 'number' ? msg.hp : rp.hp;
+                            rp.lastSeen = Date.now();
+                            // Update HP bar
+                            const ratio = Math.max(0, Math.min(1, rp.hp / 100));
+                            rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
+                            rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
+                            rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
+                            // Sync loadout changes if any
+                            if (msg.equipped) {
+                                const key = JSON.stringify(msg.equipped);
+                                if (key !== rp.equippedKey) {
+                                    rp.equippedKey = key;
+                                    applyLoadoutToRig(rp.rig, msg.equipped);
+                                }
+                            }
+                        } else if (topic.includes('/event/')) {
+                            if (msg.type === 'leave') {
+                                removeRemotePlayer(msg.id);
+                            } else if (msg.type === 'melee') {
+                                const rp = remotePlayers[msg.id];
+                                if (rp) {
+                                    rp.meleeAnim = 1.0;
+                                    rp.meleeType = msg.meleeType || 'swing';
+                                    rp.meleeComboStep = msg.comboStep || 0;
+                                    spawnRemoteMeleeVfx(rp, rp.meleeType, msg.color, msg.scale || 1.0, rp.meleeComboStep);
+                                }
+                            } else if (msg.type === 'shoot' && scene) {
+                                const boltMat = new THREE.MeshBasicMaterial({ color: msg.color || '#ff2a5f' });
+                                const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(msg.size || 0.26, 10, 10), boltMat), 1.22);
+                                bolt.scale.set(0.85, 0.85, msg.beamStretch || 2.0);
+                                bolt.position.set(msg.x, msg.y, msg.z);
+                                bolt.lookAt(msg.x + msg.vx, msg.y + msg.vy, msg.z + msg.vz);
+                                bolt.userData = {
+                                    vx: msg.vx, vy: msg.vy, vz: msg.vz,
+                                    color: msg.color || '#ff2a5f',
+                                    explosive: !!msg.explosive,
+                                    dmg: 14,
+                                    fromRemote: true,
+                                    attackerName: msg.name || 'Rival',
+                                    life: 85
+                                };
+                                scene.add(bolt);
+                                projectiles.push(bolt);
+                            } else if (msg.type === 'hit' && msg.targetId === MY_CLIENT_ID) {
+                                damagePlayer(msg.dmg || 15, msg.attackerName || 'Rival');
+                                if (gameRig) {
+                                    gameRig.root.position.x = Math.max(-46, Math.min(46, gameRig.root.position.x + (msg.kbX || 0) * 1.1));
+                                    gameRig.root.position.z = Math.max(-46, Math.min(46, gameRig.root.position.z + (msg.kbZ || 0) * 1.1));
+                                }
+                            }
+                        }
+                    } catch {}
+                });
+
+                client.on('offline', () => {
+                    if (mpClient === client) {
+                        mpConnected = false;
+                        updateOnlineHUD('Reconnecting...');
+                    }
+                });
+            } catch {
+                updateOnlineHUD('Offline');
+            }
+        }
+
+        function publishMyState() {
+            if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match' || !gameRig) return;
+            const p = gameRig.root.position;
+            const payload = {
+                id: MY_CLIENT_ID,
+                name: playerState.username || 'Fighter',
+                x: Math.round(p.x * 100) / 100,
+                y: Math.round(p.y * 100) / 100,
+                z: Math.round(p.z * 100) / 100,
+                ry: Math.round(gameRig.root.rotation.y * 1000) / 1000,
+                moving: moveForward || moveBackward || moveLeft || moveRight || Math.hypot(joyX, joyY) > 0.1,
+                grounded: isGrounded,
+                hp: Math.round(playerHP),
+                equipped: playerState.equipped
+            };
+            try {
+                mpClient.publish(`${MP_ROOM_PREFIX}/state/${MY_CLIENT_ID}`, JSON.stringify(payload), { qos: 0 });
+            } catch {}
+        }
+
+        function joinGlobalOnlineServer() {
+            clearAllRemotePlayers();
+            updateOnlineHUD('Connecting...');
+            connectToBroker(0);
+        }
+
+        function leaveGlobalOnlineServer() {
+            clearInterval(mpSyncInterval);
+            clearTimeout(mpFallbackTimer);
+            mpSyncInterval = null;
+            if (mpClient && mpConnected) {
+                try {
+                    mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify({ type: 'leave', id: MY_CLIENT_ID }), { qos: 0 });
+                } catch {}
+            }
+            if (mpClient) {
+                try { mpClient.end(true); } catch {}
+                mpClient = null;
+            }
+            mpConnected = false;
+            clearAllRemotePlayers();
+            const box = document.getElementById('hud-online-stats');
+            if (box) box.classList.add('hidden');
+        }
+
+        window.addEventListener('beforeunload', leaveGlobalOnlineServer);
+
+        function updateRemotePlayers() {
+            if (!gameActive || currentMode !== 'Quick Match') return;
+            const now = Date.now();
+            // Gentle auto-heal out of combat in Global Online too
+            if (playerHealTimer > 0) {
+                playerHealTimer--;
+            } else if (playerHP < playerMaxHP) {
+                playerHP = Math.min(playerMaxHP, playerHP + 0.12);
+                updatePracticeHUD();
+            }
+
+            Object.keys(remotePlayers).forEach(id => {
+                const rp = remotePlayers[id];
+                if (now - rp.lastSeen > 7000) {
+                    removeRemotePlayer(id);
+                    return;
+                }
+                const root = rp.rig.root;
+                const prevX = root.position.x;
+                const prevZ = root.position.z;
+                root.position.x += (rp.tx - root.position.x) * 0.28;
+                root.position.y += (rp.ty - root.position.y) * 0.28;
+                root.position.z += (rp.tz - root.position.z) * 0.28;
+
+                let diff = rp.try - root.rotation.y;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                root.rotation.y += diff * 0.28;
+
+                if (camera && rp.nameplate && rp.nameplate.group) {
+                    rp.nameplate.group.lookAt(camera.position);
+                }
+
+                const distMoved = Math.hypot(root.position.x - prevX, root.position.z - prevZ);
+                if ((rp.moving || distMoved > 0.03) && rp.grounded) {
+                    rp.runPhase += Math.max(distMoved, 0.18) / 2.2;
+                    const ls = Math.sin(rp.runPhase), lc = Math.cos(rp.runPhase);
+                    const rs = -ls, rc = -lc;
+                    rp.rig.leftLeg.rotation.x = ls * 0.95;
+                    rp.rig.rightLeg.rotation.x = rs * 0.95;
+                    rp.rig.leftKnee.rotation.x = -(0.06 + Math.max(0, lc) * 1.1);
+                    rp.rig.rightKnee.rotation.x = -(0.06 + Math.max(0, rc) * 1.1);
+                    rp.rig.leftArm.rotation.x = -ls * 0.95;
+                    rp.rig.leftElbow.rotation.x = 0.85;
+                } else if (!rp.grounded) {
+                    rp.rig.leftLeg.rotation.x = 0.60;
+                    rp.rig.rightLeg.rotation.x = 0.25;
+                    rp.rig.leftKnee.rotation.x = -1.10;
+                    rp.rig.rightKnee.rotation.x = -0.80;
+                } else {
+                    rp.rig.leftLeg.rotation.x *= 0.85;
+                    rp.rig.rightLeg.rotation.x *= 0.85;
+                    rp.rig.leftKnee.rotation.x *= 0.85;
+                    rp.rig.rightKnee.rotation.x *= 0.85;
+                }
+
+                if (rp.meleeAnim > 0.01) {
+                    rp.meleeAnim = Math.max(0, rp.meleeAnim - 0.085);
+                    const t = 1 - rp.meleeAnim;
+                    const s = Math.sin(t * Math.PI);
+                    if (rp.meleeComboStep === 3) {
+                        rp.rig.rightArm.rotation.x = 1.45;
+                        rp.rig.rightArm.rotation.y = 1.1;
+                        rp.rig.body.rotation.y = t * Math.PI * 2;
+                    } else if (rp.meleeType === 'swing') {
+                        rp.rig.rightArm.rotation.x = 1.45;
+                        rp.rig.rightArm.rotation.y = (-1.5 + t * 3.0) * (rp.meleeComboStep % 2 === 0 ? 1 : -1);
+                        rp.rig.rightElbow.rotation.x = 0.25;
+                    } else {
+                        rp.rig.rightArm.rotation.x = 0.45 + s * 1.15;
+                        rp.rig.rightElbow.rotation.x = 1.2 - s * 1.1;
+                    }
+                } else {
+                    rp.meleeAnim = 0;
+                    rp.rig.rightArm.rotation.x = 0.35;
+                    rp.rig.rightArm.rotation.y *= 0.85;
+                    rp.rig.rightElbow.rotation.x = 1.2;
+                    rp.rig.body.rotation.y *= 0.85;
+                }
+            });
+        }
+
         function startGame(modeName) {
+            currentMode = modeName || 'Quick Match';
+            playerHP = playerMaxHP;
+            playerHealTimer = 0;
+            practiceKOs = 0;
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('crosshair').classList.remove('hidden');
-            document.getElementById('hud-mode').textContent = modeName;
+            document.getElementById('hud-mode').textContent = currentMode;
             updateLoadoutSummary();
+            updatePracticeHUD();
             resetAmmo();
             isFiring = false;
             gameActive = true;
             currentScreen = 'game';
+            resetInputState();
+            updateMobileControlsVisibility();
 
             if (typeof THREE === 'undefined') {
-                logStatus(`Started ${modeName} (Three.js CDN did not load)`);
+                logStatus(`Started ${currentMode} (Three.js CDN did not load)`);
                 return;
             }
 
@@ -3626,6 +5052,20 @@
             isGrounded = true;
             targetRotation = 0;
             targetPitch = 0;
+
+            if (currentMode === 'Practice Range') {
+                leaveGlobalOnlineServer();
+                spawnPracticeAIOpponents();
+            } else if (currentMode === 'Quick Match') {
+                clearAIOpponents();
+                const rx = (Math.random() - 0.5) * 24;
+                const rz = (Math.random() - 0.5) * 24;
+                gameRig.root.position.set(rx, 0, rz);
+                joinGlobalOnlineServer();
+            } else {
+                clearAIOpponents();
+                leaveGlobalOnlineServer();
+            }
         }
 
         function spawnDustPuff(x, z, baseY = 0) {
@@ -3890,9 +5330,11 @@
             if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight = false;
         });
 
+        let lastTouchTime = 0;
+
         window.addEventListener('mousedown', e => {
-            if (!gameActive) return;
-            if (e.target && e.target.closest && e.target.closest('#hud, button')) return;
+            if (!gameActive || Date.now() - lastTouchTime < 700) return;
+            if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, button')) return;
             if (e.button === 0) {
                 isFiring = true;
                 fireWeapon();
@@ -3906,16 +5348,233 @@
         });
 
         window.addEventListener('mouseup', e => {
+            if (Date.now() - lastTouchTime < 700) return;
             if (e.button === 0) isFiring = false;
         });
 
         window.addEventListener('mousemove', e => {
-            if (!gameActive) return;
+            if (!gameActive || Date.now() - lastTouchTime < 700) return;
             const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
             const mouseY = (e.clientY / window.innerHeight) * 2 - 1;
             targetRotation = -mouseX * Math.PI;
             targetPitch = Math.max(-0.55, Math.min(0.65, -mouseY * 0.65));
         });
+
+        // ============================================================
+        // 7. MOBILE / TOUCH CONTROLS (VIRTUAL JOYSTICK + DRAG AIM)
+        // ============================================================
+        const TOUCH_MODE_KEY = 'stickman_rivals_touch_mode';
+        let mobileControlMode = localStorage.getItem(TOUCH_MODE_KEY) || 'auto'; // 'auto' | 'on' | 'off'
+        let joyX = 0, joyY = 0;
+        let joyTouchId = null;
+        let lookTouchId = null, lookLastX = 0, lookLastY = 0;
+
+        function isTouchDevice() {
+            return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
+                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        }
+
+        function shouldShowMobileControls() {
+            if (mobileControlMode === 'on') return true;
+            if (mobileControlMode === 'off') return false;
+            return isTouchDevice();
+        }
+
+        function updateMobileControlsVisibility() {
+            const mc = document.getElementById('mobile-controls');
+            if (!mc) return;
+            const show = gameActive && shouldShowMobileControls();
+            mc.classList.toggle('hidden', !show);
+        }
+
+        function updateMobileToggleButton() {
+            const btn = document.getElementById('btn-toggle-mobile-controls');
+            if (!btn) return;
+            const label = mobileControlMode === 'on' ? 'Always On' : mobileControlMode === 'off' ? 'Off' : 'Auto (Touch Devices)';
+            btn.textContent = 'Mobile Touch Controls: ' + label;
+        }
+
+        const mobileToggleBtn = document.getElementById('btn-toggle-mobile-controls');
+        if (mobileToggleBtn) {
+            updateMobileToggleButton();
+            mobileToggleBtn.addEventListener('click', () => {
+                mobileControlMode = mobileControlMode === 'auto' ? 'on' : mobileControlMode === 'on' ? 'off' : 'auto';
+                try { localStorage.setItem(TOUCH_MODE_KEY, mobileControlMode); } catch {}
+                updateMobileToggleButton();
+                updateMobileControlsVisibility();
+            });
+        }
+
+        function resetJoystickVisual() {
+            joyX = 0;
+            joyY = 0;
+            joyTouchId = null;
+            const knob = document.getElementById('mobile-joy-knob');
+            if (knob) knob.style.transform = 'translate(-50%, -50%)';
+        }
+
+        function resetInputState() {
+            moveForward = false;
+            moveBackward = false;
+            moveLeft = false;
+            moveRight = false;
+            isFiring = false;
+            lookTouchId = null;
+            resetJoystickVisual();
+            document.querySelectorAll('.touch-btn').forEach(b => b.classList.remove('pressed'));
+        }
+
+        window.addEventListener('blur', resetInputState);
+
+        (function setupMobileTouchBindings() {
+            const joyZone = document.getElementById('mobile-joy-zone');
+            const joyBase = document.getElementById('mobile-joy-base');
+            const joyKnob = document.getElementById('mobile-joy-knob');
+            const fireBtn = document.getElementById('btn-touch-fire');
+            const jumpBtn = document.getElementById('btn-touch-jump');
+            const reloadBtn = document.getElementById('btn-touch-reload');
+
+            function updateJoystickFromClient(clientX, clientY) {
+                if (!joyBase || !joyKnob) return;
+                const rect = joyBase.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const maxR = rect.width * 0.42;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxR) {
+                    dx = (dx / dist) * maxR;
+                    dy = (dy / dist) * maxR;
+                }
+                joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+                const deadzone = 0.14;
+                const nx = dx / maxR;
+                const ny = dy / maxR;
+                joyX = Math.abs(nx) < deadzone ? 0 : nx;
+                joyY = Math.abs(ny) < deadzone ? 0 : ny;
+            }
+
+            if (joyZone) {
+                joyZone.addEventListener('pointerdown', e => {
+                    if (!gameActive) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (joyTouchId === null) {
+                        joyTouchId = e.pointerId;
+                        if (joyZone.setPointerCapture) {
+                            try { joyZone.setPointerCapture(e.pointerId); } catch {}
+                        }
+                        updateJoystickFromClient(e.clientX, e.clientY);
+                    }
+                });
+            }
+
+            if (fireBtn) {
+                fireBtn.addEventListener('pointerdown', e => {
+                    if (!gameActive) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fireBtn.classList.add('pressed');
+                    isFiring = true;
+                    fireWeapon();
+                });
+                const stopFire = e => {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    fireBtn.classList.remove('pressed');
+                    isFiring = false;
+                };
+                fireBtn.addEventListener('pointerup', stopFire);
+                fireBtn.addEventListener('pointercancel', stopFire);
+                fireBtn.addEventListener('pointerleave', stopFire);
+            }
+
+            if (jumpBtn) {
+                jumpBtn.addEventListener('pointerdown', e => {
+                    if (!gameActive) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    jumpBtn.classList.add('pressed');
+                    triggerJump();
+                });
+                const stopJump = e => {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    jumpBtn.classList.remove('pressed');
+                };
+                jumpBtn.addEventListener('pointerup', stopJump);
+                jumpBtn.addEventListener('pointercancel', stopJump);
+                jumpBtn.addEventListener('pointerleave', stopJump);
+            }
+
+            if (reloadBtn) {
+                reloadBtn.addEventListener('pointerdown', e => {
+                    if (!gameActive) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    reloadBtn.classList.add('pressed');
+                    startReload();
+                });
+                const stopReload = e => {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    reloadBtn.classList.remove('pressed');
+                };
+                reloadBtn.addEventListener('pointerup', stopReload);
+                reloadBtn.addEventListener('pointercancel', stopReload);
+                reloadBtn.addEventListener('pointerleave', stopReload);
+            }
+
+            // Global pointer handlers: keep joystick tracking + touch-drag anywhere else to aim camera
+            window.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                if (!gameActive) return;
+                if (e.pointerType === 'touch' && mobileControlMode === 'auto') {
+                    const mc = document.getElementById('mobile-controls');
+                    if (mc && mc.classList.contains('hidden')) mc.classList.remove('hidden');
+                }
+                if (e.pointerType !== 'touch') return;
+                if (e.target && e.target.closest && e.target.closest('#hud, #mobile-joy-zone, .touch-btn, button')) return;
+                if (lookTouchId === null) {
+                    lookTouchId = e.pointerId;
+                    lookLastX = e.clientX;
+                    lookLastY = e.clientY;
+                }
+            });
+
+            window.addEventListener('pointermove', e => {
+                if (!gameActive) return;
+                if (e.pointerId === joyTouchId) {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    updateJoystickFromClient(e.clientX, e.clientY);
+                } else if (e.pointerId === lookTouchId) {
+                    lastTouchTime = Date.now();
+                    e.preventDefault();
+                    const dx = e.clientX - lookLastX;
+                    const dy = e.clientY - lookLastY;
+                    lookLastX = e.clientX;
+                    lookLastY = e.clientY;
+                    targetRotation -= dx * 0.0085;
+                    targetPitch = Math.max(-0.55, Math.min(0.65, targetPitch - dy * 0.0055));
+                }
+            });
+
+            function handlePointerEnd(e) {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                if (e.pointerId === joyTouchId) {
+                    resetJoystickVisual();
+                }
+                if (e.pointerId === lookTouchId) {
+                    lookTouchId = null;
+                }
+            }
+            window.addEventListener('pointerup', handlePointerEnd);
+            window.addEventListener('pointercancel', handlePointerEnd);
+        })();
 
         function animate3D() {
             requestAnimationFrame(animate3D);
@@ -3971,12 +5630,63 @@
                     }
                 }
 
+                if (!hit) {
+                    if (!b.userData.fromAI && !b.userData.fromRemote) {
+                        if (aiOpponents.length > 0) {
+                            for (let a = 0; a < aiOpponents.length; a++) {
+                                const bot = aiOpponents[a];
+                                if (!bot.alive) continue;
+                                const bp = bot.rig.root.position;
+                                const distXZ = Math.hypot(b.position.x - bp.x, b.position.z - bp.z);
+                                if (distXZ < 1.65 && b.position.y >= bp.y - 0.2 && b.position.y <= bp.y + 5.8) {
+                                    hit = true;
+                                    const spd = Math.hypot(b.userData.vx, b.userData.vz) || 1;
+                                    damageAIOpponent(bot, b.userData.dmg || 25, b.userData.vx / spd, b.userData.vz / spd);
+                                    break;
+                                }
+                            }
+                        }
+                        if (!hit && typeof remotePlayers !== 'undefined') {
+                            const rList = Object.values(remotePlayers);
+                            for (let r = 0; r < rList.length; r++) {
+                                const rp = rList[r];
+                                const rpPos = rp.rig.root.position;
+                                const distXZ = Math.hypot(b.position.x - rpPos.x, b.position.z - rpPos.z);
+                                if (distXZ < 1.65 && b.position.y >= rpPos.y - 0.2 && b.position.y <= rpPos.y + 5.8) {
+                                    hit = true;
+                                    const spd = Math.hypot(b.userData.vx, b.userData.vz) || 1;
+                                    hitRemotePlayer(rp, b.userData.dmg || 25, b.userData.vx / spd, b.userData.vz / spd);
+                                    break;
+                                }
+                            }
+                        }
+                    } else if ((b.userData.fromAI || b.userData.fromRemote) && gameRig && gameActive) {
+                        const pp = gameRig.root.position;
+                        const distXZ = Math.hypot(b.position.x - pp.x, b.position.z - pp.z);
+                        if (distXZ < 1.35 && b.position.y >= pp.y - 0.2 && b.position.y <= pp.y + 5.4) {
+                            hit = true;
+                            if (b.userData.fromAI) damagePlayer(b.userData.dmg || 10);
+                        }
+                    }
+                }
+
                 if (hit || b.userData.life <= 0) {
                     if (hit) {
                         spawnImpactSparks(b.position, b.userData.color);
                         if (b.userData.explosive) {
                             spawnImpactSparks(b.position, 0xffd02b);
                             spawnImpactSparks(b.position, 0xff2a5f);
+                            // Explosive splash damage to nearby Practice Range AI
+                            if (!b.userData.fromAI && aiOpponents.length > 0) {
+                                aiOpponents.forEach(bot => {
+                                    if (!bot.alive) return;
+                                    const bp = bot.rig.root.position;
+                                    const sd = Math.hypot(b.position.x - bp.x, b.position.z - bp.z);
+                                    if (sd < 5.5) {
+                                        damageAIOpponent(bot, 32, (bp.x - b.position.x) / (sd || 1), (bp.z - b.position.z) / (sd || 1));
+                                    }
+                                });
+                            }
                         }
                     }
                     scene.remove(b);
@@ -4003,13 +5713,30 @@
             }
 
             // Update melee animation timer & anime slash/stab VFX
-            if (meleeAnim > 0.01) meleeAnim = Math.max(0, meleeAnim - 0.085); else meleeAnim = 0;
+            if (meleeAnim > 0.01) {
+                const decay = meleeComboStep === 3 ? 0.058 : 0.085;
+                meleeAnim = Math.max(0, meleeAnim - decay);
+                if (meleeAnim === 0 && meleeComboStep === 3 && gameRig) {
+                    // Cleanly wrap full 360° back to 0 so it never unwinds backward
+                    gameRig.body.rotation.y = 0;
+                }
+            } else {
+                meleeAnim = 0;
+            }
             for (let i = meleeEffects.length - 1; i >= 0; i--) {
                 const fx = meleeEffects[i];
                 fx.userData.life -= 0.08;
                 if (fx.userData.type === 'swing') {
                     fx.rotation.y += fx.userData.dir * 0.16;
                     const sc = 1 + (1 - fx.userData.life) * 0.45;
+                    fx.scale.setScalar(sc);
+                } else if (fx.userData.type === 'spin') {
+                    fx.rotation.y += fx.userData.dir * 0.34;
+                    const sc = 1 + (1 - fx.userData.life) * 0.55;
+                    fx.scale.setScalar(sc);
+                } else if (fx.userData.type === 'overhead') {
+                    fx.rotation.x -= 0.12;
+                    const sc = 1 + (1 - fx.userData.life) * 0.40;
                     fx.scale.setScalar(sc);
                 } else {
                     fx.translateZ(-0.22);
@@ -4039,10 +5766,19 @@
                     let strafeDir = 0;
                     const prevX = stickman.position.x;
                     const prevZ = stickman.position.z;
-                    if (moveForward) { stickman.translateZ(-speed); moving = true; }
-                    if (moveBackward) { stickman.translateZ(speed); moving = true; }
-                    if (moveLeft) { stickman.translateX(-speed); moving = true; strafeDir -= 1; }
-                    if (moveRight) { stickman.translateX(speed); moving = true; strafeDir += 1; }
+                    let inputX = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0) + joyX;
+                    let inputZ = (moveBackward ? 1 : 0) - (moveForward ? 1 : 0) + joyY;
+                    const inputMag = Math.hypot(inputX, inputZ);
+                    if (inputMag > 1) {
+                        inputX /= inputMag;
+                        inputZ /= inputMag;
+                    }
+                    if (inputMag > 0.01) {
+                        stickman.translateX(inputX * speed);
+                        stickman.translateZ(inputZ * speed);
+                        moving = true;
+                        strafeDir = inputX;
+                    }
 
                     // Keep within arena walls
                     stickman.position.x = Math.max(-47, Math.min(47, stickman.position.x));
@@ -4079,6 +5815,8 @@
                     stickman.position.y += velocityY;
                     if (stickman.position.y <= groundY) {
                         if (!isGrounded && velocityY < -0.18) {
+                            landingSquash = Math.min(1.0, Math.abs(velocityY) * 1.45);
+                            spawnDustPuff(stickman.position.x, stickman.position.z, groundY);
                             spawnDustPuff(stickman.position.x, stickman.position.z, groundY);
                         }
                         stickman.position.y = groundY;
@@ -4087,6 +5825,7 @@
                     } else {
                         isGrounded = false;
                     }
+                    if (landingSquash > 0.01) landingSquash *= 0.80; else landingSquash = 0;
 
                     stickman.rotation.y = targetRotation;
 
@@ -4120,69 +5859,187 @@
 
                     const lStride = sprintLegAngles(lPhase);
                     const rStride = sprintLegAngles(rPhase);
-                    let lThighTarget = moving ? lStride.thigh : 0;
-                    let rThighTarget = moving ? rStride.thigh : 0;
-                    let lKneeTarget = moving ? lStride.knee : 0;
-                    let rKneeTarget = moving ? rStride.knee : 0;
+                    const idleBreath = Math.sin(animationTime * 1.8);
+                    let lThighTarget = moving ? lStride.thigh : (0.08 + idleBreath * 0.04 + landingSquash * 0.45);
+                    let rThighTarget = moving ? rStride.thigh : (-0.06 - idleBreath * 0.03 + landingSquash * 0.45);
+                    let lKneeTarget = moving ? lStride.knee : (-0.12 - idleBreath * 0.04 - landingSquash * 0.85);
+                    let rKneeTarget = moving ? rStride.knee : (-0.12 - idleBreath * 0.04 - landingSquash * 0.85);
+                    let lArmTarget = moving ? -Math.sin(runPhase) * 1.15 : (-0.12 + idleBreath * 0.08);
+                    let lElbowTarget = moving ? (1.05 + Math.max(0, -Math.sin(runPhase)) * 0.45) : (0.42 + idleBreath * 0.06);
+                    let lArmYawTarget = 0;
+
                     if (!isGrounded) {
-                        // Athletic mid-air jump pose (knees tucked)
-                        lThighTarget = 0.65;
-                        rThighTarget = 0.25;
-                        lKneeTarget = -1.15;
-                        rKneeTarget = -0.85;
-                    }
-
-                    const lArmTarget = moving ? -Math.sin(runPhase) * 1.15 : -0.08;
-                    const lElbowTarget = moving ? (1.05 + Math.max(0, -Math.sin(runPhase)) * 0.45) : 0.32;
-                    // Right arm aims ranged weapons OR swings/stabs melee weapons!
-                    let rArmTarget = (moving ? (0.35 + Math.sin(runPhase) * 0.25) : 0.28) + recoilKick * 0.55;
-                    let rElbowTarget = (moving ? (1.18 - Math.sin(runPhase) * 0.18) : 1.25) + recoilKick * 0.45;
-                    let rArmYawTarget = 0;
-                    let meleeTwist = 0;
-                    let meleeLean = 0;
-
-                    if (meleeAnim > 0) {
-                        const t = 1 - meleeAnim; // 0 -> 1
-                        if (meleeType === 'swing') {
-                            // Wide horizontal anime sword slash sweeping cleanly left-to-right / right-to-left
-                            const sweep = Math.sin(t * Math.PI);
-                            rArmTarget = 1.48;
-                            rElbowTarget = 0.22;
-                            rArmYawTarget = meleeSwingDir * (-1.60 + t * 3.20);
-                            meleeTwist = meleeSwingDir * (-0.65 + t * 1.30);
-                            meleeLean = -0.14 * sweep;
+                        if (velocityY > 0.08) {
+                            // Explosive rising anime leap (front knee driven high, trailing leg extended)
+                            lThighTarget = 1.05;
+                            rThighTarget = -0.35;
+                            lKneeTarget = -1.35;
+                            rKneeTarget = -0.45;
+                            lArmTarget = 0.75;
+                            lElbowTarget = 0.65;
                         } else {
-                            // Snappy forward spear/staff lunge stab!
-                            const thrust = Math.sin(t * Math.PI);
-                            rArmTarget = 0.45 + thrust * 1.15;
-                            rElbowTarget = 1.25 - thrust * 1.15; // Straightens arm forward into a sharp thrust
-                            meleeTwist = -0.35 * thrust;
-                            meleeLean = -0.22 * thrust;
+                            // Airborne falling balance pose
+                            lThighTarget = 0.55;
+                            rThighTarget = 0.30;
+                            lKneeTarget = -0.95;
+                            rKneeTarget = -0.80;
+                            lArmTarget = -0.45;
+                            lElbowTarget = 0.55;
                         }
                     }
 
+                    // Right arm aims ranged weapons (with varied recoil kicks) OR executes full-body 4-move melee combos!
+                    const recoilYaw = recoilKick > 0 ? (shootAnimVariant === 1 ? -0.32 : shootAnimVariant === 2 ? 0.26 : 0) * recoilKick : 0;
+                    let rArmTarget = (moving ? (0.35 + Math.sin(runPhase) * 0.25) : (0.30 + idleBreath * 0.06)) + recoilKick * (shootAnimVariant === 0 ? 0.68 : 0.48);
+                    let rElbowTarget = (moving ? (1.18 - Math.sin(runPhase) * 0.18) : (1.22 - idleBreath * 0.05)) + recoilKick * (shootAnimVariant === 2 ? 0.65 : 0.40);
+                    let rArmYawTarget = recoilYaw;
+                    let meleeTwist = recoilYaw * 0.55;
+                    let meleeLean = recoilKick * 0.14;
+                    let meleeBank = recoilYaw * 0.35;
+                    let meleeHop = -landingSquash * 0.35;
+
+                    if (meleeAnim > 0) {
+                        const t = 1 - meleeAnim; // 0 -> 1
+                        const easeOut = 1 - Math.pow(1 - t, 3);
+                        const pulse = Math.sin(t * Math.PI);
+
+                        // Dynamic forward micro-lunge on strike frames
+                        if (t < 0.42 && meleeComboStep !== 3) {
+                            stickman.translateZ(-0.14);
+                        }
+
+                        if (meleeComboStep === 3) {
+                            // Move 4 Finisher: Airborne 360° whirlwind anime tornado spin!
+                            rArmTarget = 1.50;
+                            rElbowTarget = 0.12;
+                            rArmYawTarget = meleeSwingDir * 1.25;
+                            lArmTarget = 1.35;
+                            lElbowTarget = 0.25;
+                            lArmYawTarget = -meleeSwingDir * 1.15;
+                            meleeTwist = meleeSwingDir * (t * Math.PI * 2);
+                            meleeLean = -0.26 * pulse;
+                            meleeBank = meleeSwingDir * 0.24 * pulse;
+                            meleeHop = pulse * 0.62;
+                            lThighTarget = 0.55 * pulse;
+                            rThighTarget = -0.35 * pulse;
+                            lKneeTarget = -1.05 * pulse;
+                            rKneeTarget = -0.75 * pulse;
+                        } else if (meleeType === 'swing') {
+                            if (meleeComboStep === 0) {
+                                // Move 1: Wide horizontal right-to-left anime slash with off-hand whip
+                                rArmTarget = 1.52;
+                                rElbowTarget = 0.18;
+                                rArmYawTarget = -1.75 + easeOut * 3.50;
+                                lArmTarget = -0.95 * pulse;
+                                lElbowTarget = 0.75;
+                                meleeTwist = -0.82 + easeOut * 1.64;
+                                meleeLean = -0.22 * pulse;
+                                meleeBank = -0.18 * pulse;
+                                meleeHop = -0.14 * pulse;
+                                if (!moving && isGrounded) {
+                                    lThighTarget = 0.52 * pulse; rThighTarget = -0.45 * pulse;
+                                    lKneeTarget = -0.55 * pulse; rKneeTarget = -0.25 * pulse;
+                                }
+                            } else if (meleeComboStep === 1) {
+                                // Move 2: Snappy diagonal reverse-backhand slash
+                                rArmTarget = 1.05 + easeOut * 0.95;
+                                rElbowTarget = 0.38 - pulse * 0.28;
+                                rArmYawTarget = 1.75 - easeOut * 3.50;
+                                lArmTarget = 0.75 * pulse;
+                                lElbowTarget = 0.95;
+                                meleeTwist = 0.85 - easeOut * 1.70;
+                                meleeLean = -0.24 * pulse;
+                                meleeBank = 0.22 * pulse;
+                                meleeHop = -0.12 * pulse;
+                                if (!moving && isGrounded) {
+                                    lThighTarget = -0.45 * pulse; rThighTarget = 0.55 * pulse;
+                                    lKneeTarget = -0.25 * pulse; rKneeTarget = -0.60 * pulse;
+                                }
+                            } else {
+                                // Move 3: Leaping overhead vertical anime cleave slam!
+                                rArmTarget = 2.95 - easeOut * 2.55;
+                                rElbowTarget = 0.22 + pulse * 0.30;
+                                rArmYawTarget = 0;
+                                lArmTarget = 2.45 - easeOut * 2.35;
+                                lElbowTarget = 0.35;
+                                meleeTwist = -0.22 * pulse;
+                                meleeLean = 0.34 - easeOut * 0.78;
+                                meleeHop = pulse * 0.68 - Math.max(0, t - 0.65) * 0.55;
+                                lThighTarget = 0.65 * pulse; rThighTarget = -0.25 * pulse;
+                                lKneeTarget = -0.95 * pulse; rKneeTarget = -0.55 * pulse;
+                            }
+                        } else {
+                            if (meleeComboStep === 0) {
+                                // Move 1: Deep forward spear lunge stab with off-hand counterbalance
+                                rArmTarget = 0.40 + pulse * 1.25;
+                                rElbowTarget = 1.30 - pulse * 1.25;
+                                lArmTarget = -1.05 * pulse;
+                                lElbowTarget = 0.65;
+                                meleeTwist = -0.52 * pulse;
+                                meleeLean = -0.34 * pulse;
+                                meleeBank = -0.12 * pulse;
+                                meleeHop = -0.18 * pulse;
+                                if (!moving && isGrounded) {
+                                    lThighTarget = 0.68 * pulse; rThighTarget = -0.58 * pulse;
+                                    lKneeTarget = -0.70 * pulse; rKneeTarget = -0.20 * pulse;
+                                }
+                            } else if (meleeComboStep === 1) {
+                                // Move 2: Wide sweeping polearm slash across the front
+                                rArmTarget = 1.46;
+                                rElbowTarget = 0.20;
+                                rArmYawTarget = -1.65 + easeOut * 3.30;
+                                lArmTarget = -0.85 * pulse;
+                                lElbowTarget = 0.70;
+                                meleeTwist = -0.78 + easeOut * 1.56;
+                                meleeLean = -0.22 * pulse;
+                                meleeBank = 0.18 * pulse;
+                                meleeHop = -0.12 * pulse;
+                            } else {
+                                // Move 3: Explosive rising upward spear uppercut lunge!
+                                rArmTarget = 0.30 + easeOut * 2.10;
+                                rElbowTarget = 1.20 - pulse * 1.12;
+                                rArmYawTarget = -0.40 + easeOut * 0.80;
+                                lArmTarget = -0.95 * pulse;
+                                lElbowTarget = 0.85;
+                                meleeTwist = -0.55 + easeOut * 1.10;
+                                meleeLean = -0.32 * pulse;
+                                meleeHop = pulse * 0.58;
+                                lThighTarget = 0.75 * pulse; rThighTarget = -0.35 * pulse;
+                                lKneeTarget = -1.05 * pulse; rKneeTarget = -0.45 * pulse;
+                            }
+                        }
+                    }
+
+                    const armLerp = meleeAnim > 0 ? 0.62 : 0.34;
                     gameRig.leftLeg.rotation.x += (lThighTarget - gameRig.leftLeg.rotation.x) * 0.65;
                     gameRig.rightLeg.rotation.x += (rThighTarget - gameRig.rightLeg.rotation.x) * 0.65;
                     gameRig.leftKnee.rotation.x += (lKneeTarget - gameRig.leftKnee.rotation.x) * 0.65;
                     gameRig.rightKnee.rotation.x += (rKneeTarget - gameRig.rightKnee.rotation.x) * 0.65;
-                    gameRig.leftArm.rotation.x += (lArmTarget - gameRig.leftArm.rotation.x) * 0.28;
-                    gameRig.leftElbow.rotation.x += (lElbowTarget - gameRig.leftElbow.rotation.x) * 0.28;
-                    gameRig.rightArm.rotation.x += (rArmTarget - gameRig.rightArm.rotation.x) * 0.38;
-                    gameRig.rightArm.rotation.y += (rArmYawTarget - gameRig.rightArm.rotation.y) * 0.38;
-                    gameRig.rightElbow.rotation.x += (rElbowTarget - gameRig.rightElbow.rotation.x) * 0.38;
+                    gameRig.leftArm.rotation.x += (lArmTarget - gameRig.leftArm.rotation.x) * armLerp;
+                    gameRig.leftArm.rotation.y += (lArmYawTarget - gameRig.leftArm.rotation.y) * armLerp;
+                    gameRig.leftElbow.rotation.x += (lElbowTarget - gameRig.leftElbow.rotation.x) * armLerp;
+                    gameRig.rightArm.rotation.x += (rArmTarget - gameRig.rightArm.rotation.x) * armLerp;
+                    gameRig.rightArm.rotation.y += (rArmYawTarget - gameRig.rightArm.rotation.y) * armLerp;
+                    gameRig.rightElbow.rotation.x += (rElbowTarget - gameRig.rightElbow.rotation.x) * armLerp;
 
                     // Plant firmly into the floor at mid-stance (cos^2 peak), lift off the floor on push-off!
                     const flightLift = Math.max(0, Math.abs(Math.sin(runPhase)) - 0.55) * 0.55;
                     const stanceDip = -0.10 * (1 - Math.abs(Math.sin(runPhase)));
-                    const targetHop = moving ? (flightLift + stanceDip) : Math.sin(animationTime * 1.5) * 0.05;
-                    gameRig.body.position.y += (targetHop - gameRig.body.position.y) * 0.30;
+                    const targetHop = (moving ? (flightLift + stanceDip) : (idleBreath * 0.06)) + meleeHop;
+                    gameRig.body.position.y += (targetHop - gameRig.body.position.y) * 0.36;
 
                     const targetLean = (moving ? -0.24 : 0) + meleeLean;
                     const targetTwist = (moving ? Math.sin(runPhase) * 0.14 : 0) + meleeTwist;
-                    const targetBank = moving ? (-strafeDir * 0.13 + Math.cos(runPhase) * 0.05) : 0;
-                    gameRig.body.rotation.x += (targetLean - gameRig.body.rotation.x) * 0.22;
-                    gameRig.body.rotation.y += (targetTwist - gameRig.body.rotation.y) * 0.22;
-                    gameRig.body.rotation.z += (targetBank - gameRig.body.rotation.z) * 0.22;
+                    const targetBank = (moving ? (-strafeDir * 0.13 + Math.cos(runPhase) * 0.05) : 0) + meleeBank;
+                    const bodyLerp = meleeAnim > 0 ? 0.38 : 0.22;
+                    gameRig.body.rotation.x += (targetLean - gameRig.body.rotation.x) * bodyLerp;
+                    if (meleeAnim > 0 && meleeComboStep === 3) {
+                        // Direct full 360° rotation with zero lerp lag
+                        gameRig.body.rotation.y = meleeTwist;
+                    } else {
+                        gameRig.body.rotation.y += (targetTwist - gameRig.body.rotation.y) * bodyLerp;
+                    }
+                    gameRig.body.rotation.z += (targetBank - gameRig.body.rotation.z) * bodyLerp;
 
                     // Over-the-right-shoulder camera with X (yaw) and Y (pitch) mouse aiming
                     const rotY = stickman.rotation.y;
@@ -4209,6 +6066,8 @@
                         stickman.position.y + 4.0 + Math.sin(pitch) * lookDist,
                         stickman.position.z + rightZ + forwardZ * lookDist * Math.cos(pitch)
                     );
+                    updateAIOpponents();
+                    updateRemotePlayers();
                 } else if (currentScreen === 'title-screen') {
                     if (speedLinesEl) speedLinesEl.classList.remove('active');
                     if (titleRivalRig) titleRivalRig.root.visible = true;
@@ -4321,6 +6180,7 @@
         }
 
         // Initial UI & Live 3D Lobby Boot
+        updateUsernameDisplays();
         updateCoinDisplays();
         renderLocker();
         init3DWorld();
