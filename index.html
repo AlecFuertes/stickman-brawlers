@@ -18,8 +18,9 @@
         * {
             box-sizing: border-box;
         }
-        body {
+        html, body {
             margin: 0;
+            padding: 0;
             overflow: hidden;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: var(--dark-bg);
@@ -27,6 +28,8 @@
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+            touch-action: none;
+            overscroll-behavior: none;
         }
         #canvas-container {
             position: fixed;
@@ -283,6 +286,8 @@
             padding: 20px;
             overflow-y: auto;
             flex: 1;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
         }
         .tab-content.active {
             display: block;
@@ -412,11 +417,16 @@
             min-width: 146px;
             font-size: 0.76rem;
             font-style: italic;
+            touch-action: none;
         }
-        #hud .back-btn {
-            padding: 5px 10px;
-            font-size: 0.72rem;
-            margin-top: 6px !important;
+        .hud-options-hint {
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.68rem;
+            color: #9aa4c2;
+            font-style: normal;
+            cursor: pointer;
         }
         #hud-mode {
             color: #ffea55;
@@ -693,11 +703,10 @@
             width: 126px;
             height: 126px;
             border-radius: 50%;
-            background: rgba(16, 20, 42, 0.42);
+            background: rgba(16, 20, 42, 0.56);
             border: 2.5px solid rgba(0, 245, 212, 0.55);
             box-shadow: 0 0 18px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 245, 212, 0.14);
             position: relative;
-            backdrop-filter: blur(4px);
         }
         #mobile-joy-knob {
             width: 54px;
@@ -736,7 +745,6 @@
             pointer-events: auto;
             touch-action: none;
             cursor: pointer;
-            backdrop-filter: blur(4px);
             box-shadow: 0 5px 16px rgba(0, 0, 0, 0.48);
             transition: transform 0.08s ease, opacity 0.1s ease;
         }
@@ -1321,6 +1329,7 @@
             <button type="button" class="menu-btn" id="btn-locker">Locker</button>
             <button type="button" class="menu-btn" id="btn-store">Store</button>
             <button type="button" class="menu-btn" id="btn-settings">Settings</button>
+            <button type="button" class="menu-btn" id="btn-quit" style="border-left-color: #64748b;">Quit Game</button>
         </div>
     </div>
 
@@ -1544,7 +1553,7 @@
             <div id="hud-lives-row"><b>Lives:</b> <span id="hud-lives" style="color:#ff4d7d; font-weight:900;">5/5</span></div>
             <div><b>KOs:</b> <span id="hud-kos" style="color:#ffd02b; font-weight:900;">0</span></div>
         </div>
-        <button type="button" class="back-btn" id="btn-exit-match" style="margin-top:10px; margin-bottom:0;">← Leave Match</button>
+        <div class="hud-options-hint" id="hud-options-trigger">[ESC] Options</div>
     </div>
 
     <!-- Mobile Touch Controls Overlay -->
@@ -1586,6 +1595,26 @@
     <!-- Anime Speed Lines & Crosshair -->
     <div id="speed-lines"></div>
     <div id="crosshair" class="hidden"></div>
+
+    <!-- In-Game Options Menu (Esc) -->
+    <div id="options-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.72); z-index: 28;">
+        <div class="username-card" style="border-top-color: var(--neon-cyan);">
+            <h2 style="color: var(--neon-cyan); font-size: 1.75rem;">OPTIONS</h2>
+            <p>Match is running — press <b>ESC</b> or Resume to jump back in.</p>
+            <button type="button" class="username-submit-btn" id="btn-options-resume" style="background: linear-gradient(135deg, #00c9a7 0%, #0088ff 100%);">Resume Game</button>
+            <button type="button" class="auth-secondary-btn" id="btn-options-sfx">Sound Effects: On</button>
+            <button type="button" class="username-submit-btn" id="btn-options-leave" style="margin-top: 12px; background: linear-gradient(135deg, #ff2a5f 0%, #d91b4a 100%);">Leave Game</button>
+        </div>
+    </div>
+
+    <!-- Quit Screen Fallback -->
+    <div id="quit-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.92); z-index: 35;">
+        <div class="username-card" style="border-top-color: #64748b;">
+            <h2 style="color: #e2e8f0;">GAME CLOSED</h2>
+            <p>Your progress is saved. You can close this tab or window now.</p>
+            <button type="button" class="username-submit-btn" data-back style="background: linear-gradient(135deg, #00c9a7 0%, #0088ff 100%);">Return to Main Menu</button>
+        </div>
+    </div>
 
     <!-- Eliminated (Out of Lives) Overlay -->
     <div id="eliminated-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.78); backdrop-filter: blur(6px);">
@@ -2447,7 +2476,68 @@
             }
         });
 
+        let optionsOpen = false;
+
+        function syncOptionsSfxButton() {
+            const b = document.getElementById('btn-options-sfx');
+            if (!b) return;
+            const on = typeof gameSettings === 'undefined' || gameSettings.sfx;
+            b.textContent = 'Sound Effects: ' + (on ? 'On' : 'Off');
+        }
+
+        function requestGamePointerLock() {
+            const mobileOnly = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) &&
+                !(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+            if (mobileOnly || !renderer || !renderer.domElement) return;
+            try {
+                if (document.pointerLockElement !== renderer.domElement && renderer.domElement.requestPointerLock) {
+                    const p = renderer.domElement.requestPointerLock();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                }
+            } catch {}
+        }
+
+        function exitGamePointerLock() {
+            try {
+                if (document.pointerLockElement && document.exitPointerLock) {
+                    document.exitPointerLock();
+                }
+            } catch {}
+        }
+
+        document.addEventListener('pointerlockchange', () => {
+            if (!document.pointerLockElement && gameActive && currentScreen === 'game' && !optionsOpen) {
+                openOptionsMenu();
+            }
+        });
+
+        function openOptionsMenu() {
+            if (!gameActive || currentScreen !== 'game') return;
+            const elim = document.getElementById('eliminated-screen');
+            if (elim && !elim.classList.contains('hidden')) return;
+            optionsOpen = true;
+            exitGamePointerLock();
+            if (typeof resetInputState === 'function') resetInputState();
+            syncOptionsSfxButton();
+            const opt = document.getElementById('options-screen');
+            if (opt) opt.classList.remove('hidden');
+        }
+
+        function closeOptionsMenu() {
+            optionsOpen = false;
+            const opt = document.getElementById('options-screen');
+            if (opt) opt.classList.add('hidden');
+            requestGamePointerLock();
+        }
+
+        function toggleOptionsMenu() {
+            if (optionsOpen) closeOptionsMenu();
+            else openOptionsMenu();
+        }
+
         function openScreen(screenId, label) {
+            optionsOpen = false;
+            exitGamePointerLock();
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.add('hidden');
             document.getElementById('crosshair').classList.add('hidden');
@@ -2485,11 +2575,41 @@
         document.getElementById('btn-locker').addEventListener('click', () => openScreen('locker-screen', 'Locker Room'));
         document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
         document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
+        const btnQuit = document.getElementById('btn-quit');
+        if (btnQuit) {
+            btnQuit.addEventListener('click', () => {
+                saveState(true);
+                if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
+                window.close();
+                openScreen('quit-screen', 'Quit Game');
+            });
+        }
 
         document.querySelectorAll('[data-back]').forEach(btn => {
             btn.addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
         });
-        document.getElementById('btn-exit-match').addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
+        const hudOptionsTrigger = document.getElementById('hud-options-trigger');
+        if (hudOptionsTrigger) hudOptionsTrigger.addEventListener('click', () => openOptionsMenu());
+        const btnOptionsResume = document.getElementById('btn-options-resume');
+        if (btnOptionsResume) btnOptionsResume.addEventListener('click', () => closeOptionsMenu());
+        const btnOptionsLeave = document.getElementById('btn-options-leave');
+        if (btnOptionsLeave) {
+            btnOptionsLeave.addEventListener('click', () => {
+                closeOptionsMenu();
+                openScreen('main-menu', 'Main Menu');
+            });
+        }
+        const btnOptionsSfx = document.getElementById('btn-options-sfx');
+        if (btnOptionsSfx) {
+            btnOptionsSfx.addEventListener('click', () => {
+                if (typeof gameSettings !== 'undefined') {
+                    gameSettings.sfx = !gameSettings.sfx;
+                    saveGameSettings();
+                    syncSettingsUI();
+                }
+                syncOptionsSfxButton();
+            });
+        }
 
         document.querySelectorAll('.mode-start').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -5231,14 +5351,20 @@
             } catch {}
         }
 
+        let _sharedSparkGeo = null;
+        let _sharedPuffGeo = null;
+
         function spawnImpactSparks(pos, colorHex) {
             if (!scene) return;
-            for (let i = 0; i < 7; i++) {
+            if (!_sharedSparkGeo) _sharedSparkGeo = new THREE.OctahedronGeometry(0.22);
+            const count = isTouchDevice() ? 4 : 7;
+            for (let i = 0; i < count; i++) {
                 const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xffffff, transparent: true, opacity: 1 });
-                const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.18 + Math.random() * 0.14), mat);
+                const spark = new THREE.Mesh(_sharedSparkGeo, mat);
                 spark.position.copy(pos);
                 spark.userData = {
                     life: 1.0,
+                    baseScale: 0.8 + Math.random() * 0.65,
                     vx: (Math.random() - 0.5) * 0.45,
                     vy: 0.12 + Math.random() * 0.35,
                     vz: (Math.random() - 0.5) * 0.45
@@ -5672,7 +5798,9 @@
                         // Out of lives: end this round!
                         gameActive = false;
                         isFiring = false;
+                        exitGamePointerLock();
                         if (typeof resetInputState === 'function') resetInputState();
+                        if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
                         const mc = document.getElementById('mobile-controls');
                         if (mc) mc.classList.add('hidden');
                         const ab = document.getElementById('ability-bar');
@@ -5698,6 +5826,14 @@
                     isGrounded = true;
                 }
                 updatePracticeHUD();
+                if (typeof publishMyState === 'function') publishMyState(true);
+                if (typeof broadcastMultiplayerEvent === 'function' && gameRig) {
+                    broadcastMultiplayerEvent({
+                        type: 'respawn',
+                        x: gameRig.root.position.x,
+                        z: gameRig.root.position.z
+                    });
+                }
                 const livesNote = isPractice ? '' : ` (${playerLives} ${playerLives === 1 ? 'life' : 'lives'} left)`;
                 showToast((attackerName ? `KO'd by ${attackerName}!` : 'KO!') + livesNote, true);
             }
@@ -5963,6 +6099,9 @@
         let mpConnected = false;
         let mpSyncInterval = null;
         let mpFallbackTimer = null;
+        let mpLastFullSync = 0;
+        let mpLastIdleSent = 0;
+        let myWorldVx = 0, myWorldVz = 0;
         let remotePlayers = {};
 
         function updateOnlineHUD(statusText = null) {
@@ -6080,6 +6219,9 @@
                     tx: data.x || 0,
                     ty: data.y || 0,
                     tz: data.z || 0,
+                    vx: data.vx || 0,
+                    vy: data.vy || 0,
+                    vz: data.vz || 0,
                     try: data.ry || 0,
                     moving: false,
                     grounded: true,
@@ -6088,6 +6230,7 @@
                     meleeAnim: 0,
                     meleeType: 'swing',
                     meleeComboStep: 0,
+                    lastPacketAt: Date.now(),
                     lastSeen: Date.now()
                 };
                 remotePlayers[id] = rp;
@@ -6110,21 +6253,30 @@
             Object.keys(remotePlayers).forEach(removeRemotePlayer);
         }
 
-        function broadcastMultiplayerEvent(evt) {
+        function broadcastMultiplayerEvent(evt, qosLevel = 0) {
             if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match') return;
             try {
                 evt.id = MY_CLIENT_ID;
                 evt.name = playerState.username || 'Fighter';
-                mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify(evt), { qos: 0 });
+                mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify(evt), { qos: qosLevel });
             } catch {}
         }
 
         function hitRemotePlayer(rp, dmg, kbX, kbZ) {
             if (!rp) return;
+            if (rp.koProtectUntil && Date.now() < rp.koProtectUntil) return;
             const hitPos = rp.rig.root.position.clone();
             hitPos.y += 3.2;
             spawnImpactSparks(hitPos, '#00f5d4');
             playHitSfx(false);
+
+            rp.hp = Math.max(0, rp.hp - dmg);
+            // Update local visual HP bar immediately
+            const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
+            rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
+            rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
+            rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
+
             broadcastMultiplayerEvent({
                 type: 'hit',
                 targetId: rp.id,
@@ -6132,8 +6284,11 @@
                 kbX,
                 kbZ,
                 attackerName: playerState.username || 'Fighter'
-            });
-            if (rp.hp - dmg <= 0) {
+            }, 1);
+
+            if (rp.hp <= 0) {
+                rp.hp = playerMaxHP;
+                rp.koProtectUntil = Date.now() + 1500;
                 practiceKOs++;
                 playerState.coins += 50;
                 saveState();
@@ -6180,9 +6335,10 @@
                     client.subscribe(`${MP_ROOM_PREFIX}/state/+`);
                     client.subscribe(`${MP_ROOM_PREFIX}/event/+`);
                     // Immediately publish presence
-                    publishMyState();
+                    mpLastFullSync = 0;
+                    publishMyState(true);
                     clearInterval(mpSyncInterval);
-                    mpSyncInterval = setInterval(publishMyState, 65);
+                    mpSyncInterval = setInterval(() => publishMyState(false), 35);
                 });
 
                 client.on('message', (topic, payload) => {
@@ -6197,10 +6353,14 @@
                             rp.tx = typeof msg.x === 'number' ? msg.x : rp.tx;
                             rp.ty = typeof msg.y === 'number' ? msg.y : rp.ty;
                             rp.tz = typeof msg.z === 'number' ? msg.z : rp.tz;
+                            rp.vx = typeof msg.vx === 'number' ? msg.vx : 0;
+                            rp.vy = typeof msg.vy === 'number' ? msg.vy : 0;
+                            rp.vz = typeof msg.vz === 'number' ? msg.vz : 0;
                             rp.try = typeof msg.ry === 'number' ? msg.ry : rp.try;
                             rp.moving = !!msg.moving;
                             rp.grounded = msg.grounded !== false;
                             rp.hp = typeof msg.hp === 'number' ? msg.hp : rp.hp;
+                            rp.lastPacketAt = Date.now();
                             rp.lastSeen = Date.now();
                             // Update HP bar
                             const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
@@ -6218,6 +6378,17 @@
                         } else if (topic.includes('/event/')) {
                             if (msg.type === 'leave') {
                                 removeRemotePlayer(msg.id);
+                            } else if (msg.type === 'respawn') {
+                                const rp = remotePlayers[msg.id];
+                                if (rp) {
+                                    rp.tx = typeof msg.x === 'number' ? msg.x : rp.tx;
+                                    rp.ty = 0;
+                                    rp.tz = typeof msg.z === 'number' ? msg.z : rp.tz;
+                                    rp.vx = 0; rp.vy = 0; rp.vz = 0;
+                                    rp.hp = playerMaxHP;
+                                    rp.koProtectUntil = Date.now() + 1500;
+                                    rp.rig.root.position.set(rp.tx, 0, rp.tz);
+                                }
                             } else if (msg.type === 'melee') {
                                 const rp = remotePlayers[msg.id];
                                 if (rp) {
@@ -6246,8 +6417,8 @@
                             } else if (msg.type === 'hit' && msg.targetId === MY_CLIENT_ID) {
                                 damagePlayer(msg.dmg || 15, msg.attackerName || 'Rival');
                                 if (gameRig) {
-                                    gameRig.root.position.x = Math.max(-46, Math.min(46, gameRig.root.position.x + (msg.kbX || 0) * 1.1));
-                                    gameRig.root.position.z = Math.max(-46, Math.min(46, gameRig.root.position.z + (msg.kbZ || 0) * 1.1));
+                                    gameRig.root.position.x = Math.max(-145, Math.min(145, gameRig.root.position.x + (msg.kbX || 0) * 1.1));
+                                    gameRig.root.position.z = Math.max(-145, Math.min(145, gameRig.root.position.z + (msg.kbZ || 0) * 1.1));
                                 }
                             }
                         }
@@ -6265,8 +6436,13 @@
             }
         }
 
-        function publishMyState() {
+        function publishMyState(force = false) {
             if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match' || !gameRig) return;
+            const now = Date.now();
+            const isActiveMove = moveForward || moveBackward || moveLeft || moveRight || Math.hypot(joyX, joyY) > 0.1 || !isGrounded || !!activeDash;
+            if (!force && !isActiveMove && now - mpLastIdleSent < 220) return;
+            mpLastIdleSent = now;
+
             const p = gameRig.root.position;
             const payload = {
                 id: MY_CLIENT_ID,
@@ -6274,13 +6450,19 @@
                 x: Math.round(p.x * 100) / 100,
                 y: Math.round(p.y * 100) / 100,
                 z: Math.round(p.z * 100) / 100,
+                vx: Math.round(myWorldVx * 1000) / 1000,
+                vy: Math.round(velocityY * 1000) / 1000,
+                vz: Math.round(myWorldVz * 1000) / 1000,
                 ry: Math.round(gameRig.root.rotation.y * 1000) / 1000,
-                moving: moveForward || moveBackward || moveLeft || moveRight || Math.hypot(joyX, joyY) > 0.1,
+                moving: isActiveMove,
                 grounded: isGrounded,
                 hp: Math.round(playerHP),
-                lives: playerLives,
-                equipped: playerState.equipped
+                lives: playerLives
             };
+            if (force || now - mpLastFullSync > 1400) {
+                mpLastFullSync = now;
+                payload.equipped = playerState.equipped;
+            }
             try {
                 mpClient.publish(`${MP_ROOM_PREFIX}/state/${MY_CLIENT_ID}`, JSON.stringify(payload), { qos: 0 });
             } catch {}
@@ -6326,14 +6508,31 @@
                 const root = rp.rig.root;
                 const prevX = root.position.x;
                 const prevZ = root.position.z;
-                root.position.x += (rp.tx - root.position.x) * 0.28;
-                root.position.y += (rp.ty - root.position.y) * 0.28;
-                root.position.z += (rp.tz - root.position.z) * 0.28;
+
+                // Dead-reckoning prediction between packets (up to 180ms) so movement is 60fps smooth!
+                if (now - rp.lastPacketAt < 180) {
+                    rp.tx = Math.max(-145, Math.min(145, rp.tx + rp.vx));
+                    rp.tz = Math.max(-145, Math.min(145, rp.tz + rp.vz));
+                    if (!rp.grounded) {
+                        rp.vy -= 0.026;
+                        rp.ty = Math.max(0, rp.ty + rp.vy);
+                    }
+                }
+
+                const gap = Math.hypot(rp.tx - root.position.x, rp.tz - root.position.z);
+                if (gap > 18) {
+                    // Instant snap on respawn or blink strike
+                    root.position.set(rp.tx, rp.ty, rp.tz);
+                } else {
+                    root.position.x += (rp.tx - root.position.x) * 0.45;
+                    root.position.y += (rp.ty - root.position.y) * 0.45;
+                    root.position.z += (rp.tz - root.position.z) * 0.45;
+                }
 
                 let diff = rp.try - root.rotation.y;
                 while (diff > Math.PI) diff -= Math.PI * 2;
                 while (diff < -Math.PI) diff += Math.PI * 2;
-                root.rotation.y += diff * 0.28;
+                root.rotation.y += diff * 0.42;
 
                 if (camera && rp.nameplate && rp.nameplate.group) {
                     rp.nameplate.group.lookAt(camera.position);
@@ -6889,6 +7088,7 @@
             updatePracticeHUD();
             resetAmmo();
             isFiring = false;
+            optionsOpen = false;
             gameActive = true;
             currentScreen = 'game';
             resetInputState();
@@ -6925,12 +7125,14 @@
                 clearAIOpponents();
                 leaveGlobalOnlineServer();
             }
+            requestGamePointerLock();
         }
 
         function spawnDustPuff(x, z, baseY = 0) {
             if (!scene) return;
+            if (!_sharedPuffGeo) _sharedPuffGeo = new THREE.SphereGeometry(0.38, 8, 8);
             const puffMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 });
-            const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32 + Math.random() * 0.16, 10, 10), puffMat);
+            const puff = new THREE.Mesh(_sharedPuffGeo, puffMat);
             puff.position.set(x + (Math.random() - 0.5) * 0.9, baseY + 0.35, z + (Math.random() - 0.5) * 0.9);
             puff.userData = {
                 life: 1.0,
@@ -7326,11 +7528,14 @@
             scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0018);
 
             camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 680);
-            renderer = new THREE.WebGLRenderer({ antialias: true });
+            const isSmallMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && Math.min(window.innerWidth, window.innerHeight) < 900;
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(isSmallMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = !isSmallMobile;
+            if (!isSmallMobile) {
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            }
             container.appendChild(renderer.domElement);
 
             // Crisp Sunny Anime Lighting
@@ -7579,6 +7784,12 @@
                 return;
             }
             if (!gameActive) return;
+            if (e.code === 'Escape') {
+                e.preventDefault();
+                toggleOptionsMenu();
+                return;
+            }
+            if (optionsOpen) return;
             const kb = gameSettings.keybinds;
             if (e.code === kb.forward || e.code === 'ArrowUp') moveForward = true;
             if (e.code === kb.backward || e.code === 'ArrowDown') moveBackward = true;
@@ -7602,8 +7813,9 @@
         let lastTouchTime = 0;
 
         window.addEventListener('mousedown', e => {
-            if (!gameActive || Date.now() - lastTouchTime < 700) return;
-            if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, #ability-bar, button')) return;
+            if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
+            if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, #ability-bar, #options-screen, button')) return;
+            requestGamePointerLock();
             if (e.button === 0) {
                 isFiring = true;
                 fireWeapon();
@@ -7625,13 +7837,18 @@
         });
 
         window.addEventListener('mousemove', e => {
-            if (!gameActive || Date.now() - lastTouchTime < 700) return;
-            const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-            const mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+            if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
             const sens = gameSettings ? gameSettings.mouseSens : 1.0;
             const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
-            targetRotation = -mouseX * Math.PI * sens;
-            targetPitch = Math.max(-0.55, Math.min(0.65, -mouseY * 0.65 * inv * sens));
+            if (document.pointerLockElement) {
+                targetRotation -= (e.movementX || 0) * 0.0028 * sens;
+                targetPitch = Math.max(-0.55, Math.min(0.65, targetPitch - (e.movementY || 0) * 0.0022 * sens * inv));
+            } else {
+                const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                const mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+                targetRotation = -mouseX * Math.PI * sens;
+                targetPitch = Math.max(-0.55, Math.min(0.65, -mouseY * 0.65 * inv * sens));
+            }
         });
 
         // ============================================================
@@ -7731,7 +7948,7 @@
 
             if (joyZone) {
                 joyZone.addEventListener('pointerdown', e => {
-                    if (!gameActive) return;
+                    if (!gameActive || optionsOpen) return;
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
@@ -7747,7 +7964,7 @@
 
             if (fireBtn) {
                 fireBtn.addEventListener('pointerdown', e => {
-                    if (!gameActive) return;
+                    if (!gameActive || optionsOpen) return;
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
@@ -7768,7 +7985,7 @@
 
             if (jumpBtn) {
                 jumpBtn.addEventListener('pointerdown', e => {
-                    if (!gameActive) return;
+                    if (!gameActive || optionsOpen) return;
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
@@ -7786,7 +8003,7 @@
 
             if (reloadBtn) {
                 reloadBtn.addEventListener('pointerdown', e => {
-                    if (!gameActive) return;
+                    if (!gameActive || optionsOpen) return;
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
@@ -7802,10 +8019,30 @@
                 reloadBtn.addEventListener('pointerleave', stopReload);
             }
 
+            // Prevent browser pinch-zoom and double-tap zoom on mobile devices
+            ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+                document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+            });
+            let _lastTapEnd = 0;
+            document.addEventListener('touchstart', e => {
+                if (e.touches && e.touches.length > 1) e.preventDefault();
+            }, { passive: false });
+            document.addEventListener('touchmove', e => {
+                if (e.touches && e.touches.length > 1) e.preventDefault();
+            }, { passive: false });
+            document.addEventListener('touchend', e => {
+                const now = Date.now();
+                const tag = e.target && e.target.tagName;
+                if (now - _lastTapEnd < 320 && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+                _lastTapEnd = now;
+            }, { passive: false });
+
             // Global pointer handlers: keep joystick tracking + touch-drag anywhere else to aim camera
             window.addEventListener('pointerdown', e => {
                 if (e.pointerType === 'touch') lastTouchTime = Date.now();
-                if (!gameActive) return;
+                if (!gameActive || optionsOpen) return;
                 if (e.pointerType === 'touch' && mobileControlMode === 'auto') {
                     const mc = document.getElementById('mobile-controls');
                     if (mc && mc.classList.contains('hidden')) mc.classList.remove('hidden');
@@ -7820,7 +8057,7 @@
             });
 
             window.addEventListener('pointermove', e => {
-                if (!gameActive) return;
+                if (!gameActive || optionsOpen) return;
                 if (e.pointerId === joyTouchId) {
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
@@ -7875,7 +8112,6 @@
                 p.material.opacity = Math.max(0, p.userData.life * 0.75);
                 if (p.userData.life <= 0) {
                     scene.remove(p);
-                    p.geometry.dispose();
                     p.material.dispose();
                     dustPuffs.splice(i, 1);
                 }
@@ -7978,11 +8214,10 @@
                 s.position.y += s.userData.vy;
                 s.position.z += s.userData.vz;
                 s.userData.vy -= 0.02;
-                s.scale.setScalar(Math.max(0.01, s.userData.life));
+                s.scale.setScalar(Math.max(0.01, s.userData.life * (s.userData.baseScale || 1)));
                 s.material.opacity = Math.max(0, s.userData.life);
                 if (s.userData.life <= 0) {
                     scene.remove(s);
-                    s.geometry.dispose();
                     s.material.dispose();
                     impactSparks.splice(i, 1);
                 }
@@ -8157,7 +8392,9 @@
                     stickman.rotation.y = targetRotation;
 
                     // Distance-locked stride phase: planted foot sweeps backward at the EXACT same speed the body moves forward (zero sliding!)
-                    const distMoved = Math.hypot(stickman.position.x - prevX, stickman.position.z - prevZ);
+                    myWorldVx = stickman.position.x - prevX;
+                    myWorldVz = stickman.position.z - prevZ;
+                    const distMoved = Math.hypot(myWorldVx, myWorldVz);
                     if (moving && isGrounded && distMoved > 0.001) {
                         const prevStep = Math.floor(runPhase / Math.PI);
                         runPhase += distMoved / 2.25;
