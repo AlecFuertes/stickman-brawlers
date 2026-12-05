@@ -841,6 +841,18 @@
         .ability-slot.slot-e .ability-key {
             background: var(--accent-gold);
         }
+        .ability-slot.slot-shift {
+            border-bottom-color: #38bdf8;
+            box-shadow: 4px 4px 0 #0c0e1c, 0 0 16px rgba(56, 189, 248, 0.28);
+        }
+        .ability-slot.slot-shift .ability-key {
+            background: #38bdf8;
+        }
+        .ability-slot.shield-active {
+            border-color: #00f5d4;
+            box-shadow: 0 0 22px rgba(0, 245, 212, 0.72), 4px 4px 0 #0c0e1c;
+            background: rgba(8, 42, 64, 0.92);
+        }
         .ability-name {
             font-size: 0.82rem;
             font-weight: 800;
@@ -1290,7 +1302,7 @@
                 <button type="button" class="tab-btn" data-target="store-pants" id="tab-store-pants">Pants Store (196)</button>
             </div>
             <div class="store-toolbar">
-                <input type="text" id="store-search" placeholder="Search 400 items by name or 3D mod...">
+                <input type="text" id="store-search" placeholder="Search 1,000 items by name or 3D mod...">
                 <div class="filter-group" id="store-rarity-filters">
                     <button type="button" class="filter-btn active" data-rarity="all">All</button>
                     <button type="button" class="filter-btn" data-rarity="common">Common</button>
@@ -1312,7 +1324,7 @@
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
         <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
         <div style="background:#161625; padding:25px; border-radius:10px; width:min(560px, 90vw); border:2px solid var(--border-glow); line-height:1.8; margin-top:15px;">
-            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space to Jump &bull; <b>Right Click</b> Open Health Chest &bull; <b>Q / E</b> Weapon Specials &bull; R to Reload</p>
+            <p style="margin-top:0;"><b>Desktop:</b> W A S D / Arrows to Move &bull; Mouse to Aim &bull; Left Click to Attack &bull; Space to Jump &bull; <b>Right Click</b> Open Health Chest &bull; <b>Q / E</b> Weapon Specials &bull; <b>Left Shift</b> 5s Force Field &bull; R to Reload</p>
             <p><b>Mobile / Touch:</b> Left Joystick to Move &bull; Drag Screen to Aim &bull; Right Buttons to Attack, Jump &amp; Reload</p>
             <button type="button" class="touch-toggle-btn" id="btn-toggle-mobile-controls">Mobile Touch Controls: Auto</button>
             <a href="Play%20Stickman%20Rivals.bat" download="Play Stickman Rivals.bat" class="touch-toggle-btn" style="display:inline-block; text-decoration:none; margin-left:8px; border-color:var(--neon-cyan); color:#00f5d4;">Download Windows Desktop Launcher</a>
@@ -1369,6 +1381,11 @@
             <div class="ability-cd-fill" id="cd-fill-e"></div>
             <span class="ability-key">E</span><span class="ability-name" id="special-name-e">Special 2</span>
             <span class="ability-cd-text" id="cd-text-e"></span>
+        </button>
+        <button type="button" class="ability-slot slot-shift" id="btn-special-shift">
+            <div class="ability-cd-fill" id="cd-fill-shift"></div>
+            <span class="ability-key">L-SHIFT</span><span class="ability-name">Force Field</span>
+            <span class="ability-cd-text" id="cd-text-shift"></span>
         </button>
     </div>
 
@@ -1610,6 +1627,8 @@
             iceSpikes: 'Frost-Spike', goldTassels: 'Royal'
         };
 
+        const TIER_SUFFIXES = ['', 'Prime', 'Awakened', 'Mythic', 'Omega', 'Celestial'];
+
         function buildCatalog() {
             CATEGORIES.forEach(cat => {
                 const baseList = UNIQUE_ITEMS[cat];
@@ -1618,34 +1637,40 @@
 
                 // 1-30: The 30 hand-crafted base unique 3D models
                 baseList.forEach((item, idx) => {
-                    const full = { ...item, category: cat, index: idx + 1, mod: null };
+                    const full = { ...item, category: cat, index: idx + 1, mod: null, tier: 0 };
                     CATALOG[cat].push(full);
                     ITEM_BY_ID[full.id] = full;
                 });
 
-                // 31-400: 370 guaranteed-unique (style, 3D mod) combinations (400 per category = 1,600 items total!)
-                for (let n = 31; n <= 400; n++) {
-                    const k = n - 31; // 0..369
+                // 31-1000: 970 modular 3D-modified items (1,000 per category = 4,000 items total, including 33+ Dojo Hakama variants!)
+                for (let n = 31; n <= 1000; n++) {
+                    const k = n - 31; // 0..969
                     const base = baseList[k % baseList.length];
-                    const modName = mods[Math.floor(k / baseList.length) % mods.length];
-                    const theme = ANIME_THEMES[(k * 7 + Math.floor(k / baseList.length) * 5) % ANIME_THEMES.length];
+                    const cycle = Math.floor(k / baseList.length); // 0..32
+                    const modName = mods[cycle % mods.length];
+                    const tier = Math.floor(cycle / mods.length); // 0, 1, 2
+                    const theme = ANIME_THEMES[(k * 7 + cycle * 5 + tier * 11) % ANIME_THEMES.length];
                     const modLabel = MOD_LABELS[modName] || modName;
-                    const rarity = n > 280 ? 'legendary' : (n > 180 ? 'epic' : theme.rarity);
+                    const tierWord = tier > 0 ? TIER_SUFFIXES[(tier + (k % 3)) % (TIER_SUFFIXES.length - 1) + 1] + ' ' : '';
+                    const rarity = n > 600 ? 'legendary' : (n > 280 ? 'epic' : (n > 140 ? 'rare' : theme.rarity));
                     const priceMap = { common: 225, rare: 350, epic: 550, legendary: 900 };
-                    const price = priceMap[rarity] + ((n % 6) * 50);
+                    const price = priceMap[rarity] + ((n % 7) * 50) + tier * 200;
                     const id = `${cat}-${n}`;
+                    const isClassicMechaRonin = (cat === 'hats' && n === 32);
+                    const finalTheme = isClassicMechaRonin ? ANIME_THEMES[14] : theme;
                     const full = {
                         id,
                         category: cat,
                         index: n,
-                        name: `${theme.prefix} ${modLabel} ${base.name}`,
+                        name: isClassicMechaRonin ? 'Mecha Zero Ronin Hat' : `${tierWord}${finalTheme.prefix} ${modLabel} ${base.name}`,
                         style: base.style,
-                        color: theme.color,
-                        accent: theme.accent,
-                        rarity,
+                        color: finalTheme.color,
+                        accent: finalTheme.accent,
+                        rarity: isClassicMechaRonin ? 'legendary' : rarity,
                         price,
                         starter: false,
-                        mod: modName
+                        mod: modName,
+                        tier
                     };
                     CATALOG[cat].push(full);
                     ITEM_BY_ID[id] = full;
@@ -2211,6 +2236,7 @@
             if (typeof resetInputState === 'function') resetInputState();
             if (typeof clearAIOpponents === 'function') clearAIOpponents();
             if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
+            if (typeof playerForceFieldMesh !== 'undefined' && playerForceFieldMesh) playerForceFieldMesh.visible = false;
             currentScreen = screenId;
 
             const target = document.getElementById(screenId);
@@ -2706,11 +2732,13 @@
 
         let lockerSearchQuery = '';
         let lockerRarityFilter = 'all';
+        let lockerLimit = 80;
 
         const lockerSearchEl = document.getElementById('locker-search');
         if (lockerSearchEl) {
             lockerSearchEl.addEventListener('input', e => {
                 lockerSearchQuery = e.target.value.trim().toLowerCase();
+                lockerLimit = 80;
                 renderLocker();
             });
         }
@@ -2719,6 +2747,7 @@
                 document.querySelectorAll('#locker-rarity-filters .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 lockerRarityFilter = btn.getAttribute('data-rarity') || 'all';
+                lockerLimit = 80;
                 renderLocker();
             });
         });
@@ -2796,7 +2825,8 @@
                 emptyMsg.textContent = 'No matching items in your locker.';
                 frag.appendChild(emptyMsg);
             } else {
-                filteredItems.forEach(item => {
+                const visibleItems = filteredItems.slice(0, lockerLimit);
+                visibleItems.forEach(item => {
                     const isEquipped = playerState.equipped[activeCat] === item.id;
                     const isFav = favSet.has(item.id);
                     const card = document.createElement('div');
@@ -2815,6 +2845,18 @@
                     });
                     frag.appendChild(card);
                 });
+                if (filteredItems.length > lockerLimit) {
+                    const moreBtn = document.createElement('button');
+                    moreBtn.type = 'button';
+                    moreBtn.className = 'touch-toggle-btn';
+                    moreBtn.style.cssText = 'grid-column: 1 / -1; margin-top: 6px;';
+                    moreBtn.textContent = `Load More (${filteredItems.length - lockerLimit} more items)`;
+                    moreBtn.addEventListener('click', () => {
+                        lockerLimit += 80;
+                        renderLocker();
+                    });
+                    frag.appendChild(moreBtn);
+                }
             }
             grid.appendChild(frag);
             updateLoadoutSummary();
@@ -2822,11 +2864,13 @@
 
         let storeSearchQuery = '';
         let storeRarityFilter = 'all';
+        let storeLimit = 80;
 
         const storeSearchEl = document.getElementById('store-search');
         if (storeSearchEl) {
             storeSearchEl.addEventListener('input', e => {
                 storeSearchQuery = e.target.value.trim().toLowerCase();
+                storeLimit = 80;
                 renderStore();
             });
         }
@@ -2835,6 +2879,7 @@
                 document.querySelectorAll('#store-rarity-filters .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 storeRarityFilter = btn.getAttribute('data-rarity') || 'all';
+                storeLimit = 80;
                 renderStore();
             });
         });
@@ -2878,7 +2923,8 @@
             }
 
             const frag = document.createDocumentFragment();
-            filteredItems.forEach(item => {
+            const visibleStoreItems = filteredItems.slice(0, storeLimit);
+            visibleStoreItems.forEach(item => {
                 const isOwned = playerState.owned[activeCat].includes(item.id);
                 const isEquipped = playerState.equipped[activeCat] === item.id;
                 const canAfford = playerState.coins >= item.price;
@@ -2906,6 +2952,18 @@
                 card.addEventListener('click', () => buyItem(item));
                 frag.appendChild(card);
             });
+            if (filteredItems.length > storeLimit) {
+                const moreBtn = document.createElement('button');
+                moreBtn.type = 'button';
+                moreBtn.className = 'touch-toggle-btn';
+                moreBtn.style.cssText = 'grid-column: 1 / -1; margin-top: 6px;';
+                moreBtn.textContent = `Load More (${filteredItems.length - storeLimit} more items)`;
+                moreBtn.addEventListener('click', () => {
+                    storeLimit += 80;
+                    renderStore();
+                });
+                frag.appendChild(moreBtn);
+            }
             grid.appendChild(frag);
         }
 
@@ -5246,6 +5304,16 @@
 
         function damagePlayer(dmg, attackerName = '') {
             if (!gameActive) return;
+            if (Date.now() < forceFieldUntil) {
+                // Force Field blocks 100% of incoming damage!
+                if (gameRig) {
+                    const p = gameRig.root.position.clone();
+                    p.y += 3.0;
+                    spawnImpactSparks(p, 0x38bdf8);
+                }
+                playHitSfx(false);
+                return;
+            }
             if (Date.now() < spawnProtectUntil) return;
             playerHP = Math.max(0, playerHP - dmg);
             updatePracticeHUD();
@@ -5984,7 +6052,99 @@
         // ============================================================
         const SPECIAL_COOLDOWN_MS = 5000;
         const specialCooldownEnd = { q: 0, e: 0 };
+        const FORCE_FIELD_DURATION_MS = 5000;
+        const FORCE_FIELD_COOLDOWN_MS = 12000; // 5s active + 7s recharge
+        let forceFieldUntil = 0;
+        let forceFieldCooldownEnd = 0;
+        let playerForceFieldMesh = null;
         let activeDash = null;
+
+        function createForceFieldMesh() {
+            const g = new THREE.Group();
+            g.position.set(0, 3.0, 0);
+            const dome = new THREE.Mesh(
+                new THREE.SphereGeometry(2.75, 24, 18),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+            );
+            const lattice = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(2.78, 1),
+                new THREE.MeshBasicMaterial({ color: 0x00f5d4, wireframe: true, transparent: true, opacity: 0.55 })
+            );
+            const eqRing = new THREE.Mesh(
+                new THREE.TorusGeometry(2.84, 0.08, 8, 36),
+                new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 })
+            );
+            eqRing.rotation.x = Math.PI / 2;
+            g.add(dome, lattice, eqRing);
+            g.userData = { lattice, eqRing };
+            return g;
+        }
+
+        function triggerForceField() {
+            if (!gameActive || !gameRig) return;
+            const now = Date.now();
+            if (now < forceFieldCooldownEnd) return;
+            forceFieldUntil = now + FORCE_FIELD_DURATION_MS;
+            forceFieldCooldownEnd = now + FORCE_FIELD_COOLDOWN_MS;
+            if (!playerForceFieldMesh) {
+                playerForceFieldMesh = createForceFieldMesh();
+                gameRig.root.add(playerForceFieldMesh);
+            }
+            playerForceFieldMesh.visible = true;
+            playChestOpenSfx();
+            spawnSpecialShockwave(gameRig.root.position, 0x38bdf8, 5.5);
+            showToast('[L-SHIFT] Force Field Active (5s)!');
+            updateSpecialBarUI();
+        }
+
+        function updateForceFieldVisual() {
+            const now = Date.now();
+            const isActive = gameActive && now < forceFieldUntil;
+            if (playerForceFieldMesh) {
+                playerForceFieldMesh.visible = isActive;
+                if (isActive) {
+                    const pulse = 1 + Math.sin(animationTime * 3.5) * 0.03;
+                    playerForceFieldMesh.scale.setScalar(pulse);
+                    playerForceFieldMesh.userData.lattice.rotation.y += 0.025;
+                    playerForceFieldMesh.userData.lattice.rotation.x += 0.012;
+                    playerForceFieldMesh.userData.eqRing.rotation.z += 0.05;
+                }
+            }
+            const btn = document.getElementById('btn-special-shift');
+            const fill = document.getElementById('cd-fill-shift');
+            const text = document.getElementById('cd-text-shift');
+            if (btn && fill && text) {
+                if (isActive) {
+                    const rem = (forceFieldUntil - now) / 1000;
+                    btn.classList.add('shield-active');
+                    btn.classList.remove('on-cooldown');
+                    fill.style.width = '0%';
+                    text.textContent = rem.toFixed(1) + 's';
+                    text.style.color = '#00f5d4';
+                } else if (now < forceFieldCooldownEnd) {
+                    const rem = forceFieldCooldownEnd - now;
+                    const rechargeTotal = FORCE_FIELD_COOLDOWN_MS - FORCE_FIELD_DURATION_MS;
+                    btn.classList.remove('shield-active');
+                    btn.classList.add('on-cooldown');
+                    fill.style.width = Math.min(100, (rem / rechargeTotal) * 100).toFixed(1) + '%';
+                    text.textContent = (rem / 1000).toFixed(1) + 's';
+                    text.style.color = '#ffd02b';
+                } else {
+                    btn.classList.remove('shield-active', 'on-cooldown');
+                    fill.style.width = '0%';
+                    text.textContent = '';
+                }
+            }
+        }
+
+        const btnSpecialShift = document.getElementById('btn-special-shift');
+        if (btnSpecialShift) {
+            btnSpecialShift.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                e.preventDefault(); e.stopPropagation();
+                triggerForceField();
+            });
+        }
 
         const WEAPON_SPECIALS = {
             katana:       { q: { name: 'Flash Step Slash', kind: 'dashSlash' },    e: { name: 'Crescent Wave', kind: 'waveBeam' } },
@@ -6360,6 +6520,9 @@
             if (ab) ab.classList.remove('hidden');
             specialCooldownEnd.q = 0;
             specialCooldownEnd.e = 0;
+            forceFieldUntil = 0;
+            forceFieldCooldownEnd = 0;
+            if (playerForceFieldMesh) playerForceFieldMesh.visible = false;
             updateSpecialBarUI();
             document.getElementById('hud-mode').textContent = currentMode;
             updateLoadoutSummary();
@@ -6834,6 +6997,7 @@
             if (e.code === 'KeyR') startReload();
             if (e.code === 'KeyQ') triggerWeaponSpecial('q');
             if (e.code === 'KeyE') triggerWeaponSpecial('e');
+            if (e.code === 'ShiftLeft') { e.preventDefault(); triggerForceField(); }
         });
 
         window.addEventListener('keyup', e => {
@@ -7653,6 +7817,7 @@
                     updateRemotePlayers();
                     updateHealthChests();
                     updateSpecialBarUI();
+                    updateForceFieldVisual();
                 } else if (currentScreen === 'title-screen') {
                     if (speedLinesEl) speedLinesEl.classList.remove('active');
                     if (titleRivalRig) titleRivalRig.root.visible = true;
