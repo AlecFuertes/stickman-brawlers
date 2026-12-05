@@ -1,0 +1,9 @@
+{
+  "name": "Stickman Rivals - 3D Brawl Arena",
+  "short_name": "Stickman Rivals",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080a14",
+  "theme_color": "#ff2a5f",
+  "orientation": "any"
+}
