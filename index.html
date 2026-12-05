@@ -309,6 +309,20 @@
             box-shadow: 0 0 14px rgba(255, 204, 0, 0.35);
             background: #272438;
         }
+        .item-card.favorited {
+            border-color: #fbbf24;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+        }
+        .fav-badge {
+            position: absolute;
+            top: 7px;
+            left: 8px;
+            font-size: 0.95rem;
+            color: #ffd02b;
+            text-shadow: 0 0 8px rgba(255, 208, 43, 0.75), 1px 1px 0 #0c0e1c;
+            pointer-events: none;
+            z-index: 2;
+        }
         .item-card.owned-store {
             border-color: #00cc88;
             background: #18292a;
@@ -1561,7 +1575,8 @@
                     weapons: 'weapons-1',
                     shirts: 'shirts-3',
                     pants: 'pants-1'
-                }
+                },
+                favorites: []
             };
         }
 
@@ -1588,7 +1603,8 @@
                         weapons: parsed.equipped?.weapons || def.equipped.weapons,
                         shirts: parsed.equipped?.shirts !== undefined ? parsed.equipped.shirts : def.equipped.shirts,
                         pants: parsed.equipped?.pants !== undefined ? parsed.equipped.pants : def.equipped.pants
-                    }
+                    },
+                    favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
                 };
             } catch {
                 return createDefaultState();
@@ -1617,6 +1633,8 @@
         applyDevUnlockIfOwner();
 
         const ACCOUNTS_KEY = 'stickman_rivals_accounts_v1';
+        const CLOUD_ACC_PREFIX = 'stickman-rivals/cloud-accounts-v1/';
+        let cloudSyncTimer = null;
 
         function hashPassword(pw) {
             let h = 5381;
@@ -1642,6 +1660,72 @@
             } catch {}
         }
 
+        function cloudAccountTopic(name) {
+            return CLOUD_ACC_PREFIX + encodeURIComponent(String(name || '').trim().toLowerCase());
+        }
+
+        function cloudPublishAccount(acct) {
+            if (typeof mqtt === 'undefined' || !acct || !acct.username) return;
+            try {
+                const cid = 'sr_save_' + Math.random().toString(36).slice(2, 9);
+                const c = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                    clientId: cid, clean: true, connectTimeout: 4000, reconnectPeriod: 0
+                });
+                const done = setTimeout(() => { try { c.end(true); } catch {} }, 4500);
+                c.on('connect', () => {
+                    c.publish(cloudAccountTopic(acct.username), JSON.stringify(acct), { qos: 1, retain: true }, () => {
+                        clearTimeout(done);
+                        try { c.end(true); } catch {}
+                    });
+                });
+                c.on('error', () => { clearTimeout(done); try { c.end(true); } catch {} });
+            } catch {}
+        }
+
+        function cloudFetchAccount(name, timeoutMs = 2400) {
+            return new Promise(resolve => {
+                if (typeof mqtt === 'undefined' || !name) { resolve(null); return; }
+                let settled = false;
+                let client = null;
+                const finish = val => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    try { if (client) client.end(true); } catch {}
+                    resolve(val);
+                };
+                const timer = setTimeout(() => finish(null), timeoutMs);
+                try {
+                    const topic = cloudAccountTopic(name);
+                    client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                        clientId: 'sr_auth_' + Math.random().toString(36).slice(2, 9),
+                        clean: true, connectTimeout: 3000, reconnectPeriod: 0
+                    });
+                    client.on('connect', () => {
+                        client.subscribe(topic, { qos: 1 });
+                    });
+                    client.on('message', (t, payload) => {
+                        if (t === topic) {
+                            try {
+                                const parsed = JSON.parse(payload.toString());
+                                if (parsed && parsed.username && parsed.passwordHash) {
+                                    finish(parsed);
+                                }
+                            } catch {}
+                        }
+                    });
+                    client.on('error', () => finish(null));
+                } catch {
+                    finish(null);
+                }
+            });
+        }
+
+        function scheduleCloudSync(acct) {
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => cloudPublishAccount(acct), 1200);
+        }
+
         function saveState() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(playerState));
@@ -1654,7 +1738,10 @@
                         accts[key].coins = playerState.coins;
                         accts[key].owned = playerState.owned;
                         accts[key].equipped = playerState.equipped;
+                        accts[key].favorites = playerState.favorites || [];
+                        accts[key].updatedAt = Date.now();
                         saveAccounts(accts);
+                        scheduleCloudSync(accts[key]);
                     }
                 }
             } catch (e) {
@@ -1756,10 +1843,11 @@
             if (uInp) setTimeout(() => uInp.focus(), 60);
         }
 
-        function submitInitialUsername() {
+        async function submitInitialUsername() {
             const input = document.getElementById('username-input');
             const pwInput = document.getElementById('password-input');
             const errEl = document.getElementById('username-error');
+            const btn = document.getElementById('btn-save-username');
             const name = (input ? input.value : '').trim().slice(0, 18);
             const pw = pwInput ? pwInput.value : '';
             if (!name) {
@@ -1778,7 +1866,17 @@
                 if (errEl) errEl.textContent = 'Account already exists — click Sign In in the top right!';
                 return;
             }
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Creating Account...'; }
             if (errEl) errEl.textContent = '';
+
+            // Check cloud so we don't overwrite another player's cloud account
+            const existingCloud = await cloudFetchAccount(name, 1600);
+            if (existingCloud) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Create Account →'; }
+                if (errEl) errEl.textContent = 'That username is already taken — click Sign In in the top right!';
+                return;
+            }
 
             // Initialize fresh account state for this new user
             const fresh = createDefaultState();
@@ -1786,29 +1884,35 @@
             playerState = fresh;
             applyDevUnlockIfOwner();
 
-            accts[key] = {
+            const newAcct = {
                 username: playerState.username,
                 passwordHash: hashPassword(pw),
                 coins: playerState.coins,
                 owned: playerState.owned,
-                equipped: playerState.equipped
+                equipped: playerState.equipped,
+                favorites: playerState.favorites || [],
+                updatedAt: Date.now()
             };
+            accts[key] = newAcct;
             saveAccounts(accts);
             saveState();
+            cloudPublishAccount(newAcct);
 
+            if (btn) { btn.disabled = false; btn.textContent = 'Create Account →'; }
             if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
             if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
             updateUsernameDisplays();
             updateCoinDisplays();
             updateLoadoutSummary();
-            showToast(`Account created! Welcome, ${name}!`);
+            showToast(`Account created & synced to cloud! Welcome, ${name}!`);
             enterMainMenu();
         }
 
-        function submitSignIn() {
+        async function submitSignIn() {
             const uInp = document.getElementById('signin-username');
             const pInp = document.getElementById('signin-password');
             const errEl = document.getElementById('signin-error');
+            const btn = document.getElementById('btn-do-signin');
             const name = (uInp ? uInp.value : '').trim();
             const pw = pInp ? pInp.value : '';
             if (!name || !pw) {
@@ -1816,19 +1920,36 @@
                 return;
             }
             const accts = loadAccounts();
-            const acct = accts[name.toLowerCase()];
+            const key = name.toLowerCase();
+            let acct = accts[key] || null;
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Signing In...'; }
+            if (errEl) errEl.textContent = '';
+
+            // Check cloud account too (works across any phone or computer!)
+            const cloudAcct = await cloudFetchAccount(name, 2200);
+            if (cloudAcct) {
+                if (!acct || (cloudAcct.updatedAt || 0) >= (acct.updatedAt || 0)) {
+                    acct = cloudAcct;
+                    accts[key] = cloudAcct;
+                    saveAccounts(accts);
+                }
+            }
+
+            if (btn) { btn.disabled = false; btn.textContent = 'Sign In →'; }
+
             if (!acct || acct.passwordHash !== hashPassword(pw)) {
                 if (errEl) errEl.textContent = 'Invalid username or password.';
                 return;
             }
-            if (errEl) errEl.textContent = '';
 
             const def = createDefaultState();
             playerState = {
                 username: acct.username,
                 coins: typeof acct.coins === 'number' ? acct.coins : def.coins,
                 owned: acct.owned || def.owned,
-                equipped: acct.equipped || def.equipped
+                equipped: acct.equipped || def.equipped,
+                favorites: Array.isArray(acct.favorites) ? acct.favorites : []
             };
             applyDevUnlockIfOwner();
             saveState();
@@ -2460,7 +2581,25 @@
             });
         });
 
+        function toggleFavorite(item) {
+            if (!item) return;
+            if (!Array.isArray(playerState.favorites)) playerState.favorites = [];
+            const idx = playerState.favorites.indexOf(item.id);
+            if (idx >= 0) {
+                playerState.favorites.splice(idx, 1);
+                showToast(`Removed ${item.name} from favorites`);
+            } else {
+                playerState.favorites.push(item.id);
+                showToast(`★ Favorited ${item.name}!`);
+            }
+            saveState();
+            renderLocker();
+        }
+
         function renderLocker() {
+            if (!Array.isArray(playerState.favorites)) playerState.favorites = [];
+            const favSet = new Set(playerState.favorites);
+
             CATEGORIES.forEach(cat => {
                 const tabBtn = document.getElementById(`tab-locker-${cat}`);
                 const ownedIds = playerState.owned[cat];
@@ -2483,11 +2622,13 @@
                         if (!hay.includes(lockerSearchQuery)) return false;
                     }
                     return true;
-                });
+                })
+                // Sort favorited items to the top!
+                .sort((a, b) => (favSet.has(b.id) ? 1 : 0) - (favSet.has(a.id) ? 1 : 0));
 
             const countInfo = document.getElementById('locker-count-info');
             if (countInfo) {
-                countInfo.textContent = `Showing ${filteredItems.length} of ${ownedIds.length}`;
+                countInfo.textContent = `Showing ${filteredItems.length} of ${ownedIds.length} • Right-click to ★`;
             }
 
             grid.innerHTML = '';
@@ -2515,15 +2656,21 @@
             } else {
                 filteredItems.forEach(item => {
                     const isEquipped = playerState.equipped[activeCat] === item.id;
+                    const isFav = favSet.has(item.id);
                     const card = document.createElement('div');
-                    card.className = 'item-card' + (isEquipped ? ' equipped' : '');
+                    card.className = 'item-card' + (isEquipped ? ' equipped' : '') + (isFav ? ' favorited' : '');
                     card.innerHTML = `
+                        ${isFav ? '<div class="fav-badge" title="Favorited (Right-click to unfavorite)">&#9733;</div>' : ''}
                         <div class="rarity-tag rarity-${item.rarity}">${item.rarity}</div>
                         <div class="item-img-box"><img src="${generateItemIcon(item)}" alt="${item.name}"></div>
                         <div class="item-name" title="${item.name}">${item.name}</div>
                         <div class="item-price" style="color:${isEquipped ? '#ffcc00' : '#00ffcc'}">${isEquipped ? '&#9733; Equipped' : 'Equip'}</div>
                     `;
                     card.addEventListener('click', () => equipItem(activeCat, item.id));
+                    card.addEventListener('contextmenu', e => {
+                        e.preventDefault();
+                        toggleFavorite(item);
+                    });
                     frag.appendChild(card);
                 });
             }
@@ -5818,8 +5965,8 @@
                     spawnSpecialProjectile(origin, d, { color: i % 2 === 0 ? col : spec.accent, size: 0.36, speed: 2.4, dmg: 55, life: 55 });
                 }
             } else if (ability.kind === 'rapidBarrage') {
-                // 7-Lance Anime Halo Barrage: hop up + staggered rapid-fire glowing 3D energy lances converging on crosshair!
-                velocityY = Math.max(velocityY, 0.28);
+                // 7-Lance Anime Halo Barrage: heroic high sky-leap + staggered rapid-fire glowing 3D energy lances!
+                velocityY = Math.max(velocityY, 0.72);
                 isGrounded = false;
                 meleeComboStep = 2; meleeAnim = 1.0;
                 recoilKick = 0.85;
