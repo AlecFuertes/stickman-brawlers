@@ -1215,19 +1215,19 @@
         <div class="player-badge">Fighter: <span class="player-username">Fighter</span></div>
         <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
-            <button type="button" class="menu-btn" id="btn-play">Play Now!</button>
-            <button type="button" class="menu-btn" id="btn-games">Games Menu</button>
+            <button type="button" class="menu-btn" id="btn-games">Games</button>
             <button type="button" class="menu-btn" id="btn-locker">Locker</button>
             <button type="button" class="menu-btn" id="btn-store">Store</button>
             <button type="button" class="menu-btn" id="btn-settings">Settings</button>
         </div>
     </div>
 
-    <!-- Games Menu (9 Modes) -->
+    <!-- Games (10 Modes) -->
     <div id="games-screen" class="screen hidden">
         <button type="button" class="back-btn" data-back>← Back to Menu</button>
-        <h1 style="margin:0; color:var(--accent-gold);">GAMES & PRACTICE MODES</h1>
+        <h1 style="margin:0; color:var(--accent-gold);">GAMES</h1>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 65vw; margin-top: 20px;">
+            <button type="button" class="menu-btn mode-start" data-mode="Quick Match" style="border-left-color: #00f5d4;">Quick Match (Online)</button>
             <button type="button" class="menu-btn mode-start" data-mode="Practice Range">Practice Range</button>
             <button type="button" class="menu-btn mode-start" data-mode="Deathmatch">Deathmatch</button>
             <button type="button" class="menu-btn mode-start" data-mode="Team Deathmatch">Team Deathmatch</button>
@@ -2254,8 +2254,7 @@
             }
         }
 
-        document.getElementById('btn-play').addEventListener('click', () => startGame('Quick Match'));
-        document.getElementById('btn-games').addEventListener('click', () => openScreen('games-screen', 'Games Menu'));
+        document.getElementById('btn-games').addEventListener('click', () => openScreen('games-screen', 'Games'));
         document.getElementById('btn-locker').addEventListener('click', () => openScreen('locker-screen', 'Locker Room'));
         document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
         document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
@@ -7788,7 +7787,7 @@
                     }
                     gameRig.body.rotation.z += (targetBank - gameRig.body.rotation.z) * bodyLerp;
 
-                    // Over-the-right-shoulder camera with X (yaw) and Y (pitch) mouse aiming
+                    // Over-the-right-shoulder camera with spring-arm wall & cover collision (never blocked by walls!)
                     const rotY = stickman.rotation.y;
                     const pitch = targetPitch;
                     const shoulderOffset = 2.35;
@@ -7797,15 +7796,69 @@
                     const forwardX = -Math.sin(rotY);
                     const forwardZ = -Math.cos(rotY);
 
+                    const pivotX = stickman.position.x + rightX * 0.45;
+                    const pivotY = stickman.position.y + 4.35;
+                    const pivotZ = stickman.position.z + rightZ * 0.45;
+
                     const camDist = 11.2;
                     const horizDist = camDist * Math.cos(pitch);
-                    const desiredX = stickman.position.x - forwardX * horizDist + rightX;
-                    const desiredZ = stickman.position.z - forwardZ * horizDist + rightZ;
-                    const desiredY = Math.max(1.5, stickman.position.y + 5.6 - Math.sin(pitch) * 6.5);
+                    let desiredX = stickman.position.x - forwardX * horizDist + rightX;
+                    let desiredZ = stickman.position.z - forwardZ * horizDist + rightZ;
+                    let desiredY = Math.max(1.5, stickman.position.y + 5.6 - Math.sin(pitch) * 6.5);
 
-                    camera.position.x += (desiredX - camera.position.x) * 0.18;
-                    camera.position.y += (desiredY - camera.position.y) * 0.18;
-                    camera.position.z += (desiredZ - camera.position.z) * 0.18;
+                    // 1. Ray-clip against outer perimeter arena walls (±147.0 inner clearance)
+                    const camWallLimit = 147.0;
+                    const dxCam = desiredX - pivotX;
+                    const dyCam = desiredY - pivotY;
+                    const dzCam = desiredZ - pivotZ;
+                    let bestT = 1.0;
+
+                    if (dxCam !== 0) {
+                        if (desiredX > camWallLimit) bestT = Math.min(bestT, (camWallLimit - pivotX) / dxCam);
+                        else if (desiredX < -camWallLimit) bestT = Math.min(bestT, (-camWallLimit - pivotX) / dxCam);
+                    }
+                    if (dzCam !== 0) {
+                        if (desiredZ > camWallLimit) bestT = Math.min(bestT, (camWallLimit - pivotZ) / dzCam);
+                        else if (desiredZ < -camWallLimit) bestT = Math.min(bestT, (-camWallLimit - pivotZ) / dzCam);
+                    }
+
+                    // 2. Slab ray-clip against all cover walls & bunkers in arenaColliders
+                    const pad = 0.75;
+                    for (let i = 0; i < arenaColliders.length; i++) {
+                        const col = arenaColliders[i];
+                        let tMin = 0.0, tMax = bestT;
+                        const slabs = [
+                            [pivotX, dxCam, col.minX - pad, col.maxX + pad],
+                            [pivotY, dyCam, col.minY - pad, col.maxY + pad],
+                            [pivotZ, dzCam, col.minZ - pad, col.maxZ + pad]
+                        ];
+                        let hitBox = true;
+                        for (let s = 0; s < 3; s++) {
+                            const [p, d, mn, mx] = slabs[s];
+                            if (Math.abs(d) < 1e-6) {
+                                if (p < mn || p > mx) { hitBox = false; break; }
+                            } else {
+                                let t1 = (mn - p) / d;
+                                let t2 = (mx - p) / d;
+                                if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+                                tMin = Math.max(tMin, t1);
+                                tMax = Math.min(tMax, t2);
+                                if (tMin > tMax) { hitBox = false; break; }
+                            }
+                        }
+                        if (hitBox && tMin >= 0 && tMin < bestT) {
+                            bestT = Math.max(0.18, tMin - 0.03);
+                        }
+                    }
+
+                    desiredX = Math.max(-camWallLimit, Math.min(camWallLimit, pivotX + dxCam * bestT));
+                    desiredY = Math.max(1.5, pivotY + dyCam * bestT);
+                    desiredZ = Math.max(-camWallLimit, Math.min(camWallLimit, pivotZ + dzCam * bestT));
+
+                    const camLerp = bestT < 0.99 ? 0.45 : 0.18;
+                    camera.position.x += (desiredX - camera.position.x) * camLerp;
+                    camera.position.y += (desiredY - camera.position.y) * camLerp;
+                    camera.position.z += (desiredZ - camera.position.z) * camLerp;
 
                     const lookDist = 14;
                     camera.lookAt(
