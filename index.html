@@ -1322,15 +1322,100 @@
         </div>
         <div class="hero-banner-title">Stickman Rivals</div>
         <div class="hero-banner-subtitle">3D Brawl Arena &bull; Season 1</div>
-        <div class="player-badge">Fighter: <span class="player-username">Fighter</span></div>
+        <div class="player-badge"><span id="main-profile-emblem" style="margin-right:6px;">🥷</span>Fighter: <span class="player-username">Fighter</span> <span id="main-profile-title" style="color:var(--neon-cyan); font-size:0.78rem; font-weight:800; margin-left:6px;">[Brawler]</span></div>
         <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
             <button type="button" class="menu-btn" id="btn-games">Games</button>
             <button type="button" class="menu-btn" id="btn-locker">Locker</button>
             <button type="button" class="menu-btn" id="btn-store">Store</button>
             <button type="button" class="menu-btn" id="btn-friends" style="border-left-color: #00f5d4;">Friends <span id="friends-badge" class="hidden" style="background:#ff2a5f; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:999px; margin-left:8px;">0</span></button>
+            <button type="button" class="menu-btn" id="btn-profile" style="border-left-color: #a855f7;">Profile</button>
             <button type="button" class="menu-btn" id="btn-settings">Settings</button>
             <button type="button" class="menu-btn" id="btn-quit" style="border-left-color: #64748b;">Quit Game</button>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:#a855f7;">FIGHTER PROFILE</h1>
+        <div class="panel-container" style="width: min(820px, 94vw); max-height: 78vh; overflow-y: auto; margin-top: 16px; display:flex; flex-direction:column; gap:16px;">
+            <!-- Profile Banner Card -->
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; background:rgba(15,20,42,0.75); border:1px solid rgba(168,85,247,0.45); border-radius:14px; padding:16px;">
+                <div id="profile-avatar-circle" style="width:68px; height:68px; border-radius:50%; background:#a855f7; display:flex; align-items:center; justify-content:center; font-size:2rem; border:3px solid #fff; box-shadow:0 0 18px rgba(168,85,247,0.5);">🥷</div>
+                <div style="flex:1; min-width:180px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="player-username" style="font-size:1.35rem; font-weight:900; color:#fff;">Fighter</span>
+                        <span id="profile-banner-title" style="font-size:0.8rem; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(0,245,212,0.18); color:#00f5d4; border:1px solid rgba(0,245,212,0.45);">Brawler</span>
+                        <span id="profile-banner-region" style="font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.1); color:#cbd5e1;">Global</span>
+                    </div>
+                    <div id="profile-banner-bio" style="color:rgba(255,255,255,0.75); font-size:0.9rem; margin-top:4px;">Ready to brawl!</div>
+                </div>
+                <div style="display:flex; gap:14px; text-align:center;">
+                    <div><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Coins</div><div class="coin-amount" style="font-weight:900; color:#ffd02b;">$1,500</div></div>
+                    <div><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Items</div><div id="profile-stat-items" style="font-weight:900; color:#00f5d4;">0</div></div>
+                    <div><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Friends</div><div id="profile-stat-friends" style="font-weight:900; color:#a855f7;">0</div></div>
+                </div>
+            </div>
+
+            <!-- Display Name & Bio -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#00f5d4; text-transform:uppercase; margin-bottom:6px;">Fighter Name</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="profile-username-input" maxlength="18" placeholder="Username..." style="flex:1; padding:9px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(15,20,42,0.85); color:#fff;">
+                        <button type="button" class="touch-toggle-btn" id="btn-profile-save-name">Save</button>
+                    </div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#00f5d4; text-transform:uppercase; margin-bottom:6px;">Bio / Status Message</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="profile-bio-input" maxlength="60" placeholder="Ready to brawl!" style="flex:1; padding:9px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(15,20,42,0.85); color:#fff;">
+                        <button type="button" class="touch-toggle-btn" id="btn-profile-save-bio">Save</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emblem & Avatar Color -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Avatar Emblem</div>
+                    <div id="profile-emblem-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Avatar Theme Color</div>
+                    <div id="profile-color-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                </div>
+            </div>
+
+            <!-- Fighter Title & Region -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Fighter Title</div>
+                    <div id="profile-title-picker" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Preferred Region</div>
+                    <div id="profile-region-picker" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                </div>
+            </div>
+
+            <!-- Privacy & Social Settings -->
+            <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:0.78rem; font-weight:800; color:#ff6b81; text-transform:uppercase;">Privacy &amp; Social</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="color:#e2e8f0; font-size:0.92rem;">Online Presence Status</span>
+                    <button type="button" class="touch-toggle-btn" id="btn-profile-online-vis">Show Online</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="color:#e2e8f0; font-size:0.92rem;">Allow Incoming Friend Requests</span>
+                    <button type="button" class="touch-toggle-btn" id="btn-profile-allow-reqs">On</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="color:#e2e8f0; font-size:0.92rem;">Allow Co-op Invites</span>
+                    <button type="button" class="touch-toggle-btn" id="btn-profile-allow-invites">On</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2157,7 +2242,8 @@
                     equipped: playerState.equipped,
                     favorites: playerState.favorites || [],
                     friends: playerState.friends || [],
-                    friendRequests: playerState.friendRequests || []
+                    friendRequests: playerState.friendRequests || [],
+                    profile: playerState.profile || getDefaultProfile()
                 };
                 localStorage.setItem(SAVE_KEY, JSON.stringify(compactState));
                 if (playerState.username) {
@@ -2172,6 +2258,7 @@
                         accts[key].favorites = playerState.favorites || [];
                         accts[key].friends = playerState.friends || [];
                         accts[key].friendRequests = playerState.friendRequests || [];
+                        accts[key].profile = playerState.profile || getDefaultProfile();
                         accts[key].updatedAt = Date.now();
                         saveAccounts(accts);
                         if (immediateCloud) cloudPublishAccount(accts[key]);
@@ -2184,6 +2271,186 @@
         }
         applyDevUnlockIfOwner();
 
+        function getDefaultProfile() {
+            return {
+                emblem: '🥷',
+                color: '#a855f7',
+                title: 'Brawler',
+                bio: 'Ready to brawl!',
+                region: 'Global',
+                showOnline: true,
+                allowFriendReqs: true,
+                allowCoopInvites: true
+            };
+        }
+        function ensureProfile() {
+            if (!playerState.profile || typeof playerState.profile !== 'object') {
+                playerState.profile = getDefaultProfile();
+            } else {
+                const def = getDefaultProfile();
+                for (const k in def) {
+                    if (playerState.profile[k] === undefined) playerState.profile[k] = def[k];
+                }
+            }
+            return playerState.profile;
+        }
+        function syncProfileBadge() {
+            const p = ensureProfile();
+            const em = document.getElementById('main-profile-emblem');
+            const tl = document.getElementById('main-profile-title');
+            if (em) em.textContent = p.emblem;
+            if (tl) { tl.textContent = `[${p.title}]`; tl.style.color = p.color; }
+        }
+        const PROFILE_EMBLEMS = ['🥷', '⚔️', '🔥', '⚡', '👑', '💀', '🐉', '🎯'];
+        const PROFILE_COLORS = ['#00f5d4', '#ff2a5f', '#ffd02b', '#a855f7', '#34d399', '#fb923c', '#f472b6', '#3b82f6'];
+        const PROFILE_TITLES = ['Rookie', 'Brawler', 'Shadow', 'Champion', 'Legend', 'Grandmaster', 'Ghost', 'Titan'];
+        const PROFILE_REGIONS = ['Global', 'NA-East', 'NA-West', 'Europe', 'Asia', 'OCE'];
+
+        function renderProfileScreen() {
+            const p = ensureProfile();
+            syncProfileBadge();
+            const avatar = document.getElementById('profile-avatar-circle');
+            const bTitle = document.getElementById('profile-banner-title');
+            const bReg = document.getElementById('profile-banner-region');
+            const bBio = document.getElementById('profile-banner-bio');
+            const uInp = document.getElementById('profile-username-input');
+            const bioInp = document.getElementById('profile-bio-input');
+            const stItems = document.getElementById('profile-stat-items');
+            const stFriends = document.getElementById('profile-stat-friends');
+
+            if (avatar) {
+                avatar.textContent = p.emblem;
+                avatar.style.background = p.color;
+                avatar.style.boxShadow = `0 0 18px ${p.color}88`;
+            }
+            if (bTitle) { bTitle.textContent = p.title; bTitle.style.color = p.color; bTitle.style.borderColor = p.color; }
+            if (bReg) bReg.textContent = p.region;
+            if (bBio) bBio.textContent = p.bio || 'Ready to brawl!';
+            if (uInp) uInp.value = playerState.username || 'Fighter';
+            if (bioInp) bioInp.value = p.bio || '';
+            if (stItems && playerState.owned) {
+                const count = ['hats', 'weapons', 'shirts', 'pants'].reduce((acc, k) => acc + (Array.isArray(playerState.owned[k]) ? playerState.owned[k].length : 0), 0);
+                stItems.textContent = count.toLocaleString();
+            }
+            if (stFriends && typeof loadSocialData === 'function') {
+                stFriends.textContent = loadSocialData().friends.length;
+            }
+
+            const emBox = document.getElementById('profile-emblem-picker');
+            if (emBox) {
+                emBox.innerHTML = '';
+                PROFILE_EMBLEMS.forEach(em => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'touch-toggle-btn';
+                    b.style.cssText = `font-size:1.25rem; padding:6px 11px; ${p.emblem === em ? `border-color:${p.color}; background:rgba(255,255,255,0.16);` : ''}`;
+                    b.textContent = em;
+                    b.onclick = () => { p.emblem = em; saveState(true); renderProfileScreen(); };
+                    emBox.appendChild(b);
+                });
+            }
+
+            const colBox = document.getElementById('profile-color-picker');
+            if (colBox) {
+                colBox.innerHTML = '';
+                PROFILE_COLORS.forEach(col => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.style.cssText = `width:32px; height:32px; border-radius:50%; background:${col}; border:${p.color === col ? '3px solid #fff' : '2px solid rgba(255,255,255,0.25)'}; cursor:pointer;`;
+                    b.onclick = () => { p.color = col; saveState(true); renderProfileScreen(); };
+                    colBox.appendChild(b);
+                });
+            }
+
+            const titleBox = document.getElementById('profile-title-picker');
+            if (titleBox) {
+                titleBox.innerHTML = '';
+                PROFILE_TITLES.forEach(tl => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'touch-toggle-btn';
+                    b.style.cssText = `padding:6px 12px; font-size:0.82rem; ${p.title === tl ? `border-color:${p.color}; color:${p.color};` : ''}`;
+                    b.textContent = tl;
+                    b.onclick = () => { p.title = tl; saveState(true); renderProfileScreen(); };
+                    titleBox.appendChild(b);
+                });
+            }
+
+            const regBox = document.getElementById('profile-region-picker');
+            if (regBox) {
+                regBox.innerHTML = '';
+                PROFILE_REGIONS.forEach(rg => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'touch-toggle-btn';
+                    b.style.cssText = `padding:6px 12px; font-size:0.82rem; ${p.region === rg ? 'border-color:#00f5d4; color:#00f5d4;' : ''}`;
+                    b.textContent = rg;
+                    b.onclick = () => { p.region = rg; saveState(true); renderProfileScreen(); };
+                    regBox.appendChild(b);
+                });
+            }
+
+            const visB = document.getElementById('btn-profile-online-vis');
+            if (visB) visB.textContent = p.showOnline ? 'Show Online' : 'Appear Offline';
+            const reqB = document.getElementById('btn-profile-allow-reqs');
+            if (reqB) reqB.textContent = p.allowFriendReqs ? 'On' : 'Off';
+            const invB = document.getElementById('btn-profile-allow-invites');
+            if (invB) invB.textContent = p.allowCoopInvites ? 'On' : 'Off';
+        }
+
+        const btnProfSaveName = document.getElementById('btn-profile-save-name');
+        if (btnProfSaveName) {
+            btnProfSaveName.addEventListener('click', () => {
+                const inp = document.getElementById('profile-username-input');
+                const val = (inp ? inp.value : '').trim();
+                if (!val) { showToast('Enter a valid name!', true); return; }
+                playerState.username = val;
+                saveState(true);
+                updateUsernameDisplays();
+                renderProfileScreen();
+                if (typeof connectSocialClient === 'function') connectSocialClient();
+                showToast(`Name updated to ${val}!`);
+            });
+        }
+        const btnProfSaveBio = document.getElementById('btn-profile-save-bio');
+        if (btnProfSaveBio) {
+            btnProfSaveBio.addEventListener('click', () => {
+                const inp = document.getElementById('profile-bio-input');
+                const p = ensureProfile();
+                p.bio = (inp ? inp.value : '').trim() || 'Ready to brawl!';
+                saveState(true);
+                renderProfileScreen();
+                showToast('Bio saved!');
+            });
+        }
+        const btnProfVis = document.getElementById('btn-profile-online-vis');
+        if (btnProfVis) {
+            btnProfVis.addEventListener('click', () => {
+                const p = ensureProfile();
+                p.showOnline = !p.showOnline;
+                saveState(true);
+                renderProfileScreen();
+            });
+        }
+        const btnProfReqs = document.getElementById('btn-profile-allow-reqs');
+        if (btnProfReqs) {
+            btnProfReqs.addEventListener('click', () => {
+                const p = ensureProfile();
+                p.allowFriendReqs = !p.allowFriendReqs;
+                saveState(true);
+                renderProfileScreen();
+            });
+        }
+        const btnProfInvs = document.getElementById('btn-profile-allow-invites');
+        if (btnProfInvs) {
+            btnProfInvs.addEventListener('click', () => {
+                const p = ensureProfile();
+                p.allowCoopInvites = !p.allowCoopInvites;
+                saveState(true);
+                renderProfileScreen();
+            });
+        }
+
         function updateUsernameDisplays() {
             const display = playerState.username || 'Fighter';
             document.querySelectorAll('.player-username').forEach(el => {
@@ -2191,6 +2458,7 @@
             });
             const settingsInput = document.getElementById('settings-username-input');
             if (settingsInput) settingsInput.value = playerState.username || '';
+            syncProfileBadge();
         }
 
         function updateCoinDisplays() {
@@ -2392,7 +2660,8 @@
                 },
                 favorites: Array.isArray(acct.favorites) ? acct.favorites : [],
                 friends: Array.isArray(acct.friends) ? acct.friends : [],
-                friendRequests: Array.isArray(acct.friendRequests) ? acct.friendRequests : []
+                friendRequests: Array.isArray(acct.friendRequests) ? acct.friendRequests : [],
+                profile: Object.assign(getDefaultProfile(), acct.profile || {})
             };
             applyDevUnlockIfOwner();
             saveState();
@@ -2642,6 +2911,8 @@
                     renderStore();
                 } else if (screenId === 'friends-screen' && typeof renderFriendsScreen === 'function') {
                     renderFriendsScreen();
+                } else if (screenId === 'profile-screen' && typeof renderProfileScreen === 'function') {
+                    renderProfileScreen();
                 }
             } else {
                 logStatus('ERROR: Missing screen ' + screenId);
@@ -2653,6 +2924,8 @@
         document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
         const btnFriendsNav = document.getElementById('btn-friends');
         if (btnFriendsNav) btnFriendsNav.addEventListener('click', () => openScreen('friends-screen', 'Friends & Co-op'));
+        const btnProfileNav = document.getElementById('btn-profile');
+        if (btnProfileNav) btnProfileNav.addEventListener('click', () => openScreen('profile-screen', 'Fighter Profile'));
         document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
         const btnQuit = document.getElementById('btn-quit');
         if (btnQuit) {
@@ -6382,7 +6655,8 @@
             const isCoopOnline = currentMode === 'Online Practice';
             const amAIHost = !isCoopOnline || isOnlinePracticeHost();
 
-            if (isCoopOnline && !amAIHost) {
+            if (isCoopOnline && !amAIHost && (Date.now() - lastAIStateAt < 1800)) {
+                const now = Date.now();
                 aiOpponents.forEach(bot => {
                     bot.rig.root.visible = !!bot.alive;
                     if (!bot.alive) return;
@@ -6391,6 +6665,10 @@
                         bot.hpBar.group.lookAt(camera.position);
                     }
                     if (typeof bot.tx === 'number') {
+                        if (now - (bot.lastPktAt || 0) < 220) {
+                            bot.tx = Math.max(-144, Math.min(144, bot.tx + (bot.netVx || 0)));
+                            bot.tz = Math.max(-144, Math.min(144, bot.tz + (bot.netVz || 0)));
+                        }
                         const prevX = root.position.x;
                         const prevZ = root.position.z;
                         root.position.x += (bot.tx - root.position.x) * 0.28;
@@ -6577,7 +6855,9 @@
                 }
 
                 // Grounded running stride animation
-                const distMoved = Math.hypot(root.position.x - prevX, root.position.z - prevZ);
+                bot.netVx = root.position.x - prevX;
+                bot.netVz = root.position.z - prevZ;
+                const distMoved = Math.hypot(bot.netVx, bot.netVz);
                 if (distMoved > 0.02 && bot.grounded) {
                     bot.runPhase += distMoved / 2.2;
                     const ls = Math.sin(bot.runPhase), lc = Math.cos(bot.runPhase);
@@ -6814,10 +7094,12 @@
                         if (!socialConnected || socialClient !== sc) return;
                         try {
                             const k = getMyUserKey();
+                            const prof = typeof ensureProfile === 'function' ? ensureProfile() : null;
+                            const statusStr = (prof && !prof.showOnline) ? 'Offline' : (gameActive ? 'In Game' : 'Online');
                             sc.publish(`${SOCIAL_PREFIX}/presence/${encUserKey(k)}`, JSON.stringify({
                                 key: k,
                                 name: playerState.username || 'Fighter',
-                                status: gameActive ? 'In Game' : 'Online',
+                                status: statusStr,
                                 ts: Date.now()
                             }), { qos: 0 });
                         } catch {}
@@ -6842,6 +7124,8 @@
                         if (topic.includes('/inbox/') || topic.includes('/req/') || topic.includes('/acc/')) {
                             const encMe = encUserKey(getMyUserKey());
                             if (msg.type === 'friend_req' && msg.fromKey && msg.fromKey !== getMyUserKey()) {
+                                const prof = typeof ensureProfile === 'function' ? ensureProfile() : null;
+                                if (prof && prof.allowFriendReqs === false) return;
                                 const data = loadSocialData();
                                 const alreadyFriend = data.friends.some(f => f.key === msg.fromKey);
                                 const alreadyReq = data.requests.some(r => r.key === msg.fromKey);
@@ -6864,6 +7148,8 @@
                                 }
                                 try { sc.publish(`${SOCIAL_PREFIX}/acc/${encMe}/${encUserKey(msg.fromKey)}`, '', { qos: 1, retain: true }); } catch {}
                             } else if (msg.type === 'coop_invite' && msg.roomId && msg.fromKey) {
+                                const prof = typeof ensureProfile === 'function' ? ensureProfile() : null;
+                                if (prof && prof.allowCoopInvites === false) return;
                                 const existing = incomingCoopInvites.findIndex(inv => inv.fromKey === msg.fromKey);
                                 if (existing >= 0) incomingCoopInvites.splice(existing, 1);
                                 incomingCoopInvites.unshift({ fromKey: msg.fromKey, fromName: msg.fromName || msg.fromKey, roomId: msg.roomId, ts: Date.now() });
@@ -7184,6 +7470,8 @@
                     x: Math.round(b.rig.root.position.x * 100) / 100,
                     y: Math.round(b.rig.root.position.y * 100) / 100,
                     z: Math.round(b.rig.root.position.z * 100) / 100,
+                    vx: Math.round((b.netVx || 0) * 1000) / 1000,
+                    vz: Math.round((b.netVz || 0) * 1000) / 1000,
                     ry: Math.round(b.rig.root.rotation.y * 1000) / 1000,
                     hp: Math.round(b.hp),
                     alive: !!b.alive
@@ -7191,6 +7479,7 @@
                 mpClient.publish(`${getRoomPrefix()}/ai/state`, JSON.stringify({ id: MY_CLIENT_ID, bots }), { qos: 0 });
             } catch {}
         }
+        let lastAIStateAt = 0;
         const MP_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt'
@@ -7463,6 +7752,7 @@
                         if (!msg || !msg.id || msg.id === MY_CLIENT_ID) return;
 
                         if (topic.endsWith('/ai/state') && currentMode === 'Online Practice' && !isOnlinePracticeHost()) {
+                            lastAIStateAt = Date.now();
                             if (Array.isArray(msg.bots)) {
                                 msg.bots.forEach(sb => {
                                     const bot = aiOpponents[sb.idx];
@@ -7470,6 +7760,9 @@
                                     bot.tx = sb.x;
                                     bot.ty = sb.y;
                                     bot.tz = sb.z;
+                                    bot.netVx = typeof sb.vx === 'number' ? sb.vx : 0;
+                                    bot.netVz = typeof sb.vz === 'number' ? sb.vz : 0;
+                                    bot.lastPktAt = lastAIStateAt;
                                     bot.try = sb.ry;
                                     bot.hp = sb.hp;
                                     bot.alive = !!sb.alive;
