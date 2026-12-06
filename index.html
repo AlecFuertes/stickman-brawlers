@@ -6409,11 +6409,11 @@
             }
 
             const humanTargets = [];
-            if (gameActive && gameRig) humanTargets.push(gameRig.root.position);
+            if (gameActive && gameRig) humanTargets.push({ id: MY_CLIENT_ID, pos: gameRig.root.position });
             if (isCoopOnline && typeof remotePlayers !== 'undefined') {
                 Object.values(remotePlayers).forEach(rp => {
                     if (rp && rp.rig && rp.rig.root && (typeof rp.hp !== 'number' || rp.hp > 0)) {
-                        humanTargets.push(rp.rig.root.position);
+                        humanTargets.push({ id: rp.id, pos: rp.rig.root.position });
                     }
                 });
             }
@@ -6445,12 +6445,13 @@
                 }
 
                 let pPos = fallbackPos;
+                let targetHumanId = MY_CLIENT_ID;
                 if (humanTargets.length > 0) {
                     let bestD = Infinity;
                     for (let h = 0; h < humanTargets.length; h++) {
-                        const hp = humanTargets[h];
-                        const hd = Math.hypot(hp.x - root.position.x, hp.z - root.position.z);
-                        if (hd < bestD) { bestD = hd; pPos = hp; }
+                        const ht = humanTargets[h];
+                        const hd = Math.hypot(ht.pos.x - root.position.x, ht.pos.z - root.position.z);
+                        if (hd < bestD) { bestD = hd; pPos = ht.pos; targetHumanId = ht.id; }
                     }
                 }
 
@@ -6590,12 +6591,21 @@
                 if (bot.meleeAnim > 0.01) bot.meleeAnim = Math.max(0, bot.meleeAnim - 0.09); else bot.meleeAnim = 0;
 
                 if (bot.style === 'melee') {
-                    if (gameActive && dist < 5.0 && bot.attackCooldown <= 0) {
+                    if (dist < 5.0 && bot.attackCooldown <= 0) {
                         bot.attackCooldown = 58 + Math.floor(Math.random() * 24);
                         bot.meleeAnim = 1.0;
                         bot.meleeVariant = Math.floor(Math.random() * 3);
                         if (dist < 4.6 && Math.abs(pPos.y - root.position.y) < 3.5) {
-                            damagePlayer(12);
+                            if (targetHumanId === MY_CLIENT_ID) {
+                                if (gameActive) damagePlayer(12, bot.name);
+                            } else if (isCoopOnline) {
+                                broadcastMultiplayerEvent({
+                                    type: 'ai_melee_hit',
+                                    targetId: targetHumanId,
+                                    dmg: 12,
+                                    botName: bot.name
+                                }, 0);
+                            }
                         }
                     }
                     if (bot.meleeAnim > 0) {
@@ -6626,7 +6636,7 @@
                     bot.rig.rightArm.rotation.x = 0.85;
                     bot.rig.rightArm.rotation.y = 0;
                     bot.rig.rightElbow.rotation.x = 0.72;
-                    if (gameActive && dist < 40 && bot.attackCooldown <= 0) {
+                    if (dist < 40 && bot.attackCooldown <= 0) {
                         bot.attackCooldown = 78 + Math.floor(Math.random() * 45);
                         const muzzle = new THREE.Vector3(0, 0, -1.2);
                         bot.rig.weaponMount.localToWorld(muzzle);
@@ -6654,6 +6664,19 @@
                         scene.add(bolt);
                         projectiles.push(bolt);
                         spawnImpactSparks(muzzle, bot.color);
+                        if (isCoopOnline) {
+                            broadcastMultiplayerEvent({
+                                type: 'ai_shoot',
+                                x: Math.round(muzzle.x * 100) / 100,
+                                y: Math.round(muzzle.y * 100) / 100,
+                                z: Math.round(muzzle.z * 100) / 100,
+                                vx: Math.round(bDir.x * 1.45 * 1000) / 1000,
+                                vy: Math.round(bDir.y * 1.45 * 1000) / 1000,
+                                vz: Math.round(bDir.z * 1.45 * 1000) / 1000,
+                                color: bot.color,
+                                dmg: 10
+                            }, 0);
+                        }
                     }
                 }
             });
@@ -7479,6 +7502,25 @@
                                     rp.meleeComboStep = msg.comboStep || 0;
                                     spawnRemoteMeleeVfx(rp, rp.meleeType, msg.color, msg.scale || 1.0, rp.meleeComboStep);
                                 }
+                            } else if (msg.type === 'ai_melee_hit' && currentMode === 'Online Practice') {
+                                if (msg.targetId === MY_CLIENT_ID && gameActive) {
+                                    damagePlayer(msg.dmg || 12, msg.botName || 'Bot');
+                                }
+                            } else if (msg.type === 'ai_shoot' && currentMode === 'Online Practice' && !isOnlinePracticeHost() && scene) {
+                                const boltMat = new THREE.MeshBasicMaterial({ color: msg.color || 0xff2a5f });
+                                const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), boltMat), 1.22);
+                                bolt.scale.set(0.85, 0.85, 2.0);
+                                bolt.position.set(msg.x, msg.y, msg.z);
+                                bolt.lookAt(msg.x + msg.vx, msg.y + msg.vy, msg.z + msg.vz);
+                                bolt.userData = {
+                                    vx: msg.vx, vy: msg.vy, vz: msg.vz,
+                                    color: msg.color || 0xff2a5f,
+                                    fromAI: true,
+                                    dmg: msg.dmg || 10,
+                                    life: 95
+                                };
+                                scene.add(bolt);
+                                projectiles.push(bolt);
                             } else if (msg.type === 'ai_hit' && currentMode === 'Online Practice' && isOnlinePracticeHost()) {
                                 const bot = aiOpponents[msg.botIdx];
                                 if (bot) damageAIOpponent(bot, msg.dmg || 20, msg.kbX || 0, msg.kbZ || 0, true);
@@ -8628,11 +8670,11 @@
             scene.background = new THREE.Color(0x4bc3ff);
             scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0018);
 
-            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 680);
             const isSmallMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && Math.min(window.innerWidth, window.innerHeight) < 900;
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, isSmallMobile ? 420 : 680);
+            renderer = new THREE.WebGLRenderer({ antialias: !isSmallMobile, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(isSmallMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(isSmallMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
             renderer.shadowMap.enabled = !isSmallMobile;
             if (!isSmallMobile) {
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8645,7 +8687,7 @@
 
             const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.15);
             dirLight.position.set(28, 42, 22);
-            dirLight.castShadow = true;
+            dirLight.castShadow = !isSmallMobile;
             dirLight.shadow.mapSize.width = 2048;
             dirLight.shadow.mapSize.height = 2048;
             dirLight.shadow.camera.near = 2;
