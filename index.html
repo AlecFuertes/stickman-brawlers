@@ -6681,12 +6681,18 @@
         const SOCIAL_PREFIX = 'stickman-rivals/social-v1';
         let socialClient = null;
         let socialConnected = false;
+        let socialClientUserKey = '';
         let socialPresenceInterval = null;
+        let socialFallbackTimer = null;
+        const pendingSocialPublishes = [];
         const friendPresence = {}; // key -> { name, status, ts }
         const incomingCoopInvites = []; // [{ fromKey, fromName, roomId, ts }]
 
         function getMyUserKey() {
             return (playerState.username || 'Fighter').trim().toLowerCase();
+        }
+        function encUserKey(k) {
+            return encodeURIComponent(String(k || '').trim().toLowerCase());
         }
         function getSocialStorageKey() {
             return 'stickman_rivals_social_' + getMyUserKey();
@@ -6717,34 +6723,50 @@
             badge.textContent = count;
             badge.classList.toggle('hidden', count === 0);
         }
-        function connectSocialClient() {
+        function connectSocialClient(brokerIdx = 0) {
             if (typeof mqtt === 'undefined') return;
-            if (socialClient && socialConnected) return;
+            const myKey = getMyUserKey();
+            if (socialClient && socialConnected && socialClientUserKey === myKey) return;
+            if (socialClient && socialClientUserKey === myKey && brokerIdx === 0) return;
+            socialConnected = false;
+            socialClientUserKey = myKey;
+            clearTimeout(socialFallbackTimer);
+            clearInterval(socialPresenceInterval);
             try {
                 if (socialClient) socialClient.end(true);
             } catch {}
-            const myKey = getMyUserKey();
+            const brokerUrl = MP_BROKERS[brokerIdx % MP_BROKERS.length];
             try {
-                const sc = mqtt.connect(MP_BROKERS[0], {
-                    clientId: 'srs_' + myKey + '_' + Math.random().toString(36).slice(2, 7),
+                const sc = mqtt.connect(brokerUrl, {
+                    clientId: 'srs_' + encUserKey(myKey).slice(0, 12) + '_' + Math.random().toString(36).slice(2, 7),
                     clean: true,
                     connectTimeout: 5000,
                     reconnectPeriod: 5000
                 });
                 socialClient = sc;
+                socialFallbackTimer = setTimeout(() => {
+                    if (!socialConnected && socialClient === sc && brokerIdx + 1 < MP_BROKERS.length) {
+                        connectSocialClient(brokerIdx + 1);
+                    }
+                }, 4500);
                 sc.on('connect', () => {
                     if (socialClient !== sc) return;
+                    clearTimeout(socialFallbackTimer);
                     socialConnected = true;
-                    const mk = getMyUserKey();
-                    sc.subscribe(`${SOCIAL_PREFIX}/inbox/${mk}`);
-                    sc.subscribe(`${SOCIAL_PREFIX}/req/${mk}/+`);
-                    sc.subscribe(`${SOCIAL_PREFIX}/acc/${mk}/+`);
+                    const encMe = encUserKey(getMyUserKey());
+                    sc.subscribe(`${SOCIAL_PREFIX}/inbox/${encMe}`);
+                    sc.subscribe(`${SOCIAL_PREFIX}/req/${encMe}/+`);
+                    sc.subscribe(`${SOCIAL_PREFIX}/acc/${encMe}/+`);
                     sc.subscribe(`${SOCIAL_PREFIX}/presence/+`);
+                    while (pendingSocialPublishes.length > 0) {
+                        const item = pendingSocialPublishes.shift();
+                        try { sc.publish(item.topic, item.payload, item.opts); } catch {}
+                    }
                     const pubPresence = () => {
-                        if (!socialConnected) return;
+                        if (!socialConnected || socialClient !== sc) return;
                         try {
                             const k = getMyUserKey();
-                            sc.publish(`${SOCIAL_PREFIX}/presence/${k}`, JSON.stringify({
+                            sc.publish(`${SOCIAL_PREFIX}/presence/${encUserKey(k)}`, JSON.stringify({
                                 key: k,
                                 name: playerState.username || 'Fighter',
                                 status: gameActive ? 'In Game' : 'Online',
@@ -6770,12 +6792,13 @@
                             return;
                         }
                         if (topic.includes('/inbox/') || topic.includes('/req/') || topic.includes('/acc/')) {
+                            const encMe = encUserKey(getMyUserKey());
                             if (msg.type === 'friend_req' && msg.fromKey && msg.fromKey !== getMyUserKey()) {
                                 const data = loadSocialData();
                                 const alreadyFriend = data.friends.some(f => f.key === msg.fromKey);
                                 const alreadyReq = data.requests.some(r => r.key === msg.fromKey);
                                 if (alreadyFriend) {
-                                    try { sc.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${msg.fromKey}`, '', { qos: 1, retain: true }); } catch {}
+                                    try { sc.publish(`${SOCIAL_PREFIX}/req/${encMe}/${encUserKey(msg.fromKey)}`, '', { qos: 1, retain: true }); } catch {}
                                 } else if (!alreadyReq) {
                                     data.requests.push({ key: msg.fromKey, name: msg.fromName || msg.fromKey, ts: Date.now() });
                                     saveSocialData(data);
@@ -6791,7 +6814,7 @@
                                     showToast(`${msg.fromName || msg.fromKey} accepted your friend request!`);
                                     if (currentScreen === 'friends-screen') renderFriendsScreen();
                                 }
-                                try { sc.publish(`${SOCIAL_PREFIX}/acc/${getMyUserKey()}/${msg.fromKey}`, '', { qos: 1, retain: true }); } catch {}
+                                try { sc.publish(`${SOCIAL_PREFIX}/acc/${encMe}/${encUserKey(msg.fromKey)}`, '', { qos: 1, retain: true }); } catch {}
                             } else if (msg.type === 'coop_invite' && msg.roomId && msg.fromKey) {
                                 const existing = incomingCoopInvites.findIndex(inv => inv.fromKey === msg.fromKey);
                                 if (existing >= 0) incomingCoopInvites.splice(existing, 1);
@@ -6809,16 +6832,27 @@
         function sendSocialInbox(targetKey, payload, subTopic = 'inbox') {
             if (!targetKey) return;
             connectSocialClient();
+            const encTarget = encUserKey(targetKey);
+            const encMe = encUserKey(getMyUserKey());
+            const body = JSON.stringify(payload);
+            const topic = subTopic === 'req'
+                ? `${SOCIAL_PREFIX}/req/${encTarget}/${encMe}`
+                : subTopic === 'acc'
+                    ? `${SOCIAL_PREFIX}/acc/${encTarget}/${encMe}`
+                    : `${SOCIAL_PREFIX}/inbox/${encTarget}`;
+            const opts = (subTopic === 'req' || subTopic === 'acc') ? { qos: 1, retain: true } : { qos: 1 };
             if (socialClient && socialConnected) {
                 try {
-                    if (subTopic === 'req') {
-                        socialClient.publish(`${SOCIAL_PREFIX}/req/${targetKey}/${getMyUserKey()}`, JSON.stringify(payload), { qos: 1, retain: true });
-                    } else if (subTopic === 'acc') {
-                        socialClient.publish(`${SOCIAL_PREFIX}/acc/${targetKey}/${getMyUserKey()}`, JSON.stringify(payload), { qos: 1, retain: true });
-                    } else {
-                        socialClient.publish(`${SOCIAL_PREFIX}/inbox/${targetKey}`, JSON.stringify(payload), { qos: 1 });
+                    socialClient.publish(topic, body, opts);
+                    if (subTopic !== 'inbox') {
+                        socialClient.publish(`${SOCIAL_PREFIX}/inbox/${encTarget}`, body, { qos: 1 });
                     }
                 } catch {}
+            } else {
+                pendingSocialPublishes.push({ topic, payload: body, opts });
+                if (subTopic !== 'inbox') {
+                    pendingSocialPublishes.push({ topic: `${SOCIAL_PREFIX}/inbox/${encTarget}`, payload: body, opts: { qos: 1 } });
+                }
             }
         }
 
@@ -6901,7 +6935,7 @@
             }
             saveSocialData(data);
             if (socialClient && socialConnected) {
-                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${req.key}`, '', { qos: 1, retain: true }); } catch {}
+                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${encUserKey(getMyUserKey())}/${encUserKey(req.key)}`, '', { qos: 1, retain: true }); } catch {}
             }
             sendSocialInbox(req.key, {
                 type: 'friend_accept',
@@ -6918,7 +6952,7 @@
             data.requests = data.requests.filter(r => r.key !== fromKey);
             saveSocialData(data);
             if (socialClient && socialConnected) {
-                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${fromKey}`, '', { qos: 1, retain: true }); } catch {}
+                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${encUserKey(getMyUserKey())}/${encUserKey(fromKey)}`, '', { qos: 1, retain: true }); } catch {}
             }
             updateFriendsBadge();
             renderFriendsScreen();
