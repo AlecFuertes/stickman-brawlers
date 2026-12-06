@@ -7288,6 +7288,7 @@
                 const rig = createStickmanRig(skin[0], skin[1], skin[2]);
                 const equipped = data.equipped || { hats: 'hats-1', weapons: 'weapons-1', shirts: 'shirts-3', pants: 'pants-1' };
                 applyLoadoutToRig(rig, equipped);
+                rig.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
                 const nameplate = createFloatingNameplate(data.name || 'Fighter');
                 rig.root.add(nameplate.group);
                 rig.root.position.set(data.x || 0, data.y || 0, data.z || 0);
@@ -7423,10 +7424,11 @@
                     mpLastFullSync = 0;
                     publishMyState(true);
                     clearInterval(mpSyncInterval);
+                    const isMobilePerf = (typeof isTouchDevice === 'function' && isTouchDevice());
                     mpSyncInterval = setInterval(() => {
                         publishMyState(false);
                         if (currentMode === 'Online Practice') publishAIState(false);
-                    }, 35);
+                    }, isMobilePerf ? 90 : 60);
                 });
 
                 client.on('message', (topic, payload) => {
@@ -7464,14 +7466,17 @@
                             rp.try = typeof msg.ry === 'number' ? msg.ry : rp.try;
                             rp.moving = !!msg.moving;
                             rp.grounded = msg.grounded !== false;
+                            const prevHp = rp.hp;
                             rp.hp = typeof msg.hp === 'number' ? msg.hp : rp.hp;
                             rp.lastPacketAt = Date.now();
                             rp.lastSeen = Date.now();
-                            // Update HP bar
-                            const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
-                            rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
-                            rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
-                            rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
+                            // Update HP bar only when HP changed
+                            if (rp.hp !== prevHp) {
+                                const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
+                                rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
+                                rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
+                                rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
+                            }
                             // Sync loadout changes if any
                             if (msg.equipped) {
                                 const key = JSON.stringify(msg.equipped);
@@ -7507,8 +7512,9 @@
                                     damagePlayer(msg.dmg || 12, msg.botName || 'Bot');
                                 }
                             } else if (msg.type === 'ai_shoot' && currentMode === 'Online Practice' && !isOnlinePracticeHost() && scene) {
+                                if (!window._sharedBoltGeo) window._sharedBoltGeo = new THREE.SphereGeometry(0.26, 8, 8);
                                 const boltMat = new THREE.MeshBasicMaterial({ color: msg.color || 0xff2a5f });
-                                const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), boltMat), 1.22);
+                                const bolt = addAnimeOutline(new THREE.Mesh(window._sharedBoltGeo, boltMat), 1.22);
                                 bolt.scale.set(0.85, 0.85, 2.0);
                                 bolt.position.set(msg.x, msg.y, msg.z);
                                 bolt.lookAt(msg.x + msg.vx, msg.y + msg.vy, msg.z + msg.vz);
@@ -7532,9 +7538,11 @@
                                 updatePracticeHUD();
                                 showToast(`Team KO! ${msg.botName || 'Bot'} (+25 coins)`);
                             } else if (msg.type === 'shoot' && scene) {
+                                if (!window._sharedBoltGeo) window._sharedBoltGeo = new THREE.SphereGeometry(0.26, 8, 8);
                                 const boltMat = new THREE.MeshBasicMaterial({ color: msg.color || '#ff2a5f' });
-                                const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(msg.size || 0.26, 10, 10), boltMat), 1.22);
-                                bolt.scale.set(0.85, 0.85, msg.beamStretch || 2.0);
+                                const bolt = addAnimeOutline(new THREE.Mesh(window._sharedBoltGeo, boltMat), 1.22);
+                                const sz = (msg.size || 0.26) / 0.26;
+                                bolt.scale.set(0.85 * sz, 0.85 * sz, (msg.beamStretch || 2.0) * sz);
                                 bolt.position.set(msg.x, msg.y, msg.z);
                                 bolt.lookAt(msg.x + msg.vx, msg.y + msg.vy, msg.z + msg.vz);
                                 bolt.userData = {
@@ -7593,7 +7601,7 @@
                 hp: Math.round(playerHP),
                 lives: playerLives
             };
-            if (force || now - mpLastFullSync > 1400) {
+            if (force || now - mpLastFullSync > 8000) {
                 mpLastFullSync = now;
                 payload.equipped = playerState.equipped;
             }
