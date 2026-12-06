@@ -1622,7 +1622,28 @@
             <h2 style="color:#ff2a5f; font-size:1.9rem;">ELIMINATED!</h2>
             <p id="eliminated-summary">You ran out of lives in this round.</p>
             <button type="button" class="username-submit-btn" id="btn-play-again">Play Again (5 Lives)</button>
+            <button type="button" class="username-submit-btn" id="btn-spectate" style="margin-top:10px; background: linear-gradient(135deg, #00f5d4, #0ea5e9); color: #0b0e1c;">👁 Spectate Match</button>
             <button type="button" class="back-btn" data-back style="margin-top:12px; width:100%;">← Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Spectate Mode HUD -->
+    <div id="spectate-hud" class="hidden" style="position:fixed; inset:0; pointer-events:none; z-index:24; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:18px 16px;">
+        <div style="background:rgba(12, 16, 34, 0.86); border:2px solid rgba(0, 245, 212, 0.7); border-radius:14px; padding:10px 22px; text-align:center; box-shadow:0 8px 28px rgba(0,0,0,0.45); pointer-events:auto;">
+            <div style="font-size:0.75rem; font-weight:800; letter-spacing:2px; color:#00f5d4; text-transform:uppercase;">Spectating Mode</div>
+            <div id="spectate-target-label" style="font-size:1.15rem; font-weight:900; color:#fff; margin-top:2px;">Free Camera</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:auto;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; background:rgba(12, 16, 34, 0.88); border:1px solid rgba(255,255,255,0.16); border-radius:14px; padding:10px 14px; box-shadow:0 8px 28px rgba(0,0,0,0.5);">
+                <button type="button" class="back-btn" id="btn-spec-prev" style="padding:8px 14px;">◀ Prev</button>
+                <button type="button" class="username-submit-btn" id="btn-spec-mode" style="width:auto; padding:8px 16px; margin:0; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">Switch to Free Cam</button>
+                <button type="button" class="back-btn" id="btn-spec-next" style="padding:8px 14px;">Next ▶</button>
+                <button type="button" class="username-submit-btn" id="btn-spec-play" style="width:auto; padding:8px 16px; margin:0;">Play Again</button>
+                <button type="button" class="back-btn" id="btn-spec-menu" style="padding:8px 14px;">← Menu</button>
+            </div>
+            <div id="spectate-hint" style="font-size:0.78rem; color:rgba(255,255,255,0.78); background:rgba(12,16,34,0.72); padding:4px 12px; border-radius:999px;">
+                Drag mouse to look • A/D or ◀/▶ to switch fighters • F to toggle Free Cam • WASD + Space/Shift in Free Cam
+            </div>
         </div>
     </div>
 
@@ -2506,6 +2527,10 @@
         }
 
         document.addEventListener('pointerlockchange', () => {
+            if (document.pointerLockElement && (!gameActive || currentScreen !== 'game' || optionsOpen)) {
+                exitGamePointerLock();
+                return;
+            }
             if (!document.pointerLockElement && gameActive && currentScreen === 'game' && !optionsOpen) {
                 openOptionsMenu();
             }
@@ -2523,11 +2548,13 @@
             if (opt) opt.classList.remove('hidden');
         }
 
-        function closeOptionsMenu() {
+        function closeOptionsMenu(resumeLock = true) {
             optionsOpen = false;
             const opt = document.getElementById('options-screen');
             if (opt) opt.classList.add('hidden');
-            requestGamePointerLock();
+            if (resumeLock && gameActive && currentScreen === 'game') {
+                requestGamePointerLock();
+            }
         }
 
         function toggleOptionsMenu() {
@@ -2537,6 +2564,7 @@
 
         function openScreen(screenId, label) {
             optionsOpen = false;
+            if (typeof stopSpectating === 'function') stopSpectating();
             exitGamePointerLock();
             document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
             document.getElementById('hud').classList.add('hidden');
@@ -2595,7 +2623,7 @@
         const btnOptionsLeave = document.getElementById('btn-options-leave');
         if (btnOptionsLeave) {
             btnOptionsLeave.addEventListener('click', () => {
-                closeOptionsMenu();
+                closeOptionsMenu(false);
                 openScreen('main-menu', 'Main Menu');
             });
         }
@@ -3958,64 +3986,107 @@
 
                 if (weapon.style === 'katana') {
                     const g = new THREE.Group();
-                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.55, 10), darkMat), 1.10);
-                    const tsuba = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 14), accMat), 1.08);
+                    const pommel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.055, 0.09, 10), accMat), 1.10);
+                    pommel.position.y = -0.28;
+                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.54, 10), darkMat), 1.10);
+                    for (let w = 0; w < 4; w++) {
+                        const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.015, 6, 12), accMat);
+                        wrap.rotation.x = Math.PI / 2; wrap.rotation.y = (w % 2 ? 0.35 : -0.35);
+                        wrap.position.y = -0.18 + w * 0.11;
+                        g.add(wrap);
+                    }
+                    const tsuba = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 16), accMat), 1.08);
                     tsuba.position.y = 0.28;
-                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.05, 0.14), wMat), 1.08);
-                    blade.position.y = 1.32;
-                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.36, 4), wMat), 1.08);
-                    tip.position.y = 2.50; tip.rotation.y = Math.PI / 4;
-                    g.add(hilt, tsuba, blade, tip);
+                    const habaki = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.12, 0.16), metalMat);
+                    habaki.position.y = 0.36;
+                    const spine = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.036, 2.04, 0.06), darkMat), 1.08);
+                    spine.position.set(0, 1.38, 0.04);
+                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.032, 2.04, 0.10), wMat), 1.08);
+                    blade.position.set(0, 1.38, -0.02);
+                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.38, 4), wMat), 1.08);
+                    tip.scale.set(0.45, 1, 1); tip.position.set(0, 2.58, -0.01); tip.rotation.y = Math.PI / 4;
+                    g.add(pommel, hilt, tsuba, habaki, spine, blade, tip);
                     g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'buster') {
                     // Massive Anime Titan Buster Sword
                     const g = new THREE.Group();
-                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.65, 10), darkMat), 1.10);
-                    const guard = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.22), darkMat), 1.06);
+                    const pommel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.10, 10), accMat), 1.10);
+                    pommel.position.y = -0.32;
+                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.65, 10), darkMat), 1.10);
+                    const guard = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.15, 0.24), darkMat), 1.06);
                     guard.position.y = 0.34;
-                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.35, 0.52), wMat), 1.05);
-                    blade.position.y = 1.56;
-                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 4), wMat), 1.06);
+                    const guardTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.26), metalMat);
+                    guardTrim.position.y = 0.38;
+                    const spine = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.34, 0.20), darkMat), 1.05);
+                    spine.position.set(0, 1.56, 0.16);
+                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.34, 0.36), wMat), 1.05);
+                    blade.position.set(0, 1.56, -0.08);
+                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.56, 4), wMat), 1.06);
                     tip.scale.set(0.35, 1, 1); tip.position.y = 3.00; tip.rotation.y = Math.PI / 4;
-                    const slot1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 12), accMat);
-                    slot1.rotation.z = Math.PI / 2; slot1.position.set(0, 0.80, -0.06);
-                    const slot2 = slot1.clone(); slot2.position.y = 1.12;
-                    g.add(hilt, guard, blade, tip, slot1, slot2);
+                    [0.78, 1.14].forEach(sy => {
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.025, 8, 14), metalMat);
+                        ring.rotation.y = Math.PI / 2; ring.position.set(0, sy, -0.04);
+                        const slot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.13, 12), accMat);
+                        slot.rotation.z = Math.PI / 2; slot.position.set(0, sy, -0.04);
+                        g.add(ring, slot);
+                    });
+                    g.add(pommel, hilt, guard, guardTrim, spine, blade, tip);
                     g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'scythe') {
                     // Crimson Reaper Death Scythe
                     const g = new THREE.Group();
+                    const buttSpike = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 8), metalMat), 1.08);
+                    buttSpike.rotation.x = Math.PI; buttSpike.position.y = -0.62;
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 2.95, 12), accMat), 1.10);
                     shaft.position.y = 0.95;
-                    const neck = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.26, 10), darkMat), 1.08);
+                    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.52, 10), darkMat);
+                    grip.position.y = 0.0;
+                    const neck = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.30, 10), darkMat), 1.08);
                     neck.position.y = 2.42;
+                    const coreGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), wMat);
+                    coreGem.position.set(0, 2.42, -0.10);
+                    const backSpur = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 6), metalMat), 1.08);
+                    backSpur.rotation.x = Math.PI / 2; backSpur.position.set(0, 2.44, 0.26);
                     const bladeCurve = new THREE.CatmullRomCurve3([
                         new THREE.Vector3(0, 2.45, 0),
-                        new THREE.Vector3(0, 2.60, -0.65),
-                        new THREE.Vector3(0, 2.18, -1.35),
-                        new THREE.Vector3(0, 1.52, -1.62)
+                        new THREE.Vector3(0, 2.64, -0.68),
+                        new THREE.Vector3(0, 2.18, -1.40),
+                        new THREE.Vector3(0, 1.44, -1.68)
                     ]);
-                    const scytheBlade = addAnimeOutline(new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 18, 0.12, 8, false), wMat), 1.08);
-                    scytheBlade.scale.set(0.35, 1.0, 1.0);
-                    g.add(shaft, neck, scytheBlade);
+                    const scytheBlade = addAnimeOutline(new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 20, 0.13, 8, false), wMat), 1.08);
+                    scytheBlade.scale.set(0.32, 1.0, 1.0);
+                    const spineCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(0, 2.52, 0.02),
+                        new THREE.Vector3(0, 2.72, -0.68),
+                        new THREE.Vector3(0, 2.24, -1.45)
+                    ]);
+                    const scytheSpine = new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 16, 0.055, 6, false), darkMat);
+                    scytheSpine.scale.set(0.6, 1.0, 1.0);
+                    g.add(buttSpike, shaft, grip, neck, coreGem, backSpur, scytheBlade, scytheSpine);
                     g.rotation.x = -Math.PI / 2 + 0.30;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'excalibur') {
                     // Radiant Winged Golden Solar Excalibur
                     const g = new THREE.Group();
-                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.56, 10), accMat), 1.10);
-                    const wingL = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.58, 6), wMat), 1.08);
-                    wingL.position.set(-0.28, 0.36, 0); wingL.rotation.z = 1.15;
-                    const wingR = wingL.clone(); wingR.position.x = 0.28; wingR.rotation.z = -1.15;
+                    const pommel = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.11), accMat), 1.10);
+                    pommel.position.y = -0.30;
+                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.065, 0.54, 10), accMat), 1.10);
+                    const guardBar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.18), accMat), 1.08);
+                    guardBar.position.y = 0.30;
+                    const wingL = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.62, 6), wMat), 1.08);
+                    wingL.position.set(-0.32, 0.42, 0); wingL.rotation.z = 1.10;
+                    const wingR = wingL.clone(); wingR.position.x = 0.32; wingR.rotation.z = -1.10;
                     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), accMat);
                     gem.position.set(0, 0.32, 0);
-                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.25, 0.30), wMat), 1.06);
+                    const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.10, 0.10), accMat);
+                    fuller.position.y = 1.46;
+                    const blade = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 0.30), wMat), 1.06);
                     blade.position.y = 1.48;
-                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 4), wMat), 1.08);
-                    tip.position.y = 2.82; tip.rotation.y = Math.PI / 4;
-                    g.add(hilt, wingL, wingR, gem, blade, tip);
+                    const tip = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.50, 4), wMat), 1.08);
+                    tip.scale.set(0.45, 1, 1); tip.position.y = 2.84; tip.rotation.y = Math.PI / 4;
+                    g.add(pommel, hilt, guardBar, wingL, wingR, gem, fuller, blade, tip);
                     g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'halberd') {
@@ -4023,279 +4094,443 @@
                     const g = new THREE.Group();
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 4.3, 10), darkMat), 1.10);
                     shaft.position.y = 0.25;
-                    const spike = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.78, 6), accMat), 1.08);
-                    spike.position.y = 2.75;
-                    const axe = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 0.08, 16, 1, false, -0.7, 1.4), wMat), 1.06);
-                    axe.rotation.z = Math.PI / 2; axe.position.set(0, 2.15, -0.20);
-                    g.add(shaft, spike, axe);
+                    const gripWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.55, 10), accMat);
+                    gripWrap.position.y = 0.05;
+                    const buttCap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.30, 8), metalMat), 1.08);
+                    buttCap.rotation.x = Math.PI; buttCap.position.y = -2.02;
+                    const collar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.22, 10), metalMat), 1.08);
+                    collar.position.y = 2.20;
+                    const spike = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.85, 6), accMat), 1.08);
+                    spike.position.y = 2.78;
+                    const axe = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 16, 1, false, -0.75, 1.5), wMat), 1.06);
+                    axe.rotation.z = Math.PI / 2; axe.position.set(0, 2.15, -0.18);
+                    const fluke = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), metalMat), 1.08);
+                    fluke.rotation.x = Math.PI / 2; fluke.position.set(0, 2.18, 0.24);
+                    g.add(shaft, gripWrap, buttCap, collar, spike, axe, fluke);
                     g.rotation.x = -Math.PI / 2 + 0.25;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'spear') {
                     // Full-Length Shadow Spear (gripped right near the middle!)
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 4.4, 10), wMat), 1.10);
                     shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.25;
-                    const buttCap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 8), accMat), 1.08);
+                    const gripWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.56, 10), darkMat);
+                    gripWrap.rotation.x = Math.PI / 2; gripWrap.position.z = 0.0;
+                    const buttCap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28, 8), accMat), 1.08);
                     buttCap.rotation.x = Math.PI / 2; buttCap.position.z = 2.05;
-                    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 10), accMat);
-                    tassel.rotation.x = Math.PI / 2; tassel.position.z = -2.25;
-                    const head = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.85, 6), metalMat), 1.08);
-                    head.rotation.x = -Math.PI / 2; head.position.z = -2.80;
-                    rig.weaponMount.add(shaft, buttCap, tassel, head);
+                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.18, 10), accMat);
+                    collar.rotation.x = Math.PI / 2; collar.position.z = -2.38;
+                    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.45, 10), accMat);
+                    tassel.rotation.x = Math.PI / 2; tassel.position.z = -2.20;
+                    const head = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.90, 6), metalMat), 1.08);
+                    head.scale.set(0.65, 1, 1); head.rotation.x = -Math.PI / 2; head.position.z = -2.85;
+                    const ridge = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.72, 4), accMat);
+                    ridge.rotation.x = -Math.PI / 2; ridge.position.z = -2.80;
+                    rig.weaponMount.add(shaft, gripWrap, buttCap, collar, tassel, head, ridge);
                 } else if (weapon.style === 'trident') {
                     // Full-Length Golden Thunder Trident (gripped near the middle)
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.1, 10), wMat), 1.10);
                     shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.20;
-                    const cross = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.10, 0.12), wMat), 1.08);
-                    cross.position.z = -2.25;
-                    [-0.34, 0, 0.34].forEach((px, idx) => {
-                        const prong = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, idx === 1 ? 0.92 : 0.70, 6), idx === 1 ? accMat : wMat), 1.08);
+                    const gripWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.52, 10), darkMat);
+                    gripWrap.rotation.x = Math.PI / 2; gripWrap.position.z = 0.0;
+                    const buttCap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 8), accMat), 1.08);
+                    buttCap.rotation.x = Math.PI / 2; buttCap.position.z = 1.96;
+                    const crown = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.09, 0.22, 12), accMat), 1.08);
+                    crown.rotation.x = Math.PI / 2; crown.position.z = -2.18;
+                    const cross = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.11, 0.13), wMat), 1.08);
+                    cross.position.z = -2.28;
+                    [-0.36, 0, 0.36].forEach((px, idx) => {
+                        const prong = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.085, idx === 1 ? 0.98 : 0.72, 6), idx === 1 ? accMat : wMat), 1.08);
                         prong.rotation.x = -Math.PI / 2;
-                        prong.position.set(px, 0, idx === 1 ? -2.71 : -2.60);
+                        prong.position.set(px, 0, idx === 1 ? -2.76 : -2.62);
                         rig.weaponMount.add(prong);
                     });
-                    rig.weaponMount.add(shaft, cross);
+                    rig.weaponMount.add(shaft, gripWrap, buttCap, crown, cross);
                 } else if (weapon.style === 'cannon') {
                     // Dragon Cannon Plasma Launcher
                     const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.16), darkMat), 1.08);
                     grip.position.set(0, -0.18, 0.05); grip.rotation.x = 0.2;
-                    const tube = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 1.95, 16), darkMat), 1.05);
+                    const foreGrip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.12), darkMat), 1.08);
+                    foreGrip.position.set(0, -0.16, -0.78);
+                    const tube = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.23, 1.98, 16), darkMat), 1.05);
                     tube.rotation.x = Math.PI / 2; tube.position.set(0, 0.16, -0.42);
-                    const jaw = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.42, 14), wMat), 1.06);
-                    jaw.rotation.x = Math.PI / 2; jaw.position.set(0, 0.16, -1.46);
-                    const core1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 8, 18), accMat);
-                    core1.position.set(0, 0.16, -0.85);
-                    const core2 = core1.clone(); core2.position.z = -0.45;
-                    rig.weaponMount.add(grip, tube, jaw, core1, core2);
+                    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.25), metalMat);
+                    topRail.position.set(0, 0.42, -0.45);
+                    const sight = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.24), accMat), 1.08);
+                    sight.position.set(0, 0.50, -0.25);
+                    const jaw = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.28, 0.44, 14), wMat), 1.06);
+                    jaw.rotation.x = Math.PI / 2; jaw.position.set(0, 0.16, -1.48);
+                    const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.10, 12), accMat);
+                    bore.rotation.x = Math.PI / 2; bore.position.set(0, 0.16, -1.68);
+                    const core1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 8, 18), accMat);
+                    core1.position.set(0, 0.16, -0.88);
+                    const core2 = core1.clone(); core2.position.z = -0.46;
+                    rig.weaponMount.add(grip, foreGrip, tube, topRail, sight, jaw, bore, core1, core2);
                 } else if (weapon.style === 'railgun') {
                     // Long Twin-Rail Sniper
                     const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.14), darkMat), 1.08);
                     grip.position.set(0, -0.14, 0.04); grip.rotation.x = 0.26;
+                    const mag = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.36, 0.18), accMat), 1.08);
+                    mag.position.set(0, -0.14, -0.38); mag.rotation.x = -0.18;
                     const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.65), darkMat), 1.06);
                     stock.position.set(0, 0.06, 0.42);
                     const receiver = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 1.15), darkMat), 1.06);
                     receiver.position.set(0, 0.12, -0.35);
-                    const railTop = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 1.65), metalMat), 1.08);
-                    railTop.position.set(0, 0.21, -1.45);
+                    const railTop = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 1.70), metalMat), 1.08);
+                    railTop.position.set(0, 0.21, -1.48);
                     const railBot = railTop.clone(); railBot.position.y = 0.06;
-                    const beamCore = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 1.55), wMat);
-                    beamCore.position.set(0, 0.135, -1.40);
-                    const scope = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 12), accMat), 1.08);
-                    scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.34, -0.32);
-                    rig.weaponMount.add(grip, stock, receiver, railTop, railBot, beamCore, scope);
+                    const beamCore = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 1.62), wMat);
+                    beamCore.position.set(0, 0.135, -1.44);
+                    [-1.0, -1.45, -1.9].forEach(cz => {
+                        const coil = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.10), accMat);
+                        coil.position.set(0, 0.135, cz);
+                        rig.weaponMount.add(coil);
+                    });
+                    const scope = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.64, 12), accMat), 1.08);
+                    scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.35, -0.32);
+                    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12), wMat);
+                    lens.rotation.x = Math.PI / 2; lens.position.set(0, 0.35, -0.64);
+                    rig.weaponMount.add(grip, mag, stock, receiver, railTop, railBot, beamCore, scope, lens);
                 } else if (weapon.style === 'bowblaster') {
                     // Starlight Energy Crossbow / Bow-Blaster
                     const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.14), darkMat), 1.08);
-                    grip.position.set(0, -0.14, 0.04);
-                    const body = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 1.05), darkMat), 1.06);
+                    grip.position.set(0, -0.14, 0.04); grip.rotation.x = 0.22;
+                    const body = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 1.08), darkMat), 1.06);
                     body.position.set(0, 0.10, -0.35);
                     const bow = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.06, 8, 22, Math.PI * 0.9), wMat), 1.08);
                     bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI * 0.05; bow.position.set(0, 0.10, -0.55);
-                    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.65, 6), accMat);
-                    arrow.rotation.x = -Math.PI / 2; arrow.position.set(0, 0.14, -0.88);
-                    rig.weaponMount.add(grip, body, bow, arrow);
+                    [-0.66, 0.66].forEach(lx => {
+                        const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.10), accMat);
+                        tip.position.set(lx, 0.10, -0.44);
+                        rig.weaponMount.add(tip);
+                    });
+                    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.72, 6), accMat);
+                    arrow.rotation.x = -Math.PI / 2; arrow.position.set(0, 0.16, -0.92);
+                    const sight = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 6, 12), accMat);
+                    sight.position.set(0, 0.26, -0.22);
+                    rig.weaponMount.add(grip, body, bow, arrow, sight);
                 } else if (weapon.style === 'hammer') {
                     // Massive Twin-Headed Titan Warhammer
                     const g = new THREE.Group();
+                    const pommel = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 6), accMat), 1.08);
+                    pommel.rotation.x = Math.PI; pommel.position.y = -0.56;
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 2.8, 10), darkMat), 1.10);
                     shaft.position.y = 0.95;
-                    const head = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.05, 12), wMat), 1.06);
+                    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.60, 10), accMat);
+                    grip.position.y = 0.05;
+                    const head = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.08, 8), wMat), 1.06);
                     head.rotation.z = Math.PI / 2; head.position.y = 2.35;
-                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.22, 12), accMat);
+                    [-0.56, 0.56].forEach(hx => {
+                        const face = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.12, 8), metalMat), 1.06);
+                        face.rotation.z = Math.PI / 2; face.position.set(hx, 2.35, 0);
+                        g.add(face);
+                    });
+                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.22, 8), accMat);
                     band.rotation.z = Math.PI / 2; band.position.y = 2.35;
-                    g.add(shaft, head, band); g.rotation.x = -Math.PI / 2 + 0.32;
+                    const topSpike = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 6), accMat), 1.08);
+                    topSpike.position.y = 2.82;
+                    g.add(pommel, shaft, grip, head, band, topSpike); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'battleaxe') {
                     // Double-Bladed Viking Battle Axe
                     const g = new THREE.Group();
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 2.75, 10), makeToonMat(0x78350f)), 1.10);
                     shaft.position.y = 0.95;
-                    const blade1 = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.09, 16, 1, false, -0.75, 1.5), wMat), 1.06);
-                    blade1.rotation.z = Math.PI / 2; blade1.position.set(0, 2.25, -0.12);
-                    const blade2 = blade1.clone(); blade2.rotation.y = Math.PI; blade2.position.z = 0.12;
-                    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), accMat);
-                    cap.position.y = 2.40;
-                    g.add(shaft, blade1, blade2, cap); g.rotation.x = -Math.PI / 2 + 0.32;
+                    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.56, 10), darkMat);
+                    grip.position.y = 0.02;
+                    const collar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.24), darkMat), 1.06);
+                    collar.position.y = 2.22;
+                    const blade1 = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.09, 16, 1, false, -0.78, 1.56), wMat), 1.06);
+                    blade1.rotation.z = Math.PI / 2; blade1.position.set(0, 2.24, -0.10);
+                    const blade2 = blade1.clone(); blade2.rotation.y = Math.PI; blade2.position.z = 0.10;
+                    const cap = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 6), accMat), 1.08);
+                    cap.position.y = 2.58;
+                    g.add(shaft, grip, collar, blade1, blade2, cap); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'bostaff') {
                     // Long Red & Gold Shaolin Bo Staff
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 4.2, 12), wMat), 1.10);
                     shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.6;
-                    const tip1 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.30, 12), accMat);
-                    tip1.rotation.x = Math.PI / 2; tip1.position.z = -2.6;
-                    const tip2 = tip1.clone(); tip2.position.z = 1.4;
-                    rig.weaponMount.add(shaft, tip1, tip2);
+                    const gripWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.65, 12), makeToonMat(0x1e2236));
+                    gripWrap.rotation.x = Math.PI / 2; gripWrap.position.z = -0.6;
+                    [-2.6, 1.4].forEach(ez => {
+                        const tip = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.34, 12), accMat), 1.08);
+                        tip.rotation.x = Math.PI / 2; tip.position.z = ez;
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 6, 14), accMat);
+                        ring.position.z = ez + (ez < 0 ? -0.20 : 0.20);
+                        rig.weaponMount.add(tip, ring);
+                    });
+                    rig.weaponMount.add(shaft, gripWrap);
                 } else if (weapon.style === 'chainsaw') {
                     // Industrial Revving Chainsaw Blade
                     const g = new THREE.Group();
-                    const motor = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.55, 0.44), wMat), 1.06);
+                    const motor = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.56, 0.46), wMat), 1.06);
                     motor.position.y = 0.25;
-                    const bar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.95, 0.34), darkMat), 1.06);
-                    bar.position.y = 1.45;
-                    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.02, 0.40), accMat);
-                    teeth.position.y = 1.45;
-                    g.add(motor, bar, teeth); g.rotation.x = -Math.PI / 2 + 0.30;
+                    const loopHandle = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.038, 8, 14, Math.PI), darkMat);
+                    loopHandle.position.set(0, 0.52, 0.02);
+                    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 8), metalMat);
+                    exhaust.rotation.z = Math.PI / 2; exhaust.position.set(0.22, 0.32, 0.12);
+                    const bar = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.98, 0.34), darkMat), 1.06);
+                    bar.position.y = 1.46;
+                    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.04, 0.40), accMat);
+                    teeth.position.y = 1.46;
+                    for (let t = 0; t < 7; t++) {
+                        const ty = 0.68 + t * 0.26;
+                        const toothF = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.11, 4), metalMat);
+                        toothF.rotation.x = -Math.PI / 2; toothF.position.set(0, ty, -0.22);
+                        const toothB = toothF.clone(); toothB.rotation.x = Math.PI / 2; toothB.position.z = 0.22;
+                        g.add(toothF, toothB);
+                    }
+                    g.add(motor, loopHandle, exhaust, bar, teeth); g.rotation.x = -Math.PI / 2 + 0.30;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'gloves') {
                     // Oversized Red Knockout Boxing Glove
                     const glove = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 14), wMat), 1.07);
                     glove.scale.set(0.95, 0.95, 1.25); glove.position.z = -0.18;
-                    const cuff = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.22, 14), accMat), 1.08);
+                    const thumb = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), wMat), 1.08);
+                    thumb.scale.set(0.85, 0.85, 1.35); thumb.position.set(0.26, -0.05, -0.10);
+                    const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.14), accMat);
+                    knuckle.position.set(0, 0.12, -0.54);
+                    const cuff = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.24, 0.26, 14), accMat), 1.08);
                     cuff.rotation.x = Math.PI / 2; cuff.position.z = 0.22;
-                    rig.weaponMount.add(glove, cuff);
+                    rig.weaponMount.add(glove, thumb, knuckle, cuff);
                 } else if (weapon.style === 'wizstaff') {
                     // Gnarled Arcane Wizard Staff with Floating Magic Crystal Orb
-                    const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 3.6, 10), wMat), 1.10);
+                    const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 3.6, 10), wMat), 1.10);
                     shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.85;
-                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 8, 18), makeToonMat(0xfbbf24));
+                    const gripWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.52, 10), accMat);
+                    gripWrap.rotation.x = Math.PI / 2; gripWrap.position.z = -0.05;
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.055, 8, 18), makeToonMat(0xfbbf24));
                     ring.position.z = -2.75;
-                    const orb = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.26), accMat), 1.12);
+                    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.025, 6, 20), accMat);
+                    halo.rotation.y = Math.PI / 3; halo.position.z = -2.75;
+                    const orb = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.25), accMat), 1.12);
                     orb.position.z = -2.75;
-                    rig.weaponMount.add(shaft, ring, orb);
+                    rig.weaponMount.add(shaft, gripWrap, ring, halo, orb);
                 } else if (weapon.style === 'minigun') {
                     // Chunky 6-Barrel Rotary Minigun
-                    const housing = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 14), wMat), 1.06);
+                    const housing = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.88, 14), wMat), 1.06);
                     housing.rotation.x = Math.PI / 2; housing.position.set(0, 0.08, -0.15);
+                    const carryHandle = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.038, 8, 14, Math.PI), darkMat), 1.08);
+                    carryHandle.position.set(0, 0.36, -0.18);
+                    const drum = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.42, 12), accMat), 1.06);
+                    drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.22, -0.22);
                     for (let b = 0; b < 6; b++) {
                         const a = (b / 6) * Math.PI * 2;
-                        const brl = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.55, 8), metalMat);
+                        const brl = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.62, 8), metalMat);
                         brl.rotation.x = Math.PI / 2;
-                        brl.position.set(Math.cos(a) * 0.15, 0.08 + Math.sin(a) * 0.15, -1.25);
+                        brl.position.set(Math.cos(a) * 0.15, 0.08 + Math.sin(a) * 0.15, -1.28);
                         rig.weaponMount.add(brl);
                     }
-                    const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.045, 8, 16), accMat);
-                    clamp.position.set(0, 0.08, -1.75);
-                    rig.weaponMount.add(housing, clamp);
+                    [-1.05, -1.85].forEach(cz => {
+                        const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.045, 8, 16), accMat);
+                        clamp.position.set(0, 0.08, cz);
+                        rig.weaponMount.add(clamp);
+                    });
+                    rig.weaponMount.add(housing, carryHandle, drum);
                 } else if (weapon.style === 'shotgun') {
                     // Tactical Pump-Action Spread Shotgun
-                    const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 0.62), makeToonMat(0x78350f)), 1.06);
+                    const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 0.64), makeToonMat(0x78350f)), 1.06);
                     stock.position.set(0, 0.02, 0.40);
                     const body = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.90), wMat), 1.06);
                     body.position.set(0, 0.12, -0.25);
-                    const barrel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.25, 10), metalMat), 1.08);
-                    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.18, -1.15);
-                    const pump = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.45, 10), accMat), 1.08);
+                    const shells = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.10, 0.34), accMat);
+                    shells.position.set(0, 0.13, -0.25);
+                    const barrel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 1.28, 10), metalMat), 1.08);
+                    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.18, -1.16);
+                    const magTube = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 1.15, 10), darkMat);
+                    magTube.rotation.x = Math.PI / 2; magTube.position.set(0, 0.06, -1.10);
+                    const pump = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.46, 10), accMat), 1.08);
                     pump.rotation.x = Math.PI / 2; pump.position.set(0, 0.06, -1.05);
-                    rig.weaponMount.add(stock, body, barrel, pump);
+                    const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.06), accMat);
+                    frontSight.position.set(0, 0.26, -1.72);
+                    rig.weaponMount.add(stock, body, shells, barrel, magTube, pump, frontSight);
                 } else if (weapon.style === 'lightsaber') {
                     const g = new THREE.Group();
+                    const pommel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.10, 12), darkMat), 1.10);
+                    pommel.position.y = -0.32;
                     const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.62, 12), accMat), 1.10);
-                    const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.14, 12), darkMat);
-                    emitter.position.y = 0.32;
-                    const beam = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.35, 12), makeToonMat(weapon.color, weapon.color, 0.85)), 1.15);
-                    beam.position.y = 1.54;
-                    g.add(hilt, emitter, beam); g.rotation.x = -Math.PI / 2 + 0.32;
+                    const switchBox = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.14), darkMat);
+                    switchBox.position.set(0, 0.06, -0.04);
+                    const emitter = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.078, 0.16, 12), darkMat), 1.08);
+                    emitter.position.y = 0.34;
+                    const innerCore = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.34, 10), makeToonMat(0xffffff, 0xffffff, 0.95));
+                    innerCore.position.y = 1.56;
+                    const beam = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 2.36, 12), makeToonMat(weapon.color, weapon.color, 0.85)), 1.16);
+                    beam.position.y = 1.56;
+                    g.add(pommel, hilt, switchBox, emitter, innerCore, beam); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'mace') {
                     const g = new THREE.Group();
                     const shaft = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 2.2, 10), accMat), 1.10);
                     shaft.position.y = 0.78;
+                    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.54, 10), darkMat);
+                    grip.position.y = 0.02;
+                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.18, 10), metalMat);
+                    collar.position.y = 1.70;
                     const ball = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), wMat), 1.06);
-                    ball.position.y = 2.02;
-                    g.add(shaft, ball);
-                    [[0, 0.42, 0], [0.42, 0, 0], [-0.42, 0, 0], [0, 0, 0.42], [0, 0, -0.42]].forEach(([sx, sy, sz]) => {
-                        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 6), accMat);
-                        sp.position.set(sx, 2.02 + sy, sz);
-                        if (sx !== 0) sp.rotation.z = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
-                        if (sz !== 0) sp.rotation.x = sz > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    ball.position.y = 2.04;
+                    g.add(shaft, grip, collar, ball);
+                    [[0, 0.44, 0], [0.44, 0, 0], [-0.44, 0, 0], [0, 0, 0.44], [0, 0, -0.44], [0.30, 0.30, 0], [-0.30, 0.30, 0], [0, 0.30, 0.30], [0, 0.30, -0.30]].forEach(([sx, sy, sz]) => {
+                        const sp = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.30, 6), accMat), 1.08);
+                        sp.position.set(sx, 2.04 + sy, sz);
+                        if (sx !== 0 && sy === 0) sp.rotation.z = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+                        if (sz !== 0 && sy === 0) sp.rotation.x = sz > 0 ? Math.PI / 2 : -Math.PI / 2;
+                        if (sy > 0 && sx !== 0) sp.rotation.z = sx > 0 ? -Math.PI / 4 : Math.PI / 4;
+                        if (sy > 0 && sz !== 0) sp.rotation.x = sz > 0 ? Math.PI / 4 : -Math.PI / 4;
                         g.add(sp);
                     });
                     g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'lollipop') {
                     const g = new THREE.Group();
-                    const stick = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 10), accMat), 1.10);
+                    const stick = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 2.2, 10), accMat), 1.10);
                     stick.position.y = 0.85;
-                    const candy = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.22, 22), wMat), 1.06);
-                    candy.rotation.z = Math.PI / 2; candy.position.y = 2.35;
-                    const swirl = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 20), accMat);
-                    swirl.rotation.y = Math.PI / 2; swirl.position.set(0.11, 2.35, 0);
-                    const swirl2 = swirl.clone(); swirl2.position.x = -0.11;
-                    g.add(stick, candy, swirl, swirl2); g.rotation.x = -Math.PI / 2 + 0.32;
+                    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 6, 12), accMat);
+                    bow.position.y = 1.72;
+                    const candy = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.22, 22), wMat), 1.06);
+                    candy.rotation.z = Math.PI / 2; candy.position.y = 2.36;
+                    [0.40, 0.20].forEach(sr => {
+                        const swirl = new THREE.Mesh(new THREE.TorusGeometry(sr, 0.055, 8, 20), accMat);
+                        swirl.rotation.y = Math.PI / 2; swirl.position.set(0.115, 2.36, 0);
+                        const swirl2 = swirl.clone(); swirl2.position.x = -0.115;
+                        g.add(swirl, swirl2);
+                    });
+                    g.add(stick, bow, candy); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'crossbow') {
-                    const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.35), wMat), 1.06);
+                    const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.14), darkMat), 1.08);
+                    grip.position.set(0, -0.12, 0.05); grip.rotation.x = 0.22;
+                    const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.38), wMat), 1.06);
                     stock.position.set(0, 0.10, -0.35);
-                    const prod = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.055, 8, 20, Math.PI * 0.85), accMat), 1.08);
+                    const prod = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.058, 8, 20, Math.PI * 0.85), accMat), 1.08);
                     prod.rotation.x = Math.PI / 2; prod.rotation.z = Math.PI * 0.075; prod.position.set(0, 0.12, -0.75);
-                    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), metalMat);
-                    bolt.rotation.x = Math.PI / 2; bolt.position.set(0, 0.18, -0.82);
-                    rig.weaponMount.add(stock, prod, bolt);
+                    const string = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.42, 6), metalMat);
+                    string.rotation.z = Math.PI / 2; string.position.set(0, 0.12, -0.45);
+                    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), metalMat);
+                    bolt.rotation.x = Math.PI / 2; bolt.position.set(0, 0.18, -0.84);
+                    const boltTip = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.18, 4), accMat);
+                    boltTip.rotation.x = -Math.PI / 2; boltTip.position.set(0, 0.18, -1.36);
+                    rig.weaponMount.add(grip, stock, prod, string, bolt, boltTip);
                 } else if (weapon.style === 'rpg') {
+                    const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.14), darkMat), 1.08);
+                    grip.position.set(0, -0.14, 0.02);
+                    const foreGrip = grip.clone(); foreGrip.position.set(0, -0.12, -0.58);
                     const tube = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.55, 14), wMat), 1.06);
                     tube.rotation.x = Math.PI / 2; tube.position.set(0, 0.18, -0.35);
-                    const warhead = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 12), accMat), 1.07);
-                    warhead.rotation.x = -Math.PI / 2; warhead.position.set(0, 0.18, -1.92);
-                    const flare = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.35, 12), darkMat), 1.06);
+                    [-0.95, 0.15].forEach(bz => {
+                        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.22, 14), darkMat);
+                        band.rotation.x = Math.PI / 2; band.position.set(0, 0.18, bz);
+                        rig.weaponMount.add(band);
+                    });
+                    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.12), accMat);
+                    sight.position.set(0, 0.40, -1.15);
+                    const warhead = addAnimeOutline(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.74, 12), accMat), 1.07);
+                    warhead.rotation.x = -Math.PI / 2; warhead.position.set(0, 0.18, -1.94);
+                    const flare = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.27, 0.36, 12), darkMat), 1.06);
                     flare.rotation.x = Math.PI / 2; flare.position.set(0, 0.18, 1.05);
-                    rig.weaponMount.add(tube, warhead, flare);
+                    rig.weaponMount.add(grip, foreGrip, tube, sight, warhead, flare);
                 } else if (weapon.style === 'flamethrower') {
-                    const tank = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.95, 14), wMat), 1.06);
-                    tank.rotation.x = Math.PI / 2; tank.position.set(0, -0.06, -0.35);
-                    const nozzle = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 1.55, 12), metalMat), 1.08);
-                    nozzle.rotation.x = Math.PI / 2; nozzle.position.set(0, 0.14, -0.85);
-                    const pilot = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 8), accMat);
-                    pilot.rotation.x = -Math.PI / 2; pilot.position.set(0, 0.14, -1.78);
-                    rig.weaponMount.add(tank, nozzle, pilot);
+                    const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.14), darkMat), 1.08);
+                    grip.position.set(0, -0.16, 0.05); grip.rotation.x = 0.2;
+                    [-0.10, 0.10].forEach(tx => {
+                        const tank = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.95, 12), wMat), 1.06);
+                        tank.rotation.x = Math.PI / 2; tank.position.set(tx, -0.06, -0.38);
+                        rig.weaponMount.add(tank);
+                    });
+                    const shroud = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.85, 12), darkMat), 1.06);
+                    shroud.rotation.x = Math.PI / 2; shroud.position.set(0, 0.16, -0.58);
+                    const nozzle = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 1.55, 12), metalMat), 1.08);
+                    nozzle.rotation.x = Math.PI / 2; nozzle.position.set(0, 0.16, -0.88);
+                    const pilot = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.40, 8), accMat);
+                    pilot.rotation.x = -Math.PI / 2; pilot.position.set(0, 0.16, -1.82);
+                    rig.weaponMount.add(grip, shroud, nozzle, pilot);
                 } else if (weapon.style === 'twinblade') {
                     // Double-Ended Crimson Twinblade Glaive
-                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.15, 10), accMat), 1.10);
+                    const hilt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.18, 10), accMat), 1.10);
                     hilt.rotation.x = Math.PI / 2;
+                    [-0.55, 0.55].forEach(ez => {
+                        const guard = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.14, 12), darkMat), 1.08);
+                        guard.rotation.x = Math.PI / 2; guard.position.z = ez;
+                        rig.weaponMount.add(guard);
+                    });
                     const b1 = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.85, 10), makeToonMat(weapon.color, weapon.color, 0.85)), 1.12);
-                    b1.rotation.x = Math.PI / 2; b1.position.z = -1.50;
-                    const b2 = b1.clone(); b2.position.z = 1.50;
+                    b1.rotation.x = Math.PI / 2; b1.position.z = -1.52;
+                    const b2 = b1.clone(); b2.position.z = 1.52;
                     rig.weaponMount.add(hilt, b1, b2);
                 } else if (weapon.style === 'boomerang') {
-                    const b = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.10, 8, 18, Math.PI * 0.72), wMat), 1.08);
-                    b.rotation.x = Math.PI / 2; b.position.set(0, 0.10, -0.45);
-                    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), accMat);
-                    tip.position.set(0.68, 0.10, -0.45);
-                    rig.weaponMount.add(b, tip);
+                    const grip = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.34, 10), darkMat), 1.08);
+                    grip.position.set(0, -0.02, 0.02);
+                    const wingL = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.22), wMat), 1.06);
+                    wingL.position.set(-0.28, 0.10, -0.45); wingL.rotation.y = 0.55;
+                    const wingR = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.22), wMat), 1.06);
+                    wingR.position.set(0.28, 0.10, -0.45); wingR.rotation.y = -0.55;
+                    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), accMat);
+                    core.position.set(0, 0.12, -0.25);
+                    rig.weaponMount.add(grip, wingL, wingR, core);
                 } else if (weapon.style === 'wrench') {
                     const g = new THREE.Group();
                     const handle = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.24), wMat), 1.06);
                     handle.position.y = 0.95;
-                    const jaw = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.14, 8, 16, Math.PI * 1.4), wMat), 1.06);
-                    jaw.rotation.y = Math.PI / 2; jaw.rotation.z = -0.3; jaw.position.y = 2.25;
+                    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.1, 0.10), metalMat);
+                    rib.position.y = 1.15;
+                    const jaw = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.14, 8, 16, Math.PI * 1.45), wMat), 1.06);
+                    jaw.rotation.y = Math.PI / 2; jaw.rotation.z = -0.3; jaw.position.y = 2.28;
                     const grip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.28), accMat);
                     grip.position.y = 0.22;
-                    g.add(handle, jaw, grip); g.rotation.x = -Math.PI / 2 + 0.32;
+                    g.add(handle, rib, jaw, grip); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'guitar') {
                     // Radical V-Shaped Rockstar Electric Guitar!
                     const g = new THREE.Group();
+                    const headstock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.32, 0.24), wMat), 1.08);
+                    headstock.position.y = -0.22;
                     const neck = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.55, 0.18), darkMat), 1.08);
                     neck.position.y = 0.65;
-                    const wing1 = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.42), wMat), 1.06);
-                    wing1.position.set(0, 1.85, -0.26); wing1.rotation.x = 0.38;
-                    const wing2 = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.42), wMat), 1.06);
-                    wing2.position.set(0, 1.85, 0.26); wing2.rotation.x = -0.38;
-                    const pick = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.48, 0.34), accMat);
+                    const wing1 = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.18, 0.42), wMat), 1.06);
+                    wing1.position.set(0, 1.88, -0.28); wing1.rotation.x = 0.38;
+                    const wing2 = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.18, 0.42), wMat), 1.06);
+                    wing2.position.set(0, 1.88, 0.28); wing2.rotation.x = -0.38;
+                    const pick = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.34), accMat);
                     pick.position.set(0, 1.65, 0);
-                    g.add(neck, wing1, wing2, pick); g.rotation.x = -Math.PI / 2 + 0.32;
+                    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.26), metalMat);
+                    bridge.position.set(0, 1.92, 0);
+                    g.add(headstock, neck, wing1, wing2, pick, bridge); g.rotation.x = -Math.PI / 2 + 0.32;
                     rig.weaponMount.add(g);
                 } else if (weapon.style === 'smg') {
                     const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.14), darkMat), 1.08);
                     grip.position.set(0, -0.12, 0.02); grip.rotation.x = 0.22;
-                    const body = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.85), darkMat), 1.06);
+                    const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 0.34), metalMat), 1.06);
+                    stock.position.set(0, 0.10, 0.26);
+                    const body = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.88), darkMat), 1.06);
                     body.position.set(0, 0.12, -0.26);
-                    const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.55), wMat);
+                    const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.58), wMat);
                     pulse.position.set(0, 0.14, -0.32);
-                    const mag = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 0.14), accMat), 1.08);
-                    mag.position.set(0, -0.18, -0.38); mag.rotation.x = -0.25;
-                    const barrel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.48, 10), metalMat), 1.08);
-                    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.13, -0.88);
-                    rig.weaponMount.add(grip, body, pulse, mag, barrel);
+                    const sight = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.18), accMat), 1.08);
+                    sight.position.set(0, 0.28, -0.20);
+                    const mag = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.48, 0.14), accMat), 1.08);
+                    mag.position.set(0, -0.20, -0.38); mag.rotation.x = -0.25;
+                    const barrel = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.52, 10), metalMat), 1.08);
+                    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.13, -0.90);
+                    const muzzle = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.14, 10), accMat), 1.08);
+                    muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.13, -1.16);
+                    rig.weaponMount.add(grip, stock, body, pulse, sight, mag, barrel, muzzle);
                 } else {
                     // Plasma Pistol
                     const grip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.16), darkMat), 1.08);
                     grip.position.set(0, -0.12, 0.02); grip.rotation.x = 0.28;
-                    const slide = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.78), darkMat), 1.06);
+                    const magPlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.18), accMat);
+                    magPlate.position.set(0, -0.28, 0.06); magPlate.rotation.x = 0.28;
+                    const slide = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.80), darkMat), 1.06);
                     slide.position.set(0, 0.12, -0.24);
-                    const glowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.62), wMat);
+                    const glowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.085, 0.64), wMat);
                     glowStrip.position.set(0, 0.17, -0.28);
-                    const nozzle = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.26, 10), accMat), 1.08);
-                    nozzle.rotation.x = Math.PI / 2; nozzle.position.set(0, 0.12, -0.72);
-                    rig.weaponMount.add(grip, slide, glowStrip, nozzle);
+                    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.08), accMat);
+                    sight.position.set(0, 0.25, -0.56);
+                    const underRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.26), metalMat);
+                    underRail.position.set(0, -0.02, -0.45);
+                    const nozzle = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.28, 10), accMat), 1.08);
+                    nozzle.rotation.x = Math.PI / 2; nozzle.position.set(0, 0.12, -0.74);
+                    rig.weaponMount.add(grip, magPlate, slide, glowStrip, sight, underRail, nozzle);
                 }
 
                 // Modular 3D Weapon Attachments
@@ -4370,13 +4605,17 @@
                 function addSleeves(mat, len = 0.42, r = 0.165, cuffMat = null) {
                     if (!rig.leftArmMount || !rig.rightArmMount) return;
                     [rig.leftArmMount, rig.rightArmMount].forEach(m => {
+                        const shoulderCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(r * 1.04, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mat), 1.07);
+                        shoulderCap.position.y = 0.01;
                         const sl = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, len, 16), mat), 1.07);
                         sl.position.y = -len / 2;
-                        m.add(sl, makeInkRing(r * 0.93, 0.018, -len));
+                        m.add(shoulderCap, sl, makeInkRing(r * 0.93, 0.018, -len));
                         if (cuffMat) {
                             const cf = new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.032, 8, 16), cuffMat);
                             cf.rotation.x = Math.PI / 2; cf.position.y = -len + 0.03;
-                            m.add(cf);
+                            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.006, r * 0.92 + 0.006, len * 0.88, 12, 1, true, -0.25, 0.50), cuffMat);
+                            stripe.position.y = -len / 2;
+                            m.add(cf, stripe);
                         }
                     });
                 }
@@ -4495,41 +4734,62 @@
 
                     if (shirt.style === 'piratecoat') {
                         addSleeves(sMat, 0.54, 0.175, aMat);
-                        const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.48, 0.72, 20, 1, true, -Math.PI * 0.65, Math.PI * 1.3), sMat), 1.04);
+                        const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.49, 0.74, 20, 1, true, -Math.PI * 0.65, Math.PI * 1.3), sMat), 1.04);
                         skirt.position.y = -0.78;
-                        const epL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), aMat), 1.08);
-                        epL.scale.set(1.2, 0.5, 0.9); epL.position.set(-0.34, 0.44, 0);
+                        const jabot = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 6), makeToonMat(0xfef3c7));
+                        jabot.rotation.x = Math.PI; jabot.position.set(0, 0.28, -0.31);
+                        const sash = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.045, 8, 22), aMat);
+                        sash.rotation.set(0.75, 0, 0.55); sash.position.y = 0.08;
+                        const epL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), aMat), 1.08);
+                        epL.scale.set(1.25, 0.52, 0.92); epL.position.set(-0.34, 0.44, 0);
                         const epR = epL.clone(); epR.position.x = 0.34;
-                        rig.shirtMount.add(skirt, epL, epR);
+                        rig.shirtMount.add(skirt, jabot, sash, epL, epR);
                     } else if (shirt.style === 'tuxedo') {
                         addSleeves(sMat, 0.54, 0.165, makeToonMat(0xffffff));
-                        const vShirt = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.52, 4), makeToonMat(0xffffff));
+                        const vShirt = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.54, 4), makeToonMat(0xffffff));
                         vShirt.rotation.x = Math.PI; vShirt.position.set(0, 0.24, -0.26);
+                        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.06), aMat);
+                        lapelL.position.set(-0.10, 0.24, -0.31); lapelL.rotation.z = -0.28;
+                        const lapelR = lapelL.clone(); lapelR.position.x = 0.10; lapelR.rotation.z = 0.28;
                         const bow = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.10, 0.08), aMat), 1.10);
                         bow.position.set(0, 0.40, -0.33);
-                        rig.shirtMount.add(vShirt, bow);
+                        [-0.08, -0.22].forEach(by => {
+                            const btn = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), aMat);
+                            btn.position.set(0, by, -0.32); rig.shirtMount.add(btn);
+                        });
+                        rig.shirtMount.add(vShirt, lapelL, lapelR, bow);
                     } else if (shirt.style === 'spacesuit') {
                         addSleeves(sMat, 0.54, 0.185, aMat);
-                        const pack = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.72, 0.30), sMat), 1.06);
+                        const collarRing = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.055, 8, 22), aMat), 1.06);
+                        collarRing.rotation.x = Math.PI / 2; collarRing.position.y = 0.46;
+                        const pack = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 0.32), sMat), 1.06);
                         pack.position.set(0, 0.12, 0.36);
-                        const panel = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.10), aMat), 1.08);
+                        const packTrim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.34), aMat);
+                        packTrim.position.set(0, 0.32, 0.36);
+                        const panel = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.26, 0.10), aMat), 1.08);
                         panel.position.set(0, 0.14, -0.32);
-                        rig.shirtMount.add(pack, panel);
+                        rig.shirtMount.add(collarRing, pack, packTrim, panel);
                     } else if (shirt.style === 'knightplate') {
                         addSleeves(sMat, 0.42, 0.18, aMat);
+                        const breastplate = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.31, 0.62, 16), sMat), 1.05);
+                        breastplate.position.y = 0.14;
                         const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.62, 0.10), aMat);
-                        crossV.position.set(0, 0.08, -0.31);
+                        crossV.position.set(0, 0.10, -0.32);
                         const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.09, 0.10), aMat);
-                        crossH.position.set(0, 0.18, -0.31);
-                        const paL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), sMat), 1.07);
-                        paL.position.set(-0.36, 0.40, 0);
-                        const paR = paL.clone(); paR.position.x = 0.36;
-                        rig.shirtMount.add(crossV, crossH, paL, paR);
+                        crossH.position.set(0, 0.20, -0.32);
+                        const paL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), aMat), 1.07);
+                        paL.scale.set(1.1, 0.85, 1.0); paL.position.set(-0.37, 0.40, 0);
+                        const paR = paL.clone(); paR.position.x = 0.37;
+                        rig.shirtMount.add(breastplate, crossV, crossH, paL, paR);
                     } else if (shirt.style === 'varsity') {
                         addSleeves(aMat, 0.52, 0.172, sMat);
+                        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.045, 8, 22), aMat);
+                        collar.rotation.x = Math.PI / 2; collar.position.y = 0.46;
                         const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.05, 8, 22), aMat);
                         stripe.rotation.x = Math.PI / 2; stripe.position.y = -0.44;
-                        rig.shirtMount.add(stripe);
+                        const badge = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.06), aMat), 1.08);
+                        badge.position.set(-0.12, 0.16, -0.32);
+                        rig.shirtMount.add(collar, stripe, badge);
                     } else if (shirt.style === 'hawaiian') {
                         addSleeves(sMat, 0.32, 0.17);
                         [[-0.14, 0.20], [0.14, -0.10], [-0.10, -0.26], [0.12, 0.26]].forEach(([fx, fy]) => {
@@ -4539,16 +4799,21 @@
                         });
                     } else if (shirt.style === 'spartanarmor') {
                         addConnectedCape(aMat, sMat);
-                        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.05, 8, 22), aMat);
+                        const pecL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), sMat);
+                        pecL.scale.set(1.0, 0.85, 0.45); pecL.position.set(-0.13, 0.18, -0.29);
+                        const pecR = pecL.clone(); pecR.position.x = 0.13;
+                        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.055, 8, 22), aMat);
                         belt.rotation.x = Math.PI / 2; belt.position.y = -0.40;
-                        rig.shirtMount.add(belt);
+                        rig.shirtMount.add(pecL, pecR, belt);
                     } else if (shirt.style === 'labcoat') {
                         addSleeves(sMat, 0.54, 0.172);
                         const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.78, 20, 1, true, -Math.PI * 0.65, Math.PI * 1.3), sMat), 1.04);
                         skirt.position.y = -0.80;
                         const tie = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.08), aMat);
                         tie.position.set(0, 0.12, -0.32);
-                        rig.shirtMount.add(skirt, tie);
+                        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.06), aMat);
+                        pocket.position.set(0.14, 0.16, -0.32);
+                        rig.shirtMount.add(skirt, tie, pocket);
                     } else if (shirt.style === 'chefcoat') {
                         addSleeves(sMat, 0.46, 0.17);
                         const neck = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.07, 8, 20), aMat);
@@ -4575,7 +4840,11 @@
                         addSleeves(sMat, 0.54, 0.17, aMat);
                         const zip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.90, 0.10), aMat);
                         zip.position.set(0.08, 0, -0.32); zip.rotation.z = -0.14;
-                        rig.shirtMount.add(zip);
+                        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.30, 0.08), aMat);
+                        lapelL.position.set(-0.12, 0.32, -0.31); lapelL.rotation.z = -0.35;
+                        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.042, 8, 22), aMat);
+                        belt.rotation.x = Math.PI / 2; belt.position.y = -0.40;
+                        rig.shirtMount.add(zip, lapelL, belt);
                     } else if (shirt.style === 'tanktop') {
                         const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.36, 0.08), aMat);
                         crossV.position.set(0, 0.08, -0.32);
@@ -4584,69 +4853,98 @@
                         rig.shirtMount.add(crossV, crossH);
                     } else if (shirt.style === 'wizrobe') {
                         addSleeves(sMat, 0.54, 0.21, aMat);
+                        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.06, 8, 22), aMat);
+                        collar.rotation.x = Math.PI / 2; collar.position.y = 0.46;
                         const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 0.92, 22, 1, true), sMat), 1.04);
                         skirt.position.y = -0.86;
-                        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), aMat);
+                        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), aMat);
                         star.position.set(0, 0.14, -0.34);
-                        rig.shirtMount.add(skirt, star);
+                        const sash = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 22), aMat);
+                        sash.rotation.x = Math.PI / 2; sash.position.y = -0.36;
+                        rig.shirtMount.add(collar, skirt, star, sash);
                     } else if (shirt.style === 'jersey') {
                         addSleeves(sMat, 0.36, 0.185, aMat);
                         const padL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), sMat), 1.06);
                         padL.scale.set(1.2, 0.72, 1.05); padL.position.set(-0.34, 0.42, 0);
                         const padR = padL.clone(); padR.position.x = 0.34;
-                        rig.shirtMount.add(padL, padR);
+                        const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.06), aMat);
+                        emblem.position.set(0, 0.12, -0.31);
+                        rig.shirtMount.add(padL, padR, emblem);
                     } else if (shirt.style === 'hoodie') {
                         addSleeves(sMat, 0.52, 0.168, aMat);
-                        const hood = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 14), aMat), 1.07);
-                        hood.scale.set(1.0, 0.72, 1.12); hood.position.set(0, 0.45, 0.24);
+                        const hood = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), aMat), 1.07);
+                        hood.scale.set(1.0, 0.72, 1.15); hood.position.set(0, 0.45, 0.24);
+                        [-0.08, 0.08].forEach(dx => {
+                            const string = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.32, 6), aMat);
+                            string.position.set(dx, 0.30, -0.33);
+                            rig.shirtMount.add(string);
+                        });
                         const pocket = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.32, 0.24, 18, 1, false, Math.PI * 0.72, Math.PI * 0.56), aMat), 1.04);
                         pocket.position.y = -0.24;
                         rig.shirtMount.add(hood, pocket);
                     } else if (shirt.style === 'gi' || shirt.style === 'dragongi') {
                         addSleeves(sMat, 0.36, 0.18, aMat);
-                        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.34), aMat);
+                        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.74, 0.34), aMat);
                         lapelL.position.set(-0.08, 0.14, -0.18); lapelL.rotation.z = -0.25;
                         const lapelR = lapelL.clone(); lapelR.position.x = 0.08; lapelR.rotation.z = 0.25;
-                        const sash = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.16, 22), aMat), 1.05);
+                        const sash = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.17, 22), aMat), 1.05);
                         sash.position.y = -0.36;
-                        rig.shirtMount.add(lapelL, lapelR, sash);
+                        const knot = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), aMat), 1.08);
+                        knot.position.set(0, -0.36, -0.34);
+                        const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.05), aMat);
+                        tailL.position.set(-0.07, -0.52, -0.34); tailL.rotation.z = -0.18;
+                        const tailR = tailL.clone(); tailR.position.x = 0.07; tailR.rotation.z = 0.18;
+                        rig.shirtMount.add(lapelL, lapelR, sash, knot, tailL, tailR);
                     } else if (shirt.style === 'cloak') {
                         // Iconic High-Collared Anime Cloud Cloak
                         addSleeves(sMat, 0.56, 0.185, aMat);
-                        const highCollar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.34, 22, 1, true), sMat), 1.05);
+                        const highCollar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.32, 0.36, 22, 1, true), sMat), 1.05);
                         highCollar.position.y = 0.60;
-                        const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.52, 0.85, 22, 1, true), sMat), 1.04);
+                        const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.54, 0.88, 22, 1, true), sMat), 1.04);
                         skirt.position.y = -0.82;
-                        const cloud1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), aMat);
-                        cloud1.scale.set(1.4, 0.8, 0.4); cloud1.position.set(0.14, -0.10, -0.32);
-                        const cloud2 = cloud1.clone(); cloud2.position.set(-0.16, -0.58, -0.38);
-                        rig.shirtMount.add(highCollar, skirt, cloud1, cloud2, makeInkRing(0.38, 0.022, 0.77));
+                        const zipper = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.38, 0.06), aMat);
+                        zipper.position.set(0, -0.22, -0.35);
+                        const cloud1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), aMat);
+                        cloud1.scale.set(1.4, 0.8, 0.4); cloud1.position.set(0.15, -0.10, -0.32);
+                        const cloud2 = cloud1.clone(); cloud2.position.set(-0.16, -0.58, -0.39);
+                        const cloudBack = cloud1.clone(); cloudBack.position.set(0, 0.05, 0.34);
+                        rig.shirtMount.add(highCollar, skirt, zipper, cloud1, cloud2, cloudBack, makeInkRing(0.39, 0.022, 0.78));
                     } else if (shirt.style === 'samurai') {
                         // Layered Samurai Cuirass with Gold Pauldrons
                         addSleeves(sMat, 0.38, 0.185, aMat);
-                        const band1 = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.04, 8, 22), aMat);
-                        band1.rotation.x = Math.PI / 2; band1.position.y = 0.12;
-                        const band2 = band1.clone(); band2.position.y = -0.16;
-                        const pauldronL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), aMat), 1.07);
-                        pauldronL.position.set(-0.36, 0.38, 0); pauldronL.rotation.z = 0.45;
-                        const pauldronR = pauldronL.clone(); pauldronR.position.x = 0.36; pauldronR.rotation.z = -0.45;
-                        rig.shirtMount.add(band1, band2, pauldronL, pauldronR);
+                        const band1 = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.042, 8, 22), aMat);
+                        band1.rotation.x = Math.PI / 2; band1.position.y = 0.16;
+                        const band2 = band1.clone(); band2.position.y = -0.06;
+                        const band3 = band1.clone(); band3.position.y = -0.28;
+                        const pauldronL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), aMat), 1.07);
+                        pauldronL.position.set(-0.37, 0.40, 0); pauldronL.rotation.z = 0.45;
+                        const pauldronR = pauldronL.clone(); pauldronR.position.x = 0.37; pauldronR.rotation.z = -0.45;
+                        rig.shirtMount.add(band1, band2, band3, pauldronL, pauldronR);
                     } else if (shirt.style === 'cyberjacket') {
                         addSleeves(sMat, 0.54, 0.172, aMat);
-                        const neonCollar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.24, 20, 1, true), aMat), 1.05);
+                        const neonCollar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.32, 0.26, 20, 1, true), aMat), 1.05);
                         neonCollar.position.y = 0.56;
                         const zip = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.96, 18, 1, false, Math.PI * 0.92, Math.PI * 0.16), aMat);
-                        rig.shirtMount.add(neonCollar, zip);
+                        const ventPack = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.14), aMat), 1.06);
+                        ventPack.position.set(0, 0.12, 0.32);
+                        rig.shirtMount.add(neonCollar, zip, ventPack);
                     } else if (shirt.style === 'mechasuit') {
                         addSleeves(sMat, 0.48, 0.18, aMat);
                         const chestPlate = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.37, 20, 16), sMat), 1.05);
-                        chestPlate.scale.set(1.02, 1.18, 0.94); chestPlate.position.y = 0.06;
-                        const core = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.14), makeToonMat(0x00f5d4, 0x00f5d4, 0.7)), 1.12);
-                        core.position.set(0, 0.12, -0.34);
-                        const shL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), aMat), 1.07);
-                        shL.position.set(-0.38, 0.38, 0);
-                        const shR = shL.clone(); shR.position.x = 0.38;
-                        rig.shirtMount.add(chestPlate, core, shL, shR);
+                        chestPlate.scale.set(1.04, 1.18, 0.96); chestPlate.position.y = 0.06;
+                        const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 18), aMat);
+                        coreRing.position.set(0, 0.12, -0.35);
+                        const core = addAnimeOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.11), makeToonMat(0x00f5d4, 0x00f5d4, 0.8)), 1.12);
+                        core.position.set(0, 0.12, -0.36);
+                        const shL = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.32), aMat), 1.07);
+                        shL.position.set(-0.40, 0.40, 0); shL.rotation.z = 0.22;
+                        const shR = shL.clone(); shR.position.x = 0.40; shR.rotation.z = -0.22;
+                        [-0.20, 0.20].forEach(fx => {
+                            const fin = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.58, 0.28), aMat), 1.06);
+                            fin.position.set(fx, 0.26, 0.36); fin.rotation.x = -0.25;
+                            rig.shirtMount.add(fin);
+                        });
+                        rig.shirtMount.add(chestPlate, coreRing, core, shL, shR);
                     } else if (shirt.style === 'cape') {
                         addSleeves(sMat, 0.34, 0.165);
                         const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), aMat);
@@ -4655,19 +4953,25 @@
                         addConnectedCape(sMat, aMat);
                     } else if (shirt.style === 'shinobi') {
                         addSleeves(sMat, 0.44, 0.162, aMat);
-                        const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 22), aMat);
+                        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.065, 8, 22), aMat);
+                        collar.rotation.x = Math.PI / 2; collar.position.y = 0.46;
+                        const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 22), aMat);
                         strap1.rotation.set(0.75, 0, 0.55); strap1.position.y = 0.06;
-                        const strap2 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 22), aMat);
+                        const strap2 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 8, 22), aMat);
                         strap2.rotation.set(0.75, 0, -0.55); strap2.position.y = 0.06;
-                        rig.shirtMount.add(strap1, strap2);
+                        const pouch = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.12), aMat), 1.06);
+                        pouch.position.set(0.18, -0.34, -0.28);
+                        rig.shirtMount.add(collar, strap1, strap2, pouch);
                     } else {
                         // Tactical Vest
+                        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 22), aMat);
+                        collar.rotation.x = Math.PI / 2; collar.position.y = 0.46;
                         const band = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.325, 0.24, 22), aMat), 1.04);
                         band.position.y = -0.18;
                         const pouchL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), aMat), 1.08);
                         pouchL.scale.set(1.0, 1.2, 0.65); pouchL.position.set(-0.15, -0.18, -0.30);
                         const pouchR = pouchL.clone(); pouchR.position.x = 0.15;
-                        rig.shirtMount.add(band, pouchL, pouchR);
+                        rig.shirtMount.add(collar, band, pouchL, pouchR);
                     }
                 }
 
@@ -4749,29 +5053,40 @@
                 function addBoots(bootMat, trimMat, hasJets = false) {
                     if (!rig.leftFootMount || !rig.rightFootMount) return;
                     [rig.leftFootMount, rig.rightFootMount].forEach(fm => {
-                        const shoe = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.185, 16, 14), bootMat), 1.07);
-                        shoe.scale.set(1.06, 0.72, 1.85);
-                        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 0.06, 14), trimMat);
-                        sole.scale.set(1.04, 1.0, 1.75); sole.position.y = -0.09;
-                        fm.add(shoe, sole);
+                        const shoe = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 14), bootMat), 1.07);
+                        shoe.scale.set(1.06, 0.74, 1.88);
+                        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), trimMat);
+                        toeCap.scale.set(1.12, 0.65, 1.15); toeCap.position.set(0, -0.02, -0.22);
+                        const collar = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.16, 14), trimMat), 1.07);
+                        collar.position.set(0, 0.11, 0.06);
+                        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.195, 0.065, 14), trimMat);
+                        sole.scale.set(1.05, 1.0, 1.78); sole.position.y = -0.095;
+                        fm.add(shoe, toeCap, collar, sole);
                         if (hasJets) {
-                            const jet = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 8), makeToonMat(0x00f5d4, 0x00f5d4, 0.8));
-                            jet.rotation.x = Math.PI / 2; jet.position.set(0, -0.02, 0.32);
-                            fm.add(jet);
+                            const pod = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.14, 10), trimMat), 1.08);
+                            pod.rotation.x = Math.PI / 2; pod.position.set(0, -0.02, 0.24);
+                            const jet = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 8), makeToonMat(0x00f5d4, 0x00f5d4, 0.85));
+                            jet.rotation.x = Math.PI / 2; jet.position.set(0, -0.02, 0.36);
+                            fm.add(pod, jet);
                         }
                     });
                 }
 
-                const belt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.30, 0.22, 22), aMat), 1.06);
-                const buckle = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), makeToonMat(0xffd633)), 1.12);
-                buckle.scale.set(1.3, 1.0, 0.5); buckle.position.set(0, 0, -0.31);
+                const belt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.305, 0.22, 22), aMat), 1.06);
+                const buckle = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.08), makeToonMat(0xffd633)), 1.10);
+                buckle.position.set(0, 0, -0.31);
+                [-0.31, 0.31].forEach(hx => {
+                    const hipPouch = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.16, 0.16), aMat), 1.06);
+                    hipPouch.position.set(hx, -0.02, 0.02);
+                    rig.pantsHipMount.add(hipPouch);
+                });
                 rig.pantsHipMount.add(belt, makeInkRing(0.315, 0.022, 0.11), makeInkRing(0.305, 0.022, -0.11), buckle);
 
                 const isShorts = pants.style === 'shorts' || pants.style === 'trunks' || pants.style === 'kilt' || pants.style === 'spartanlegs' || pants.style === 'romanlegs';
                 const isHakama = pants.style === 'hakama' || pants.style === 'piratepants' || pants.style === 'clownpants';
                 const isBell = pants.style === 'bellbottoms';
-                const thighR = isHakama ? 0.23 : (pants.style === 'samuraigreaves' || pants.style === 'mechaboots' || pants.style === 'goldgreaves' || pants.style === 'knightlegs' || pants.style === 'spacelegs' || pants.style === 'hazmatlegs') ? 0.195 : 0.175;
-                const thighLen = isShorts ? 0.64 : 0.92;
+                const thighR = isHakama ? 0.235 : (pants.style === 'samuraigreaves' || pants.style === 'mechaboots' || pants.style === 'goldgreaves' || pants.style === 'knightlegs' || pants.style === 'spacelegs' || pants.style === 'hazmatlegs') ? 0.205 : 0.188;
+                const thighLen = isShorts ? 0.64 : 0.96;
 
                 if (pants.style === 'kilt' || pants.style === 'spartanlegs') {
                     const skirt = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 0.68, 20), pMat), 1.05);
@@ -4783,8 +5098,8 @@
 
                 [rig.leftLegMount, rig.rightLegMount].forEach((mount, idx) => {
                     const sign = idx === 0 ? -1 : 1;
-                    const legSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(thighR, isHakama ? thighR * 1.12 : thighR * 0.92, thighLen, 18), pMat), 1.06);
-                    legSleeve.position.y = -thighLen / 2;
+                    const legSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(thighR, isHakama ? thighR * 1.12 : thighR * 0.94, thighLen, 18), pMat), 1.06);
+                    legSleeve.position.y = isShorts ? -thighLen / 2 : -thighLen / 2 + 0.02;
                     mount.add(legSleeve);
 
                     if (isShorts) {
@@ -4814,13 +5129,14 @@
                 });
 
                 if (!isShorts && rig.leftShinMount && rig.rightShinMount) {
-                    const shinR = isHakama ? 0.24 : thighR * 0.88;
+                    const shinR = isHakama ? 0.24 : Math.max(0.172, thighR * 0.91);
                     [rig.leftShinMount, rig.rightShinMount].forEach((mount, idx) => {
                         const sign = idx === 0 ? -1 : 1;
-                        const shinBotR = isBell ? shinR * 1.55 : isHakama ? shinR * 1.12 : shinR * 0.88;
-                        const shinSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR, shinBotR, 0.80, 18), pants.style === 'piratepants' ? aMat : pMat), 1.06);
-                        shinSleeve.position.y = -0.40;
-                        mount.add(shinSleeve, makeInkRing(shinR + 0.005, 0.018, -0.02), makeInkRing(shinBotR + 0.005, 0.022, -0.80));
+                        const shinBotR = isBell ? shinR * 1.55 : isHakama ? shinR * 1.12 : shinR * 0.90;
+                        const kneeCover = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(shinR * 1.02, 14, 12), pants.style === 'piratepants' ? aMat : pMat), 1.06);
+                        const shinSleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR, shinBotR, 0.90, 18), pants.style === 'piratepants' ? aMat : pMat), 1.06);
+                        shinSleeve.position.y = -0.44;
+                        mount.add(kneeCover, shinSleeve, makeInkRing(shinR + 0.005, 0.018, -0.02), makeInkRing(shinBotR + 0.005, 0.022, -0.89));
 
                         if (pants.style === 'wraps' || pants.style === 'spacelegs') {
                             [-0.22, -0.38, -0.54, -0.70].forEach(wy => {
@@ -4829,18 +5145,20 @@
                                 mount.add(band);
                             });
                         } else if (pants.style === 'samuraigreaves' || pants.style === 'frostlegs' || pants.style === 'goldgreaves' || pants.style === 'cyberlegs' || pants.style === 'mechaboots' || pants.style === 'knightlegs') {
-                            const guard = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.032, shinR * 0.92 + 0.025, 0.46, 18), aMat), 1.06);
-                            guard.position.y = -0.38;
-                            const kneeCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(shinR * 0.78, 14, 12), aMat), 1.08);
-                            kneeCap.position.set(0, -0.04, -shinR * 0.65);
-                            mount.add(guard, kneeCap);
+                            const guard = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.036, shinR * 0.92 + 0.028, 0.50, 18), aMat), 1.06);
+                            guard.position.y = -0.42;
+                            const shinRidge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.08), pMat);
+                            shinRidge.position.set(0, -0.42, -(shinR + 0.03));
+                            const kneeCap = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(shinR * 0.82, 14, 12), aMat), 1.08);
+                            kneeCap.scale.set(1.05, 1.15, 0.75); kneeCap.position.set(0, -0.04, -shinR * 0.68);
+                            mount.add(guard, shinRidge, kneeCap);
                         } else if (pants.style === 'joggers' || pants.style === 'jeans' || pants.style === 'chaps') {
-                            const cuff = new THREE.Mesh(new THREE.TorusGeometry(shinR * 0.90, 0.045, 10, 18), aMat);
-                            cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.76;
+                            const cuff = new THREE.Mesh(new THREE.TorusGeometry(shinBotR * 1.02, 0.045, 10, 18), aMat);
+                            cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.85;
                             mount.add(cuff);
                         } else if (pants.style === 'track' || pants.style === 'tuxpants') {
-                            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.008, shinR * 0.88 + 0.008, 0.80, 16, 1, true, sign > 0 ? Math.PI * 0.42 : -Math.PI * 0.58, Math.PI * 0.16), aMat);
-                            stripe.position.y = -0.40;
+                            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(shinR + 0.008, shinBotR + 0.008, 0.90, 16, 1, true, sign > 0 ? Math.PI * 0.42 : -Math.PI * 0.58, Math.PI * 0.16), aMat);
+                            stripe.position.y = -0.44;
                             mount.add(stripe);
                         }
                     });
@@ -5770,6 +6088,19 @@
         }
 
         function damagePlayer(dmg, attackerName = '') {
+            if (spectating) {
+                const kb = gameSettings.keybinds;
+                if (e.code === 'KeyF' || e.code === 'KeyC') { e.preventDefault(); toggleSpectateMode(); return; }
+                if (e.code === 'ArrowLeft' || (spectateMode === 'player' && (e.code === kb.left || e.code === 'KeyQ'))) { e.preventDefault(); cycleSpectateTarget(-1); return; }
+                if (e.code === 'ArrowRight' || (spectateMode === 'player' && (e.code === kb.right || e.code === 'KeyE'))) { e.preventDefault(); cycleSpectateTarget(1); return; }
+                if (e.code === kb.forward || e.code === 'ArrowUp') moveForward = true;
+                if (e.code === kb.backward || e.code === 'ArrowDown') moveBackward = true;
+                if (e.code === kb.left) moveLeft = true;
+                if (e.code === kb.right) moveRight = true;
+                if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); spectateUp = true; }
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyQ') spectateDown = true;
+                return;
+            }
             if (!gameActive) return;
             if (Date.now() < forceFieldUntil) {
                 // Force Field blocks 100% of incoming damage!
@@ -5800,7 +6131,7 @@
                         isFiring = false;
                         exitGamePointerLock();
                         if (typeof resetInputState === 'function') resetInputState();
-                        if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
+                        if (gameRig) gameRig.root.visible = false;
                         const mc = document.getElementById('mobile-controls');
                         if (mc) mc.classList.add('hidden');
                         const ab = document.getElementById('ability-bar');
@@ -5839,13 +6170,147 @@
             }
         }
 
+        let spectating = false;
+        let spectateMode = 'player'; // 'player' | 'free'
+        let spectateTargetIdx = 0;
+        let spectateYaw = 0;
+        let spectatePitch = 0.25;
+        let spectateDrag = false;
+        let spectateLastX = 0;
+        let spectateLastY = 0;
+        let spectateUp = false;
+        let spectateDown = false;
+        let spectateLookInitialized = false;
+        const spectateFreePos = typeof THREE !== 'undefined' ? new THREE.Vector3(0, 14, 24) : { x: 0, y: 14, z: 24 };
+        const spectateLookPos = typeof THREE !== 'undefined' ? new THREE.Vector3(0, 3.4, 0) : { x: 0, y: 3.4, z: 0 };
+
+        function getSpectateTargets() {
+            const list = [];
+            if (typeof remotePlayers !== 'undefined') {
+                Object.values(remotePlayers).forEach(rp => {
+                    if (rp && rp.rig && rp.rig.root && (typeof rp.hp !== 'number' || rp.hp > 0)) {
+                        list.push({ id: rp.id, name: rp.name || 'Fighter', rig: rp.rig });
+                    }
+                });
+            }
+            if (typeof aiOpponents !== 'undefined') {
+                aiOpponents.forEach(bot => {
+                    if (bot && bot.alive && bot.rig && bot.rig.root) {
+                        list.push({ id: 'bot-' + bot.idx, name: bot.name || `Bot ${bot.idx + 1}`, rig: bot.rig });
+                    }
+                });
+            }
+            return list;
+        }
+
+        function updateSpectateHUD() {
+            const labelEl = document.getElementById('spectate-target-label');
+            const modeBtn = document.getElementById('btn-spec-mode');
+            const prevBtn = document.getElementById('btn-spec-prev');
+            const nextBtn = document.getElementById('btn-spec-next');
+            const targets = getSpectateTargets();
+
+            if (spectateMode === 'player' && targets.length > 0) {
+                spectateTargetIdx = ((spectateTargetIdx % targets.length) + targets.length) % targets.length;
+                const t = targets[spectateTargetIdx];
+                if (labelEl) labelEl.textContent = `${t.name} (${spectateTargetIdx + 1}/${targets.length})`;
+                if (modeBtn) modeBtn.textContent = 'Switch to Free Cam';
+            } else {
+                if (labelEl) labelEl.textContent = targets.length > 0 ? 'Free Range Camera' : 'Free Range Camera (No Active Fighters)';
+                if (modeBtn) modeBtn.textContent = targets.length > 0 ? 'Follow Character' : 'Free Cam Active';
+            }
+            if (prevBtn) prevBtn.disabled = targets.length === 0;
+            if (nextBtn) nextBtn.disabled = targets.length === 0;
+        }
+
+        function startSpectating() {
+            const elim = document.getElementById('eliminated-screen');
+            if (elim) elim.classList.add('hidden');
+            spectating = true;
+            gameActive = false;
+            spectateDrag = false;
+            spectateUp = false;
+            spectateDown = false;
+            if (typeof resetInputState === 'function') resetInputState();
+            if (gameRig) gameRig.root.visible = false;
+            if (camera) {
+                spectateFreePos.copy(camera.position);
+                spectateFreePos.y = Math.max(4, spectateFreePos.y);
+            }
+            spectatePitch = 0.25;
+            spectateLookInitialized = false;
+            const targets = getSpectateTargets();
+            spectateMode = targets.length > 0 ? 'player' : 'free';
+            spectateTargetIdx = 0;
+            const hudEl = document.getElementById('spectate-hud');
+            if (hudEl) hudEl.classList.remove('hidden');
+            updateSpectateHUD();
+        }
+
+        function stopSpectating() {
+            spectating = false;
+            spectateDrag = false;
+            spectateUp = false;
+            spectateDown = false;
+            const hudEl = document.getElementById('spectate-hud');
+            if (hudEl) hudEl.classList.add('hidden');
+            if (gameRig) gameRig.root.visible = true;
+        }
+
+        function toggleSpectateMode() {
+            if (!spectating) return;
+            const targets = getSpectateTargets();
+            if (spectateMode === 'player') {
+                if (camera) spectateFreePos.copy(camera.position);
+                spectateMode = 'free';
+                showToast('Spectate: Free Range Camera');
+            } else {
+                if (targets.length === 0) {
+                    showToast('No active fighters to follow — staying in Free Camera');
+                    return;
+                }
+                spectateMode = 'player';
+                spectateTargetIdx = ((spectateTargetIdx % targets.length) + targets.length) % targets.length;
+                showToast(`Spectating ${targets[spectateTargetIdx].name}`);
+            }
+            updateSpectateHUD();
+        }
+
+        function cycleSpectateTarget(dir) {
+            if (!spectating) return;
+            const targets = getSpectateTargets();
+            if (targets.length === 0) {
+                spectateMode = 'free';
+                updateSpectateHUD();
+                showToast('No active fighters to switch to');
+                return;
+            }
+            spectateMode = 'player';
+            spectateTargetIdx = ((spectateTargetIdx + dir) % targets.length + targets.length) % targets.length;
+            updateSpectateHUD();
+        }
+
         const btnPlayAgain = document.getElementById('btn-play-again');
         if (btnPlayAgain) {
             btnPlayAgain.addEventListener('click', () => startGame(currentMode));
         }
+        const btnSpectate = document.getElementById('btn-spectate');
+        if (btnSpectate) {
+            btnSpectate.addEventListener('click', () => startSpectating());
+        }
+        const btnSpecPrev = document.getElementById('btn-spec-prev');
+        if (btnSpecPrev) btnSpecPrev.addEventListener('click', () => cycleSpectateTarget(-1));
+        const btnSpecNext = document.getElementById('btn-spec-next');
+        if (btnSpecNext) btnSpecNext.addEventListener('click', () => cycleSpectateTarget(1));
+        const btnSpecMode = document.getElementById('btn-spec-mode');
+        if (btnSpecMode) btnSpecMode.addEventListener('click', () => toggleSpectateMode());
+        const btnSpecPlay = document.getElementById('btn-spec-play');
+        if (btnSpecPlay) btnSpecPlay.addEventListener('click', () => startGame(currentMode));
+        const btnSpecMenu = document.getElementById('btn-spec-menu');
+        if (btnSpecMenu) btnSpecMenu.addEventListener('click', () => openScreen('main-menu', 'Main Menu'));
 
         function updateAIOpponents() {
-            if (!gameActive || !gameRig || aiOpponents.length === 0) return;
+            if ((!gameActive && !spectating) || !gameRig || aiOpponents.length === 0) return;
             const pPos = gameRig.root.position;
 
             aiOpponents.forEach(bot => {
@@ -6009,7 +6474,7 @@
                 if (bot.meleeAnim > 0.01) bot.meleeAnim = Math.max(0, bot.meleeAnim - 0.09); else bot.meleeAnim = 0;
 
                 if (bot.style === 'melee') {
-                    if (dist < 5.0 && bot.attackCooldown <= 0) {
+                    if (gameActive && dist < 5.0 && bot.attackCooldown <= 0) {
                         bot.attackCooldown = 58 + Math.floor(Math.random() * 24);
                         bot.meleeAnim = 1.0;
                         bot.meleeVariant = Math.floor(Math.random() * 3);
@@ -6045,7 +6510,7 @@
                     bot.rig.rightArm.rotation.x = 0.85;
                     bot.rig.rightArm.rotation.y = 0;
                     bot.rig.rightElbow.rotation.x = 0.72;
-                    if (dist < 40 && bot.attackCooldown <= 0) {
+                    if (gameActive && dist < 40 && bot.attackCooldown <= 0) {
                         bot.attackCooldown = 78 + Math.floor(Math.random() * 45);
                         const muzzle = new THREE.Vector3(0, 0, -1.2);
                         bot.rig.weaponMount.localToWorld(muzzle);
@@ -6342,7 +6807,7 @@
                 });
 
                 client.on('message', (topic, payload) => {
-                    if (!gameActive || currentMode !== 'Quick Match') return;
+                    if ((!gameActive && !spectating) || currentMode !== 'Quick Match') return;
                     try {
                         const msg = JSON.parse(payload.toString());
                         if (!msg || !msg.id || msg.id === MY_CLIENT_ID) return;
@@ -6496,7 +6961,7 @@
         window.addEventListener('beforeunload', leaveGlobalOnlineServer);
 
         function updateRemotePlayers() {
-            if (!gameActive || currentMode !== 'Quick Match') return;
+            if ((!gameActive && !spectating) || currentMode !== 'Quick Match') return;
             const now = Date.now();
 
             Object.keys(remotePlayers).forEach(id => {
@@ -6524,9 +6989,9 @@
                     // Instant snap on respawn or blink strike
                     root.position.set(rp.tx, rp.ty, rp.tz);
                 } else {
-                    root.position.x += (rp.tx - root.position.x) * 0.45;
-                    root.position.y += (rp.ty - root.position.y) * 0.45;
-                    root.position.z += (rp.tz - root.position.z) * 0.45;
+                    root.position.x += (rp.tx - root.position.x) * 0.24;
+                    root.position.y += (rp.ty - root.position.y) * 0.24;
+                    root.position.z += (rp.tz - root.position.z) * 0.24;
                 }
 
                 let diff = rp.try - root.rotation.y;
@@ -7087,6 +7552,7 @@
             updateLoadoutSummary();
             updatePracticeHUD();
             resetAmmo();
+            if (typeof stopSpectating === 'function') stopSpectating();
             isFiring = false;
             optionsOpen = false;
             gameActive = true;
@@ -7783,6 +8249,19 @@
                 syncSettingsUI();
                 return;
             }
+            if (spectating) {
+                const kb = gameSettings.keybinds;
+                if (e.code === 'KeyF' || e.code === 'KeyC') { e.preventDefault(); toggleSpectateMode(); return; }
+                if (e.code === 'ArrowLeft' || (spectateMode === 'player' && (e.code === kb.left || e.code === 'KeyQ'))) { e.preventDefault(); cycleSpectateTarget(-1); return; }
+                if (e.code === 'ArrowRight' || (spectateMode === 'player' && (e.code === kb.right || e.code === 'KeyE'))) { e.preventDefault(); cycleSpectateTarget(1); return; }
+                if (e.code === kb.forward || e.code === 'ArrowUp') moveForward = true;
+                if (e.code === kb.backward || e.code === 'ArrowDown') moveBackward = true;
+                if (e.code === kb.left) moveLeft = true;
+                if (e.code === kb.right) moveRight = true;
+                if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); spectateUp = true; }
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyQ') spectateDown = true;
+                return;
+            }
             if (!gameActive) return;
             if (e.code === 'Escape') {
                 e.preventDefault();
@@ -7808,11 +8287,22 @@
             if (e.code === kb.backward || e.code === 'ArrowDown') moveBackward = false;
             if (e.code === kb.left || e.code === 'ArrowLeft') moveLeft = false;
             if (e.code === kb.right || e.code === 'ArrowRight') moveRight = false;
+            if (e.code === 'Space' || e.code === 'KeyE') spectateUp = false;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyQ') spectateDown = false;
         });
 
         let lastTouchTime = 0;
 
         window.addEventListener('mousedown', e => {
+            if (spectating) {
+                if (e.target && e.target.closest && e.target.closest('#spectate-hud, button')) return;
+                if (e.button === 0) {
+                    spectateDrag = true;
+                    spectateLastX = e.clientX;
+                    spectateLastY = e.clientY;
+                }
+                return;
+            }
             if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
             if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, #ability-bar, #options-screen, button')) return;
             requestGamePointerLock();
@@ -7832,11 +8322,24 @@
         });
 
         window.addEventListener('mouseup', e => {
+            if (e.button === 0) spectateDrag = false;
             if (Date.now() - lastTouchTime < 700) return;
             if (e.button === 0) isFiring = false;
         });
 
         window.addEventListener('mousemove', e => {
+            if (spectating) {
+                if (!spectateDrag) return;
+                const sens = gameSettings ? gameSettings.mouseSens : 1.0;
+                const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
+                const dx = (typeof e.movementX === 'number' && e.movementX !== 0) ? e.movementX : (e.clientX - spectateLastX);
+                const dy = (typeof e.movementY === 'number' && e.movementY !== 0) ? e.movementY : (e.clientY - spectateLastY);
+                spectateLastX = e.clientX;
+                spectateLastY = e.clientY;
+                spectateYaw -= dx * 0.0045 * sens;
+                spectatePitch = Math.max(-0.95, Math.min(1.15, spectatePitch + dy * 0.0035 * sens * inv));
+                return;
+            }
             if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
             const sens = gameSettings ? gameSettings.mouseSens : 1.0;
             const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
@@ -8707,6 +9210,81 @@
                     updateHealthChests();
                     updateSpecialBarUI();
                     updateForceFieldVisual();
+                } else if (spectating) {
+                    if (speedLinesEl) speedLinesEl.classList.remove('active');
+                    stickman.visible = false;
+                    updateAIOpponents();
+                    updateRemotePlayers();
+                    updateHealthChests();
+
+                    const targets = getSpectateTargets();
+                    if (spectateMode === 'player' && targets.length > 0) {
+                        if (spectateTargetIdx >= targets.length) {
+                            spectateTargetIdx = 0;
+                            updateSpectateHUD();
+                        }
+                        const t = targets[spectateTargetIdx];
+                        const tp = t.rig.root.position;
+                        if (!spectateLookInitialized) {
+                            spectateLookPos.set(tp.x, tp.y + 3.4, tp.z);
+                            spectateLookInitialized = true;
+                        } else {
+                            spectateLookPos.x += (tp.x - spectateLookPos.x) * 0.18;
+                            spectateLookPos.y += (tp.y + 3.4 - spectateLookPos.y) * 0.18;
+                            spectateLookPos.z += (tp.z - spectateLookPos.z) * 0.18;
+                        }
+                        const orbitDist = 11.5;
+                        const desiredX = Math.max(-146, Math.min(146, spectateLookPos.x + Math.sin(spectateYaw) * Math.cos(spectatePitch) * orbitDist));
+                        const desiredY = Math.max(2.0, Math.min(85, spectateLookPos.y + 1.0 + Math.sin(spectatePitch) * orbitDist));
+                        const desiredZ = Math.max(-146, Math.min(146, spectateLookPos.z + Math.cos(spectateYaw) * Math.cos(spectatePitch) * orbitDist));
+                        camera.position.x += (desiredX - camera.position.x) * 0.18;
+                        camera.position.y += (desiredY - camera.position.y) * 0.18;
+                        camera.position.z += (desiredZ - camera.position.z) * 0.18;
+                        camera.lookAt(spectateLookPos.x, spectateLookPos.y, spectateLookPos.z);
+                    } else {
+                        if (spectateMode === 'player') {
+                            spectateMode = 'free';
+                            spectateFreePos.copy(camera.position);
+                            updateSpectateHUD();
+                        }
+                        const fwdX = -Math.sin(spectateYaw) * Math.cos(spectatePitch);
+                        const fwdY = -Math.sin(spectatePitch);
+                        const fwdZ = -Math.cos(spectateYaw) * Math.cos(spectatePitch);
+                        const rgtX = Math.cos(spectateYaw);
+                        const rgtZ = -Math.sin(spectateYaw);
+                        const flySpeed = 0.68;
+                        if (moveForward) {
+                            spectateFreePos.x += fwdX * flySpeed;
+                            spectateFreePos.y += fwdY * flySpeed;
+                            spectateFreePos.z += fwdZ * flySpeed;
+                        }
+                        if (moveBackward) {
+                            spectateFreePos.x -= fwdX * flySpeed;
+                            spectateFreePos.y -= fwdY * flySpeed;
+                            spectateFreePos.z -= fwdZ * flySpeed;
+                        }
+                        if (moveRight) {
+                            spectateFreePos.x += rgtX * flySpeed;
+                            spectateFreePos.z += rgtZ * flySpeed;
+                        }
+                        if (moveLeft) {
+                            spectateFreePos.x -= rgtX * flySpeed;
+                            spectateFreePos.z -= rgtZ * flySpeed;
+                        }
+                        if (spectateUp) spectateFreePos.y += flySpeed * 0.8;
+                        if (spectateDown) spectateFreePos.y -= flySpeed * 0.8;
+
+                        spectateFreePos.x = Math.max(-146, Math.min(146, spectateFreePos.x));
+                        spectateFreePos.y = Math.max(2.0, Math.min(85, spectateFreePos.y));
+                        spectateFreePos.z = Math.max(-146, Math.min(146, spectateFreePos.z));
+
+                        camera.position.lerp(spectateFreePos, 0.28);
+                        camera.lookAt(
+                            camera.position.x + fwdX * 14,
+                            camera.position.y + fwdY * 14,
+                            camera.position.z + fwdZ * 14
+                        );
+                    }
                 } else if (currentScreen === 'title-screen') {
                     if (speedLinesEl) speedLinesEl.classList.remove('active');
                     if (titleRivalRig) titleRivalRig.root.visible = true;
