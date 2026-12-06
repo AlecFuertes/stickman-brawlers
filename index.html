@@ -1554,27 +1554,40 @@
             <div class="coin-pill"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         </div>
         <div class="panel-container">
-            <div class="tabs" id="store-tabs">
-                <button type="button" class="tab-btn active" data-target="store-hats" id="tab-store-hats">Hats Store (196)</button>
-                <button type="button" class="tab-btn" data-target="store-weapons" id="tab-store-weapons">Weapons Store (196)</button>
-                <button type="button" class="tab-btn" data-target="store-shirts" id="tab-store-shirts">Shirts Store (196)</button>
-                <button type="button" class="tab-btn" data-target="store-pants" id="tab-store-pants">Pants Store (196)</button>
-            </div>
-            <div class="store-toolbar">
-                <input type="text" id="store-search" placeholder="Search 1,000 items by name or 3D mod...">
-                <div class="filter-group" id="store-rarity-filters">
-                    <button type="button" class="filter-btn active" data-rarity="all">All</button>
-                    <button type="button" class="filter-btn" data-rarity="common">Common</button>
-                    <button type="button" class="filter-btn" data-rarity="rare">Rare</button>
-                    <button type="button" class="filter-btn" data-rarity="epic">Epic</button>
-                    <button type="button" class="filter-btn" data-rarity="legendary">Legendary</button>
+            <div class="locker-layout">
+                <div class="locker-left">
+                    <div class="tabs" id="store-tabs">
+                        <button type="button" class="tab-btn active" data-target="store-hats" id="tab-store-hats">Hats Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-weapons" id="tab-store-weapons">Weapons Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-shirts" id="tab-store-shirts">Shirts Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-pants" id="tab-store-pants">Pants Store (196)</button>
+                    </div>
+                    <div class="store-toolbar">
+                        <input type="text" id="store-search" placeholder="Search 1,000 items by name or 3D mod...">
+                        <div class="filter-group" id="store-rarity-filters">
+                            <button type="button" class="filter-btn active" data-rarity="all">All</button>
+                            <button type="button" class="filter-btn" data-rarity="common">Common</button>
+                            <button type="button" class="filter-btn" data-rarity="rare">Rare</button>
+                            <button type="button" class="filter-btn" data-rarity="epic">Epic</button>
+                            <button type="button" class="filter-btn" data-rarity="legendary">Legendary</button>
+                        </div>
+                        <div class="store-count-info" id="store-count-info">Showing 196 of 196</div>
+                    </div>
+                    <div id="store-hats" class="tab-content active"><div class="grid" id="store-hats-grid"></div></div>
+                    <div id="store-weapons" class="tab-content"><div class="grid" id="store-weapons-grid"></div></div>
+                    <div id="store-shirts" class="tab-content"><div class="grid" id="store-shirts-grid"></div></div>
+                    <div id="store-pants" class="tab-content"><div class="grid" id="store-pants-grid"></div></div>
                 </div>
-                <div class="store-count-info" id="store-count-info">Showing 196 of 196</div>
+                <div class="locker-preview-pane">
+                    <div style="font-size:0.85rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
+                    <div id="store-preview-canvas" style="width:100%; height:290px; border-radius:10px; background:radial-gradient(circle at 50% 42%, rgba(0,255,204,0.12), rgba(8,10,22,0.85)); cursor:grab; overflow:hidden;"></div>
+                    <div class="loadout-summary" style="width:100%;">
+                        <div id="store-preview-name" style="font-weight:900; color:#fff; font-size:0.98rem;">Select an item to preview</div>
+                        <div id="store-preview-meta" style="color:#9aa0b8; font-size:0.82rem; margin-top:2px;">Click any item on the left to try it on your stickman!</div>
+                    </div>
+                    <button type="button" class="menu-btn hidden" id="btn-store-buy" style="width:100%; text-align:center; padding:12px 16px; font-size:1rem; border-left-color:#00f5d4;">Buy</button>
+                </div>
             </div>
-            <div id="store-hats" class="tab-content active"><div class="grid" id="store-hats-grid"></div></div>
-            <div id="store-weapons" class="tab-content"><div class="grid" id="store-weapons-grid"></div></div>
-            <div id="store-shirts" class="tab-content"><div class="grid" id="store-shirts-grid"></div></div>
-            <div id="store-pants" class="tab-content"><div class="grid" id="store-pants-grid"></div></div>
         </div>
     </div>
 
@@ -2960,9 +2973,12 @@
                 logStatus('Opened ' + (label || screenId));
                 if (screenId === 'locker-screen') {
                     renderLocker();
-                    ensureLockerPreview();
+                    ensureLockerPreview('locker-preview-canvas', playerState.equipped);
                 } else if (screenId === 'store-screen') {
                     renderStore();
+                    const previewEq = storePreviewItem ? Object.assign({}, playerState.equipped, { [storePreviewItem.category]: storePreviewItem.id }) : playerState.equipped;
+                    ensureLockerPreview('store-preview-canvas', previewEq);
+                    if (typeof updateStorePreviewPanel === 'function') updateStorePreviewPanel();
                 } else if (screenId === 'friends-screen' && typeof renderFriendsScreen === 'function') {
                     renderFriendsScreen();
                 } else if (screenId === 'profile-screen' && typeof renderProfileScreen === 'function') {
@@ -3637,6 +3653,69 @@
             });
         });
 
+        let storePreviewItem = null;
+
+        function updateStorePreviewPanel() {
+            const nameEl = document.getElementById('store-preview-name');
+            const metaEl = document.getElementById('store-preview-meta');
+            const buyBtn = document.getElementById('btn-store-buy');
+            if (!storePreviewItem) {
+                if (nameEl) nameEl.textContent = 'Select an item to preview';
+                if (metaEl) metaEl.textContent = 'Click any item on the left to try it on your stickman!';
+                if (buyBtn) buyBtn.classList.add('hidden');
+                return;
+            }
+            const item = storePreviewItem;
+            const isOwned = playerState.owned[item.category].includes(item.id);
+            const isEquipped = playerState.equipped[item.category] === item.id;
+            const canAfford = playerState.coins >= item.price;
+
+            if (nameEl) nameEl.textContent = item.name;
+            if (metaEl) metaEl.textContent = `${item.rarity.toUpperCase()} • ${item.category.slice(0, -1).toUpperCase()}${item.mod ? ' • ' + item.mod : ''}`;
+            if (buyBtn) {
+                buyBtn.classList.remove('hidden');
+                if (isEquipped) {
+                    buyBtn.textContent = '★ Equipped';
+                    buyBtn.disabled = true;
+                    buyBtn.style.borderLeftColor = '#ffcc00';
+                    buyBtn.style.opacity = '0.85';
+                } else if (isOwned) {
+                    buyBtn.textContent = 'Equip Item';
+                    buyBtn.disabled = false;
+                    buyBtn.style.borderLeftColor = '#00e676';
+                    buyBtn.style.opacity = '1';
+                } else if (canAfford) {
+                    buyBtn.textContent = `Buy ($${item.price.toLocaleString()})`;
+                    buyBtn.disabled = false;
+                    buyBtn.style.borderLeftColor = '#00f5d4';
+                    buyBtn.style.opacity = '1';
+                } else {
+                    buyBtn.textContent = `Need $${item.price.toLocaleString()} Coins`;
+                    buyBtn.disabled = false;
+                    buyBtn.style.borderLeftColor = '#ff2a5f';
+                    buyBtn.style.opacity = '0.8';
+                }
+            }
+        }
+
+        function selectStorePreviewItem(item) {
+            storePreviewItem = item;
+            if (lockerRig) {
+                applyLoadoutToRig(lockerRig, Object.assign({}, playerState.equipped, { [item.category]: item.id }));
+            }
+            updateStorePreviewPanel();
+            renderStore();
+        }
+
+        const btnStoreBuy = document.getElementById('btn-store-buy');
+        if (btnStoreBuy) {
+            btnStoreBuy.addEventListener('click', () => {
+                if (!storePreviewItem) return;
+                buyItem(storePreviewItem);
+                updateStorePreviewPanel();
+            });
+        }
+
         function renderStore() {
             // Always update tab counts (cheap array filter, no DOM/canvas work)
             CATEGORIES.forEach(cat => {
@@ -3682,9 +3761,10 @@
                 const isEquipped = playerState.equipped[activeCat] === item.id;
                 const canAfford = playerState.coins >= item.price;
 
+                const isSelectedPreview = storePreviewItem && storePreviewItem.id === item.id;
                 const card = document.createElement('div');
                 card.className = 'item-card' +
-                    (isEquipped ? ' equipped' : isOwned ? ' owned-store' : (!canAfford ? ' locked-afford' : ''));
+                    (isSelectedPreview ? ' equipped' : isEquipped ? ' equipped' : isOwned ? ' owned-store' : (!canAfford ? ' locked-afford' : ''));
 
                 let statusHtml = `$${item.price.toLocaleString()}`;
                 let statusColor = canAfford ? '#00ffcc' : '#ff6b81';
@@ -3702,7 +3782,7 @@
                     <div class="item-name" title="${item.name}">${item.name}</div>
                     <div class="item-price" style="color:${statusColor}">${statusHtml}</div>
                 `;
-                card.addEventListener('click', () => buyItem(item));
+                card.addEventListener('click', () => selectStorePreviewItem(item));
                 frag.appendChild(card);
             });
             if (filteredItems.length > storeLimit) {
@@ -5640,14 +5720,14 @@
         let previewScene, previewCamera, previewRenderer, lockerRig;
         let previewDragging = false, previewLastX = 0, previewYaw = 0.4;
 
-        function ensureLockerPreview() {
+        function ensureLockerPreview(targetHostId = 'locker-preview-canvas', customEquipped = null) {
             if (typeof THREE === 'undefined') return;
-            const host = document.getElementById('locker-preview-canvas');
+            const host = document.getElementById(targetHostId);
             if (!host) return;
 
             if (!previewRenderer) {
                 const w = host.clientWidth || 278;
-                const h = host.clientHeight || 310;
+                const h = host.clientHeight || 290;
                 previewScene = new THREE.Scene();
                 previewCamera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
                 previewCamera.position.set(0, 3.6, 9.6);
@@ -5691,7 +5771,7 @@
                 lockerRig.rightKnee.rotation.x = -0.08;
                 previewScene.add(lockerRig.root);
 
-                host.addEventListener('mousedown', e => {
+                previewRenderer.domElement.addEventListener('mousedown', e => {
                     previewDragging = true;
                     previewLastX = e.clientX;
                 });
@@ -5701,7 +5781,7 @@
                     previewYaw += (e.clientX - previewLastX) * 0.015;
                     previewLastX = e.clientX;
                 });
-                host.addEventListener('touchstart', e => {
+                previewRenderer.domElement.addEventListener('touchstart', e => {
                     if (e.touches.length > 0) {
                         previewDragging = true;
                         previewLastX = e.touches[0].clientX;
@@ -5715,13 +5795,21 @@
                 }, { passive: true });
 
                 animatePreview();
+            } else if (previewRenderer.domElement.parentNode !== host) {
+                host.innerHTML = '';
+                host.appendChild(previewRenderer.domElement);
+                const w = host.clientWidth || 278;
+                const h = host.clientHeight || 290;
+                previewCamera.aspect = w / h;
+                previewCamera.updateProjectionMatrix();
+                previewRenderer.setSize(w, h);
             }
-            applyLoadoutToRig(lockerRig, playerState.equipped);
+            applyLoadoutToRig(lockerRig, customEquipped || playerState.equipped);
         }
 
         function animatePreview() {
             requestAnimationFrame(animatePreview);
-            if (currentScreen !== 'locker-screen' || !previewRenderer || !lockerRig) return;
+            if ((currentScreen !== 'locker-screen' && currentScreen !== 'store-screen') || !previewRenderer || !lockerRig) return;
             if (!previewDragging) previewYaw += 0.012;
             lockerRig.root.rotation.y = previewYaw;
             previewRenderer.render(previewScene, previewCamera);
@@ -9054,7 +9142,7 @@
             camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, isSmallMobile ? 420 : 680);
             renderer = new THREE.WebGLRenderer({ antialias: !isSmallMobile, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(isSmallMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(isSmallMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
             renderer.shadowMap.enabled = !isSmallMobile;
             if (!isSmallMobile) {
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -9068,8 +9156,8 @@
             const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.15);
             dirLight.position.set(28, 42, 22);
             dirLight.castShadow = !isSmallMobile;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
             dirLight.shadow.camera.near = 2;
             dirLight.shadow.camera.far = 140;
             dirLight.shadow.camera.left = -54;
@@ -9660,9 +9748,9 @@
         function animate3D() {
             requestAnimationFrame(animate3D);
             const nowAnim = performance.now();
-            const dtScale = Math.min(4.0, Math.max(0.4, ((nowAnim - lastAnimTime) / 1000) * 60));
+            const dtScale = Math.min(3.5, Math.max(1.0, ((nowAnim - lastAnimTime) / 1000) * 60));
             lastAnimTime = nowAnim;
-            animationTime += 0.05 * dtScale;
+            animationTime += 0.05;
 
             if (skyParticles) {
                 skyParticles.rotation.y += 0.0008;
@@ -9843,7 +9931,7 @@
                 const speedLinesEl = document.getElementById('speed-lines');
 
                 if (gameActive) {
-                    const baseSpeed = (typeof isTouchDevice === 'function' && isTouchDevice()) ? 0.50 : 0.36;
+                    const baseSpeed = (typeof isTouchDevice === 'function' && isTouchDevice()) ? 0.50 : 0.48;
                     const speed = baseSpeed * dtScale;
                     let moving = false;
                     let strafeDir = 0;
