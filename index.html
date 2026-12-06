@@ -1379,7 +1379,14 @@
             <!-- Emblem & Avatar Color -->
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
-                    <div style="font-size:0.78rem; font-weight:800; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Avatar Emblem</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#ffd02b; text-transform:uppercase;">Avatar Emblem</span>
+                        <div style="display:flex; gap:6px;">
+                            <input type="file" id="profile-avatar-file" accept=".jpg,.jpeg,image/jpeg" style="display:none;">
+                            <button type="button" class="touch-toggle-btn" id="btn-profile-upload-jpeg" style="padding:4px 10px; font-size:0.75rem;">Upload JPEG</button>
+                            <button type="button" class="touch-toggle-btn hidden" id="btn-profile-clear-jpeg" style="padding:4px 10px; font-size:0.75rem; border-color:#ff2a5f; color:#ff6b81;">Clear</button>
+                        </div>
+                    </div>
                     <div id="profile-emblem-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
                 </div>
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
@@ -2274,6 +2281,7 @@
         function getDefaultProfile() {
             return {
                 emblem: '🥷',
+                avatarImage: '',
                 color: '#a855f7',
                 title: 'Brawler',
                 bio: 'Ready to brawl!',
@@ -2298,7 +2306,13 @@
             const p = ensureProfile();
             const em = document.getElementById('main-profile-emblem');
             const tl = document.getElementById('main-profile-title');
-            if (em) em.textContent = p.emblem;
+            if (em) {
+                if (p.avatarImage) {
+                    em.innerHTML = `<img src="${p.avatarImage}" alt="Avatar" style="width:22px; height:22px; border-radius:50%; object-fit:cover; vertical-align:middle; border:1.5px solid ${p.color};">`;
+                } else {
+                    em.textContent = p.emblem;
+                }
+            }
             if (tl) { tl.textContent = `[${p.title}]`; tl.style.color = p.color; }
         }
         const PROFILE_EMBLEMS = ['🥷', '⚔️', '🔥', '⚡', '👑', '💀', '🐉', '🎯'];
@@ -2319,10 +2333,16 @@
             const stFriends = document.getElementById('profile-stat-friends');
 
             if (avatar) {
-                avatar.textContent = p.emblem;
+                if (p.avatarImage) {
+                    avatar.innerHTML = `<img src="${p.avatarImage}" alt="Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+                } else {
+                    avatar.textContent = p.emblem;
+                }
                 avatar.style.background = p.color;
                 avatar.style.boxShadow = `0 0 18px ${p.color}88`;
             }
+            const clearJpegBtn = document.getElementById('btn-profile-clear-jpeg');
+            if (clearJpegBtn) clearJpegBtn.classList.toggle('hidden', !p.avatarImage);
             if (bTitle) { bTitle.textContent = p.title; bTitle.style.color = p.color; bTitle.style.borderColor = p.color; }
             if (bReg) bReg.textContent = p.region;
             if (bBio) bBio.textContent = p.bio || 'Ready to brawl!';
@@ -2343,9 +2363,9 @@
                     const b = document.createElement('button');
                     b.type = 'button';
                     b.className = 'touch-toggle-btn';
-                    b.style.cssText = `font-size:1.25rem; padding:6px 11px; ${p.emblem === em ? `border-color:${p.color}; background:rgba(255,255,255,0.16);` : ''}`;
+                    b.style.cssText = `font-size:1.25rem; padding:6px 11px; ${(!p.avatarImage && p.emblem === em) ? `border-color:${p.color}; background:rgba(255,255,255,0.16);` : ''}`;
                     b.textContent = em;
-                    b.onclick = () => { p.emblem = em; saveState(true); renderProfileScreen(); };
+                    b.onclick = () => { p.avatarImage = ''; p.emblem = em; saveState(true); renderProfileScreen(); };
                     emBox.appendChild(b);
                 });
             }
@@ -2448,6 +2468,53 @@
                 p.allowCoopInvites = !p.allowCoopInvites;
                 saveState(true);
                 renderProfileScreen();
+            });
+        }
+        const btnProfUploadJpeg = document.getElementById('btn-profile-upload-jpeg');
+        const profileAvatarFile = document.getElementById('profile-avatar-file');
+        const btnProfClearJpeg = document.getElementById('btn-profile-clear-jpeg');
+        if (btnProfUploadJpeg && profileAvatarFile) {
+            btnProfUploadJpeg.addEventListener('click', () => profileAvatarFile.click());
+            profileAvatarFile.addEventListener('change', () => {
+                const file = profileAvatarFile.files && profileAvatarFile.files[0];
+                if (!file) return;
+                const isJpeg = /image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name);
+                if (!isJpeg) {
+                    showToast('Please select a .jpg or .jpeg file!', true);
+                    profileAvatarFile.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const c = document.createElement('canvas');
+                        c.width = 128;
+                        c.height = 128;
+                        const ctx = c.getContext('2d');
+                        const side = Math.min(img.width, img.height);
+                        const sx = (img.width - side) / 2;
+                        const sy = (img.height - side) / 2;
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
+                        const p = ensureProfile();
+                        p.avatarImage = c.toDataURL('image/jpeg', 0.82);
+                        saveState(true);
+                        renderProfileScreen();
+                        showToast('Custom JPEG avatar saved!');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                profileAvatarFile.value = '';
+            });
+        }
+        if (btnProfClearJpeg) {
+            btnProfClearJpeg.addEventListener('click', () => {
+                const p = ensureProfile();
+                p.avatarImage = '';
+                saveState(true);
+                renderProfileScreen();
+                showToast('Restored emoji emblem!');
             });
         }
 
