@@ -2155,7 +2155,9 @@
                     coins: playerState.coins,
                     owned: compactOwnedForStorage(playerState.owned, playerState.username),
                     equipped: playerState.equipped,
-                    favorites: playerState.favorites || []
+                    favorites: playerState.favorites || [],
+                    friends: playerState.friends || [],
+                    friendRequests: playerState.friendRequests || []
                 };
                 localStorage.setItem(SAVE_KEY, JSON.stringify(compactState));
                 if (playerState.username) {
@@ -2168,6 +2170,8 @@
                         accts[key].owned = compactOwnedForStorage(playerState.owned, playerState.username);
                         accts[key].equipped = playerState.equipped;
                         accts[key].favorites = playerState.favorites || [];
+                        accts[key].friends = playerState.friends || [];
+                        accts[key].friendRequests = playerState.friendRequests || [];
                         accts[key].updatedAt = Date.now();
                         saveAccounts(accts);
                         if (immediateCloud) cloudPublishAccount(accts[key]);
@@ -2386,10 +2390,15 @@
                     shirts: acct.equipped?.shirts !== undefined ? acct.equipped.shirts : def.equipped.shirts,
                     pants: acct.equipped?.pants !== undefined ? acct.equipped.pants : def.equipped.pants
                 },
-                favorites: Array.isArray(acct.favorites) ? acct.favorites : []
+                favorites: Array.isArray(acct.favorites) ? acct.favorites : [],
+                friends: Array.isArray(acct.friends) ? acct.friends : [],
+                friendRequests: Array.isArray(acct.friendRequests) ? acct.friendRequests : []
             };
             applyDevUnlockIfOwner();
             saveState();
+            if (typeof saveSocialData === 'function') {
+                saveSocialData({ friends: playerState.friends, requests: playerState.friendRequests }, false);
+            }
 
             if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
             if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
@@ -6721,22 +6730,38 @@
             return 'stickman_rivals_social_' + getMyUserKey();
         }
         function loadSocialData() {
+            const mergedFriends = [];
+            const seenF = new Set();
+            const mergedReqs = [];
+            const seenR = new Set();
+            const addList = (arr, out, seen) => {
+                if (!Array.isArray(arr)) return;
+                arr.forEach(item => {
+                    if (item && item.key && !seen.has(item.key)) {
+                        seen.add(item.key);
+                        out.push(item);
+                    }
+                });
+            };
+            addList(playerState.friends, mergedFriends, seenF);
+            addList(playerState.friendRequests, mergedReqs, seenR);
             try {
                 const raw = localStorage.getItem(getSocialStorageKey());
                 if (raw) {
                     const p = JSON.parse(raw);
-                    return {
-                        friends: Array.isArray(p.friends) ? p.friends : [],
-                        requests: Array.isArray(p.requests) ? p.requests : []
-                    };
+                    addList(p.friends, mergedFriends, seenF);
+                    addList(p.requests, mergedReqs, seenR);
                 }
             } catch {}
-            return { friends: [], requests: [] };
+            return { friends: mergedFriends, requests: mergedReqs };
         }
-        function saveSocialData(data) {
+        function saveSocialData(data, syncCloud = true) {
             try {
                 localStorage.setItem(getSocialStorageKey(), JSON.stringify(data));
             } catch {}
+            playerState.friends = Array.isArray(data.friends) ? data.friends : [];
+            playerState.friendRequests = Array.isArray(data.requests) ? data.requests : [];
+            if (syncCloud) saveState(true);
         }
         function updateFriendsBadge() {
             const badge = document.getElementById('friends-badge');
