@@ -9549,10 +9549,17 @@
                 }
                 joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
                 const deadzone = 0.14;
-                const nx = dx / maxR;
-                const ny = dy / maxR;
-                joyX = Math.abs(nx) < deadzone ? 0 : nx;
-                joyY = Math.abs(ny) < deadzone ? 0 : ny;
+                const mag = dist / maxR;
+                if (mag < deadzone) {
+                    joyX = 0;
+                    joyY = 0;
+                } else {
+                    const boosted = Math.min(1, (mag - deadzone) / (0.55 - deadzone));
+                    const ux = dx / (dist || 1);
+                    const uy = dy / (dist || 1);
+                    joyX = ux * boosted;
+                    joyY = uy * boosted;
+                }
             }
 
             if (joyZone) {
@@ -9698,9 +9705,13 @@
             window.addEventListener('pointercancel', handlePointerEnd);
         })();
 
+        let lastAnimTime = performance.now();
         function animate3D() {
             requestAnimationFrame(animate3D);
-            animationTime += 0.05;
+            const nowAnim = performance.now();
+            const dtScale = Math.min(3.0, Math.max(0.4, ((nowAnim - lastAnimTime) / 1000) * 60));
+            lastAnimTime = nowAnim;
+            animationTime += 0.05 * dtScale;
 
             if (skyParticles) {
                 skyParticles.rotation.y += 0.0008;
@@ -9881,7 +9892,7 @@
                 const speedLinesEl = document.getElementById('speed-lines');
 
                 if (gameActive) {
-                    const speed = 0.36;
+                    const speed = 0.36 * dtScale;
                     let moving = false;
                     let strafeDir = 0;
                     const prevX = stickman.position.x;
@@ -9902,8 +9913,8 @@
 
                     // Active Dragon Dash / Flash-Step Dash multi-frame motion, trail rings & slicing hitbox!
                     if (activeDash) {
-                        stickman.position.x += activeDash.dirX * activeDash.speed;
-                        stickman.position.z += activeDash.dirZ * activeDash.speed;
+                        stickman.position.x += activeDash.dirX * activeDash.speed * dtScale;
+                        stickman.position.z += activeDash.dirZ * activeDash.speed * dtScale;
                         moving = true;
                         if (speedLinesEl) speedLinesEl.classList.add('active');
 
