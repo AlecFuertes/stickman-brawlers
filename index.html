@@ -1347,8 +1347,8 @@
                 <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Incoming Co-op Invites</div>
                 <div id="coop-invites-list" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
-            <div id="friend-requests-section" class="hidden">
-                <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Friend Requests</div>
+            <div id="friend-requests-section">
+                <div id="friend-requests-header" style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Friend Requests (0)</div>
                 <div id="friend-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
             <div>
@@ -6735,7 +6735,10 @@
                 sc.on('connect', () => {
                     if (socialClient !== sc) return;
                     socialConnected = true;
-                    sc.subscribe(`${SOCIAL_PREFIX}/inbox/${getMyUserKey()}`);
+                    const mk = getMyUserKey();
+                    sc.subscribe(`${SOCIAL_PREFIX}/inbox/${mk}`);
+                    sc.subscribe(`${SOCIAL_PREFIX}/req/${mk}/+`);
+                    sc.subscribe(`${SOCIAL_PREFIX}/acc/${mk}/+`);
                     sc.subscribe(`${SOCIAL_PREFIX}/presence/+`);
                     const pubPresence = () => {
                         if (!socialConnected) return;
@@ -6755,7 +6758,9 @@
                 });
                 sc.on('message', (topic, payload) => {
                     try {
-                        const msg = JSON.parse(payload.toString());
+                        const raw = payload.toString();
+                        if (!raw) return;
+                        const msg = JSON.parse(raw);
                         if (!msg) return;
                         if (topic.includes('/presence/')) {
                             if (msg.key && msg.key !== getMyUserKey()) {
@@ -6764,12 +6769,14 @@
                             }
                             return;
                         }
-                        if (topic.includes('/inbox/')) {
+                        if (topic.includes('/inbox/') || topic.includes('/req/') || topic.includes('/acc/')) {
                             if (msg.type === 'friend_req' && msg.fromKey && msg.fromKey !== getMyUserKey()) {
                                 const data = loadSocialData();
                                 const alreadyFriend = data.friends.some(f => f.key === msg.fromKey);
                                 const alreadyReq = data.requests.some(r => r.key === msg.fromKey);
-                                if (!alreadyFriend && !alreadyReq) {
+                                if (alreadyFriend) {
+                                    try { sc.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${msg.fromKey}`, '', { qos: 1, retain: true }); } catch {}
+                                } else if (!alreadyReq) {
                                     data.requests.push({ key: msg.fromKey, name: msg.fromName || msg.fromKey, ts: Date.now() });
                                     saveSocialData(data);
                                     updateFriendsBadge();
@@ -6784,6 +6791,7 @@
                                     showToast(`${msg.fromName || msg.fromKey} accepted your friend request!`);
                                     if (currentScreen === 'friends-screen') renderFriendsScreen();
                                 }
+                                try { sc.publish(`${SOCIAL_PREFIX}/acc/${getMyUserKey()}/${msg.fromKey}`, '', { qos: 1, retain: true }); } catch {}
                             } else if (msg.type === 'coop_invite' && msg.roomId && msg.fromKey) {
                                 const existing = incomingCoopInvites.findIndex(inv => inv.fromKey === msg.fromKey);
                                 if (existing >= 0) incomingCoopInvites.splice(existing, 1);
@@ -6798,12 +6806,18 @@
             } catch {}
         }
 
-        function sendSocialInbox(targetKey, payload) {
+        function sendSocialInbox(targetKey, payload, subTopic = 'inbox') {
             if (!targetKey) return;
             connectSocialClient();
             if (socialClient && socialConnected) {
                 try {
-                    socialClient.publish(`${SOCIAL_PREFIX}/inbox/${targetKey}`, JSON.stringify(payload), { qos: 1 });
+                    if (subTopic === 'req') {
+                        socialClient.publish(`${SOCIAL_PREFIX}/req/${targetKey}/${getMyUserKey()}`, JSON.stringify(payload), { qos: 1, retain: true });
+                    } else if (subTopic === 'acc') {
+                        socialClient.publish(`${SOCIAL_PREFIX}/acc/${targetKey}/${getMyUserKey()}`, JSON.stringify(payload), { qos: 1, retain: true });
+                    } else {
+                        socialClient.publish(`${SOCIAL_PREFIX}/inbox/${targetKey}`, JSON.stringify(payload), { qos: 1 });
+                    }
                 } catch {}
             }
         }
@@ -6828,22 +6842,53 @@
             startGame('Online Practice');
         }
 
-        function sendFriendRequestByUsername(rawName) {
+        async function sendFriendRequestByUsername(rawName) {
             const clean = (rawName || '').trim();
-            if (!clean) { showToast('Enter a username first!', true); return; }
+            if (!clean) { showToast('Enter a username first!', true); return false; }
             const targetKey = clean.toLowerCase();
-            if (targetKey === getMyUserKey()) { showToast('You cannot friend yourself!', true); return; }
+            if (targetKey === getMyUserKey()) { showToast('You cannot friend yourself!', true); return false; }
             const data = loadSocialData();
             if (data.friends.some(f => f.key === targetKey)) {
                 showToast(`${clean} is already your friend!`);
-                return;
+                return false;
             }
+
+            const btn = document.getElementById('btn-send-friend-req');
+            const origText = btn ? btn.textContent : '+ Add Friend';
+            if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+
+            let foundName = null;
+            const pres = friendPresence[targetKey];
+            if (pres && (Date.now() - pres.ts < 60000)) {
+                foundName = pres.name || clean;
+            }
+            if (!foundName) {
+                const localAccts = loadAccounts();
+                if (localAccts[targetKey]) {
+                    foundName = localAccts[targetKey].username || clean;
+                }
+            }
+            if (!foundName) {
+                const cloudAcct = await cloudFetchAccount(clean, 2400);
+                if (cloudAcct && cloudAcct.username) {
+                    foundName = cloudAcct.username;
+                }
+            }
+
+            if (btn) { btn.disabled = false; btn.textContent = origText; }
+
+            if (!foundName) {
+                showToast(`Player "${clean}" does not exist!`, true);
+                return false;
+            }
+
             sendSocialInbox(targetKey, {
                 type: 'friend_req',
                 fromKey: getMyUserKey(),
                 fromName: playerState.username || 'Fighter'
-            });
-            showToast(`Friend request sent to ${clean}!`);
+            }, 'req');
+            showToast(`Friend request sent to ${foundName}!`);
+            return true;
         }
 
         function acceptFriendRequest(fromKey) {
@@ -6855,11 +6900,14 @@
                 data.friends.push({ key: req.key, name: req.name });
             }
             saveSocialData(data);
+            if (socialClient && socialConnected) {
+                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${req.key}`, '', { qos: 1, retain: true }); } catch {}
+            }
             sendSocialInbox(req.key, {
                 type: 'friend_accept',
                 fromKey: getMyUserKey(),
                 fromName: playerState.username || 'Fighter'
-            });
+            }, 'acc');
             updateFriendsBadge();
             renderFriendsScreen();
             showToast(`Added ${req.name} as a friend!`);
@@ -6869,6 +6917,9 @@
             const data = loadSocialData();
             data.requests = data.requests.filter(r => r.key !== fromKey);
             saveSocialData(data);
+            if (socialClient && socialConnected) {
+                try { socialClient.publish(`${SOCIAL_PREFIX}/req/${getMyUserKey()}/${fromKey}`, '', { qos: 1, retain: true }); } catch {}
+            }
             updateFriendsBadge();
             renderFriendsScreen();
         }
@@ -6932,9 +6983,14 @@
                 });
             }
 
+            const reqHdr = document.getElementById('friend-requests-header');
+            if (reqHdr) reqHdr.textContent = `Friend Requests (${data.requests.length})`;
             if (reqSec && reqList) {
-                reqSec.classList.toggle('hidden', data.requests.length === 0);
+                reqSec.classList.remove('hidden');
                 reqList.innerHTML = '';
+                if (data.requests.length === 0) {
+                    reqList.innerHTML = '<div style="color:rgba(255,255,255,0.5); font-size:0.9rem; padding:4px 0;">No pending friend requests.</div>';
+                }
                 data.requests.forEach(r => {
                     const row = document.createElement('div');
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,208,43,0.12); border:1px solid rgba(255,208,43,0.4); border-radius:10px; padding:10px 14px;';
@@ -6995,18 +7051,18 @@
         const btnSendFriendReq = document.getElementById('btn-send-friend-req');
         const friendAddInput = document.getElementById('friend-add-input');
         if (btnSendFriendReq) {
-            btnSendFriendReq.addEventListener('click', () => {
+            btnSendFriendReq.addEventListener('click', async () => {
                 if (!friendAddInput) return;
-                sendFriendRequestByUsername(friendAddInput.value);
-                friendAddInput.value = '';
+                const ok = await sendFriendRequestByUsername(friendAddInput.value);
+                if (ok) friendAddInput.value = '';
             });
         }
         if (friendAddInput) {
-            friendAddInput.addEventListener('keydown', e => {
+            friendAddInput.addEventListener('keydown', async e => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    sendFriendRequestByUsername(friendAddInput.value);
-                    friendAddInput.value = '';
+                    const ok = await sendFriendRequestByUsername(friendAddInput.value);
+                    if (ok) friendAddInput.value = '';
                 }
             });
         }
