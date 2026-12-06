@@ -1328,8 +1328,43 @@
             <button type="button" class="menu-btn" id="btn-games">Games</button>
             <button type="button" class="menu-btn" id="btn-locker">Locker</button>
             <button type="button" class="menu-btn" id="btn-store">Store</button>
+            <button type="button" class="menu-btn" id="btn-friends" style="border-left-color: #00f5d4;">Friends <span id="friends-badge" class="hidden" style="background:#ff2a5f; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:999px; margin-left:8px;">0</span></button>
             <button type="button" class="menu-btn" id="btn-settings">Settings</button>
             <button type="button" class="menu-btn" id="btn-quit" style="border-left-color: #64748b;">Quit Game</button>
+        </div>
+    </div>
+
+    <!-- Friends & Co-op Screen -->
+    <div id="friends-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--neon-cyan);">FRIENDS &amp; CO-OP</h1>
+        <div class="panel-container" style="width: min(760px, 92vw); max-height: 76vh; overflow-y: auto; margin-top: 16px; display:flex; flex-direction:column; gap:16px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="friend-add-input" maxlength="18" placeholder="Enter friend's username..." style="flex:1; min-width:200px; padding:11px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(15,20,42,0.85); color:#fff; font-size:0.98rem;">
+                <button type="button" class="username-submit-btn" id="btn-send-friend-req" style="width:auto; margin:0; padding:11px 20px; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">+ Add Friend</button>
+            </div>
+            <div id="coop-invites-section" class="hidden">
+                <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Incoming Co-op Invites</div>
+                <div id="coop-invites-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div id="friend-requests-section" class="hidden">
+                <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Friend Requests</div>
+                <div id="friend-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div>
+                <div style="font-size:0.82rem; font-weight:800; letter-spacing:1.4px; color:#00f5d4; text-transform:uppercase; margin-bottom:8px;">Your Friends</div>
+                <div id="friends-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Co-op Invite Banner -->
+    <div id="coop-invite-banner" class="hidden" style="position:fixed; top:18px; right:18px; z-index:45; background:rgba(12,16,34,0.95); border:2px solid #a855f7; border-radius:14px; padding:14px 18px; box-shadow:0 12px 32px rgba(0,0,0,0.55); max-width:320px;">
+        <div style="font-size:0.75rem; font-weight:800; letter-spacing:1.5px; color:#a855f7; text-transform:uppercase;">Co-op Invite</div>
+        <div id="coop-invite-banner-text" style="color:#fff; font-weight:700; margin:4px 0 10px 0;">Friend invited you to Co-op vs AI!</div>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="username-submit-btn" id="btn-coop-banner-accept" style="width:auto; margin:0; padding:7px 14px; font-size:0.85rem; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">Join Co-op</button>
+            <button type="button" class="back-btn" id="btn-coop-banner-dismiss" style="padding:7px 12px; font-size:0.85rem;">Dismiss</button>
         </div>
     </div>
 
@@ -1339,6 +1374,7 @@
         <h1 style="margin:0; color:var(--accent-gold);">GAMES</h1>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 65vw; margin-top: 20px;">
             <button type="button" class="menu-btn mode-start" data-mode="Quick Match" style="border-left-color: #00f5d4;">Quick Match (Online)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Online Practice" style="border-left-color: #a855f7;">Online Practice (Co-op vs AI)</button>
             <button type="button" class="menu-btn mode-start" data-mode="Practice Range">Practice Range</button>
             <button type="button" class="menu-btn mode-start" data-mode="Deathmatch">Deathmatch</button>
             <button type="button" class="menu-btn mode-start" data-mode="Team Deathmatch">Team Deathmatch</button>
@@ -2196,6 +2232,7 @@
 
         function enterMainMenu() {
             openScreen('main-menu', 'Main Menu');
+            if (typeof connectSocialClient === 'function') connectSocialClient();
             const mm = document.getElementById('main-menu');
             if (mm) {
                 mm.classList.remove('menu-enter');
@@ -2581,6 +2618,7 @@
             if (typeof resetInputState === 'function') resetInputState();
             if (typeof clearAIOpponents === 'function') clearAIOpponents();
             if (typeof leaveGlobalOnlineServer === 'function') leaveGlobalOnlineServer();
+            if (typeof activeCoopRoomId !== 'undefined') activeCoopRoomId = null;
             if (typeof playerForceFieldMesh !== 'undefined' && playerForceFieldMesh) playerForceFieldMesh.visible = false;
             currentScreen = screenId;
 
@@ -2593,6 +2631,8 @@
                     ensureLockerPreview();
                 } else if (screenId === 'store-screen') {
                     renderStore();
+                } else if (screenId === 'friends-screen' && typeof renderFriendsScreen === 'function') {
+                    renderFriendsScreen();
                 }
             } else {
                 logStatus('ERROR: Missing screen ' + screenId);
@@ -2602,6 +2642,8 @@
         document.getElementById('btn-games').addEventListener('click', () => openScreen('games-screen', 'Games'));
         document.getElementById('btn-locker').addEventListener('click', () => openScreen('locker-screen', 'Locker Room'));
         document.getElementById('btn-store').addEventListener('click', () => openScreen('store-screen', 'Item Store'));
+        const btnFriendsNav = document.getElementById('btn-friends');
+        if (btnFriendsNav) btnFriendsNav.addEventListener('click', () => openScreen('friends-screen', 'Friends & Co-op'));
         document.getElementById('btn-settings').addEventListener('click', () => openScreen('settings-screen', 'Settings'));
         const btnQuit = document.getElementById('btn-quit');
         if (btnQuit) {
@@ -5858,7 +5900,7 @@
             const box = document.getElementById('hud-practice-stats');
             if (!box) return;
             box.classList.remove('hidden');
-            const isPractice = currentMode === 'Practice Range';
+            const isPractice = currentMode === 'Practice Range' || currentMode === 'Online Practice';
             const hpEl = document.getElementById('hud-hp');
             const livesRow = document.getElementById('hud-lives-row');
             const livesEl = document.getElementById('hud-lives');
@@ -6022,14 +6064,27 @@
             });
         }
 
-        function damageAIOpponent(bot, dmg, kbDirX = 0, kbDirZ = 0) {
+        function damageAIOpponent(bot, dmg, kbDirX = 0, kbDirZ = 0, fromNetwork = false) {
             if (!bot || !bot.alive) return;
-            bot.hp -= dmg;
-            bot.kbX += kbDirX * 0.65;
-            bot.kbZ += kbDirZ * 0.65;
             const hitPos = bot.rig.root.position.clone();
             hitPos.y += 3.2;
             spawnImpactSparks(hitPos, bot.color);
+
+            if (currentMode === 'Online Practice' && !isOnlinePracticeHost() && !fromNetwork) {
+                playHitSfx(false);
+                broadcastMultiplayerEvent({
+                    type: 'ai_hit',
+                    botIdx: bot.idx,
+                    dmg,
+                    kbX: kbDirX,
+                    kbZ: kbDirZ
+                }, 0);
+                return;
+            }
+
+            bot.hp -= dmg;
+            bot.kbX += kbDirX * 0.65;
+            bot.kbZ += kbDirZ * 0.65;
 
             if (bot.hp <= 0) {
                 bot.hp = 0;
@@ -6046,6 +6101,10 @@
                 updateCoinDisplays();
                 updatePracticeHUD();
                 showToast(`KO! ${bot.name} (+25 coins)`);
+                if (currentMode === 'Online Practice' && isOnlinePracticeHost()) {
+                    broadcastMultiplayerEvent({ type: 'ai_ko', botName: bot.name }, 0);
+                    publishAIState(true);
+                }
             } else {
                 playHitSfx(false);
                 updateBotHealthBar(bot);
@@ -6121,7 +6180,7 @@
                 spawnImpactSparks(p, 0xff2a5f);
             }
             if (playerHP <= 0) {
-                const isPractice = currentMode === 'Practice Range';
+                const isPractice = currentMode === 'Practice Range' || currentMode === 'Online Practice';
                 if (!isPractice) {
                     playerLives = Math.max(0, playerLives - 1);
                     updatePracticeHUD();
@@ -6311,7 +6370,54 @@
 
         function updateAIOpponents() {
             if ((!gameActive && !spectating) || !gameRig || aiOpponents.length === 0) return;
-            const pPos = gameRig.root.position;
+            const isCoopOnline = currentMode === 'Online Practice';
+            const amAIHost = !isCoopOnline || isOnlinePracticeHost();
+
+            if (isCoopOnline && !amAIHost) {
+                aiOpponents.forEach(bot => {
+                    bot.rig.root.visible = !!bot.alive;
+                    if (!bot.alive) return;
+                    const root = bot.rig.root;
+                    if (camera && bot.hpBar && bot.hpBar.group) {
+                        bot.hpBar.group.lookAt(camera.position);
+                    }
+                    if (typeof bot.tx === 'number') {
+                        const prevX = root.position.x;
+                        const prevZ = root.position.z;
+                        root.position.x += (bot.tx - root.position.x) * 0.28;
+                        root.position.y += ((bot.ty || 0) - root.position.y) * 0.28;
+                        root.position.z += (bot.tz - root.position.z) * 0.28;
+                        if (typeof bot.try === 'number') {
+                            let d = bot.try - root.rotation.y;
+                            while (d > Math.PI) d -= Math.PI * 2;
+                            while (d < -Math.PI) d += Math.PI * 2;
+                            root.rotation.y += d * 0.35;
+                        }
+                        const distMoved = Math.hypot(root.position.x - prevX, root.position.z - prevZ);
+                        if (distMoved > 0.03) {
+                            bot.runPhase += Math.max(distMoved, 0.16) / 2.1;
+                            const ls = Math.sin(bot.runPhase), lc = Math.cos(bot.runPhase);
+                            bot.rig.leftLeg.rotation.x = ls * 0.95;
+                            bot.rig.rightLeg.rotation.x = -ls * 0.95;
+                            bot.rig.leftKnee.rotation.x = -(0.08 + Math.max(0, lc) * 1.15);
+                            bot.rig.rightKnee.rotation.x = -(0.08 + Math.max(0, -lc) * 1.15);
+                        }
+                    }
+                    updateBotHealthBar(bot);
+                });
+                return;
+            }
+
+            const humanTargets = [];
+            if (gameActive && gameRig) humanTargets.push(gameRig.root.position);
+            if (isCoopOnline && typeof remotePlayers !== 'undefined') {
+                Object.values(remotePlayers).forEach(rp => {
+                    if (rp && rp.rig && rp.rig.root && (typeof rp.hp !== 'number' || rp.hp > 0)) {
+                        humanTargets.push(rp.rig.root.position);
+                    }
+                });
+            }
+            const fallbackPos = gameRig.root.position;
 
             aiOpponents.forEach(bot => {
                 if (!bot.alive) {
@@ -6336,6 +6442,16 @@
                 const root = bot.rig.root;
                 if (camera && bot.hpBar && bot.hpBar.group) {
                     bot.hpBar.group.lookAt(camera.position);
+                }
+
+                let pPos = fallbackPos;
+                if (humanTargets.length > 0) {
+                    let bestD = Infinity;
+                    for (let h = 0; h < humanTargets.length; h++) {
+                        const hp = humanTargets[h];
+                        const hd = Math.hypot(hp.x - root.position.x, hp.z - root.position.z);
+                        if (hd < bestD) { bestD = hd; pPos = hp; }
+                    }
                 }
 
                 const dx = pPos.x - root.position.x;
@@ -6548,6 +6664,395 @@
         // ============================================================
         const MY_CLIENT_ID = 'sr_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
         const MP_ROOM_PREFIX = 'stickman-rivals/global-arena-v1';
+        let activeCoopRoomId = null;
+        function isOnlineGameMode() {
+            return currentMode === 'Quick Match' || currentMode === 'Online Practice';
+        }
+        function getRoomPrefix() {
+            if (currentMode === 'Online Practice') {
+                return activeCoopRoomId ? `stickman-rivals/coop-room-${activeCoopRoomId}` : 'stickman-rivals/online-practice-v1';
+            }
+            return MP_ROOM_PREFIX;
+        }
+
+        // ============================================================
+        // FRIENDS & CO-OP INVITE SYSTEM (MQTT + PERSISTENT STORAGE)
+        // ============================================================
+        const SOCIAL_PREFIX = 'stickman-rivals/social-v1';
+        let socialClient = null;
+        let socialConnected = false;
+        let socialPresenceInterval = null;
+        const friendPresence = {}; // key -> { name, status, ts }
+        const incomingCoopInvites = []; // [{ fromKey, fromName, roomId, ts }]
+
+        function getMyUserKey() {
+            return (playerState.username || 'Fighter').trim().toLowerCase();
+        }
+        function getSocialStorageKey() {
+            return 'stickman_rivals_social_' + getMyUserKey();
+        }
+        function loadSocialData() {
+            try {
+                const raw = localStorage.getItem(getSocialStorageKey());
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    return {
+                        friends: Array.isArray(p.friends) ? p.friends : [],
+                        requests: Array.isArray(p.requests) ? p.requests : []
+                    };
+                }
+            } catch {}
+            return { friends: [], requests: [] };
+        }
+        function saveSocialData(data) {
+            try {
+                localStorage.setItem(getSocialStorageKey(), JSON.stringify(data));
+            } catch {}
+        }
+        function updateFriendsBadge() {
+            const badge = document.getElementById('friends-badge');
+            if (!badge) return;
+            const data = loadSocialData();
+            const count = data.requests.length + incomingCoopInvites.length;
+            badge.textContent = count;
+            badge.classList.toggle('hidden', count === 0);
+        }
+        function connectSocialClient() {
+            if (typeof mqtt === 'undefined') return;
+            if (socialClient && socialConnected) return;
+            try {
+                if (socialClient) socialClient.end(true);
+            } catch {}
+            const myKey = getMyUserKey();
+            try {
+                const sc = mqtt.connect(MP_BROKERS[0], {
+                    clientId: 'srs_' + myKey + '_' + Math.random().toString(36).slice(2, 7),
+                    clean: true,
+                    connectTimeout: 5000,
+                    reconnectPeriod: 5000
+                });
+                socialClient = sc;
+                sc.on('connect', () => {
+                    if (socialClient !== sc) return;
+                    socialConnected = true;
+                    sc.subscribe(`${SOCIAL_PREFIX}/inbox/${getMyUserKey()}`);
+                    sc.subscribe(`${SOCIAL_PREFIX}/presence/+`);
+                    const pubPresence = () => {
+                        if (!socialConnected) return;
+                        try {
+                            const k = getMyUserKey();
+                            sc.publish(`${SOCIAL_PREFIX}/presence/${k}`, JSON.stringify({
+                                key: k,
+                                name: playerState.username || 'Fighter',
+                                status: gameActive ? 'In Game' : 'Online',
+                                ts: Date.now()
+                            }), { qos: 0 });
+                        } catch {}
+                    };
+                    pubPresence();
+                    clearInterval(socialPresenceInterval);
+                    socialPresenceInterval = setInterval(pubPresence, 6000);
+                });
+                sc.on('message', (topic, payload) => {
+                    try {
+                        const msg = JSON.parse(payload.toString());
+                        if (!msg) return;
+                        if (topic.includes('/presence/')) {
+                            if (msg.key && msg.key !== getMyUserKey()) {
+                                friendPresence[msg.key] = { name: msg.name || msg.key, status: msg.status || 'Online', ts: Date.now() };
+                                if (currentScreen === 'friends-screen') renderFriendsScreen();
+                            }
+                            return;
+                        }
+                        if (topic.includes('/inbox/')) {
+                            if (msg.type === 'friend_req' && msg.fromKey && msg.fromKey !== getMyUserKey()) {
+                                const data = loadSocialData();
+                                const alreadyFriend = data.friends.some(f => f.key === msg.fromKey);
+                                const alreadyReq = data.requests.some(r => r.key === msg.fromKey);
+                                if (!alreadyFriend && !alreadyReq) {
+                                    data.requests.push({ key: msg.fromKey, name: msg.fromName || msg.fromKey, ts: Date.now() });
+                                    saveSocialData(data);
+                                    updateFriendsBadge();
+                                    showToast(`Friend request from ${msg.fromName || msg.fromKey}!`);
+                                    if (currentScreen === 'friends-screen') renderFriendsScreen();
+                                }
+                            } else if (msg.type === 'friend_accept' && msg.fromKey && msg.fromKey !== getMyUserKey()) {
+                                const data = loadSocialData();
+                                if (!data.friends.some(f => f.key === msg.fromKey)) {
+                                    data.friends.push({ key: msg.fromKey, name: msg.fromName || msg.fromKey });
+                                    saveSocialData(data);
+                                    showToast(`${msg.fromName || msg.fromKey} accepted your friend request!`);
+                                    if (currentScreen === 'friends-screen') renderFriendsScreen();
+                                }
+                            } else if (msg.type === 'coop_invite' && msg.roomId && msg.fromKey) {
+                                const existing = incomingCoopInvites.findIndex(inv => inv.fromKey === msg.fromKey);
+                                if (existing >= 0) incomingCoopInvites.splice(existing, 1);
+                                incomingCoopInvites.unshift({ fromKey: msg.fromKey, fromName: msg.fromName || msg.fromKey, roomId: msg.roomId, ts: Date.now() });
+                                updateFriendsBadge();
+                                showCoopInviteBanner(incomingCoopInvites[0]);
+                                if (currentScreen === 'friends-screen') renderFriendsScreen();
+                            }
+                        }
+                    } catch {}
+                });
+            } catch {}
+        }
+
+        function sendSocialInbox(targetKey, payload) {
+            if (!targetKey) return;
+            connectSocialClient();
+            if (socialClient && socialConnected) {
+                try {
+                    socialClient.publish(`${SOCIAL_PREFIX}/inbox/${targetKey}`, JSON.stringify(payload), { qos: 1 });
+                } catch {}
+            }
+        }
+
+        function showCoopInviteBanner(invite) {
+            const banner = document.getElementById('coop-invite-banner');
+            const textEl = document.getElementById('coop-invite-banner-text');
+            if (!banner || !textEl || !invite) return;
+            textEl.textContent = `${invite.fromName} invited you to Co-op vs AI!`;
+            banner.dataset.roomId = invite.roomId;
+            banner.dataset.fromKey = invite.fromKey;
+            banner.classList.remove('hidden');
+        }
+
+        function joinCoopInvite(roomId, fromKey) {
+            const idx = incomingCoopInvites.findIndex(i => i.roomId === roomId || i.fromKey === fromKey);
+            if (idx >= 0) incomingCoopInvites.splice(idx, 1);
+            const banner = document.getElementById('coop-invite-banner');
+            if (banner) banner.classList.add('hidden');
+            updateFriendsBadge();
+            activeCoopRoomId = roomId;
+            startGame('Online Practice');
+        }
+
+        function sendFriendRequestByUsername(rawName) {
+            const clean = (rawName || '').trim();
+            if (!clean) { showToast('Enter a username first!', true); return; }
+            const targetKey = clean.toLowerCase();
+            if (targetKey === getMyUserKey()) { showToast('You cannot friend yourself!', true); return; }
+            const data = loadSocialData();
+            if (data.friends.some(f => f.key === targetKey)) {
+                showToast(`${clean} is already your friend!`);
+                return;
+            }
+            sendSocialInbox(targetKey, {
+                type: 'friend_req',
+                fromKey: getMyUserKey(),
+                fromName: playerState.username || 'Fighter'
+            });
+            showToast(`Friend request sent to ${clean}!`);
+        }
+
+        function acceptFriendRequest(fromKey) {
+            const data = loadSocialData();
+            const idx = data.requests.findIndex(r => r.key === fromKey);
+            if (idx < 0) return;
+            const req = data.requests.splice(idx, 1)[0];
+            if (!data.friends.some(f => f.key === req.key)) {
+                data.friends.push({ key: req.key, name: req.name });
+            }
+            saveSocialData(data);
+            sendSocialInbox(req.key, {
+                type: 'friend_accept',
+                fromKey: getMyUserKey(),
+                fromName: playerState.username || 'Fighter'
+            });
+            updateFriendsBadge();
+            renderFriendsScreen();
+            showToast(`Added ${req.name} as a friend!`);
+        }
+
+        function declineFriendRequest(fromKey) {
+            const data = loadSocialData();
+            data.requests = data.requests.filter(r => r.key !== fromKey);
+            saveSocialData(data);
+            updateFriendsBadge();
+            renderFriendsScreen();
+        }
+
+        function removeFriend(friendKey) {
+            const data = loadSocialData();
+            data.friends = data.friends.filter(f => f.key !== friendKey);
+            saveSocialData(data);
+            renderFriendsScreen();
+        }
+
+        function inviteFriendToCoop(friendKey, friendName) {
+            const roomId = getMyUserKey().replace(/[^a-z0-9]/g, '') + '_' + Math.random().toString(36).slice(2, 7);
+            sendSocialInbox(friendKey, {
+                type: 'coop_invite',
+                fromKey: getMyUserKey(),
+                fromName: playerState.username || 'Fighter',
+                roomId
+            });
+            showToast(`Invited ${friendName} to Co-op vs AI!`);
+            activeCoopRoomId = roomId;
+            startGame('Online Practice');
+        }
+
+        function renderFriendsScreen() {
+            connectSocialClient();
+            const data = loadSocialData();
+            const invSec = document.getElementById('coop-invites-section');
+            const invList = document.getElementById('coop-invites-list');
+            const reqSec = document.getElementById('friend-requests-section');
+            const reqList = document.getElementById('friend-requests-list');
+            const frList = document.getElementById('friends-list');
+
+            if (invSec && invList) {
+                invSec.classList.toggle('hidden', incomingCoopInvites.length === 0);
+                invList.innerHTML = '';
+                incomingCoopInvites.forEach(inv => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.5); border-radius:10px; padding:10px 14px;';
+                    row.innerHTML = `<span style="color:#fff; font-weight:700;">${inv.fromName} invited you to Co-op!</span>`;
+                    const btns = document.createElement('div');
+                    btns.style.cssText = 'display:flex; gap:8px;';
+                    const joinB = document.createElement('button');
+                    joinB.className = 'username-submit-btn';
+                    joinB.style.cssText = 'width:auto; margin:0; padding:6px 14px; font-size:0.85rem; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;';
+                    joinB.textContent = 'Join Co-op';
+                    joinB.onclick = () => joinCoopInvite(inv.roomId, inv.fromKey);
+                    const disB = document.createElement('button');
+                    disB.className = 'back-btn';
+                    disB.style.cssText = 'padding:6px 10px; font-size:0.85rem;';
+                    disB.textContent = 'Dismiss';
+                    disB.onclick = () => {
+                        const i = incomingCoopInvites.indexOf(inv);
+                        if (i >= 0) incomingCoopInvites.splice(i, 1);
+                        updateFriendsBadge();
+                        renderFriendsScreen();
+                    };
+                    btns.append(joinB, disB);
+                    row.appendChild(btns);
+                    invList.appendChild(row);
+                });
+            }
+
+            if (reqSec && reqList) {
+                reqSec.classList.toggle('hidden', data.requests.length === 0);
+                reqList.innerHTML = '';
+                data.requests.forEach(r => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,208,43,0.12); border:1px solid rgba(255,208,43,0.4); border-radius:10px; padding:10px 14px;';
+                    row.innerHTML = `<span style="color:#fff; font-weight:700;">${r.name}</span>`;
+                    const btns = document.createElement('div');
+                    btns.style.cssText = 'display:flex; gap:8px;';
+                    const accB = document.createElement('button');
+                    accB.className = 'username-submit-btn';
+                    accB.style.cssText = 'width:auto; margin:0; padding:6px 14px; font-size:0.85rem;';
+                    accB.textContent = 'Accept';
+                    accB.onclick = () => acceptFriendRequest(r.key);
+                    const decB = document.createElement('button');
+                    decB.className = 'back-btn';
+                    decB.style.cssText = 'padding:6px 10px; font-size:0.85rem;';
+                    decB.textContent = 'Decline';
+                    decB.onclick = () => declineFriendRequest(r.key);
+                    btns.append(accB, decB);
+                    row.appendChild(btns);
+                    reqList.appendChild(row);
+                });
+            }
+
+            if (frList) {
+                frList.innerHTML = '';
+                if (data.friends.length === 0) {
+                    frList.innerHTML = '<div style="color:rgba(255,255,255,0.55); font-size:0.92rem; padding:12px 0;">No friends yet. Add a friend by their username above!</div>';
+                } else {
+                    const now = Date.now();
+                    data.friends.forEach(f => {
+                        const pres = friendPresence[f.key];
+                        const isOnline = pres && (now - pres.ts < 15000);
+                        const statusText = isOnline ? pres.status : 'Offline';
+                        const statusColor = isOnline ? '#00f5d4' : '#64748b';
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 14px; flex-wrap:wrap; gap:8px;';
+                        row.innerHTML = `<div><span style="color:#fff; font-weight:800; font-size:1rem;">${f.name}</span> <span style="color:${statusColor}; font-size:0.82rem; font-weight:700; margin-left:8px;">● ${statusText}</span></div>`;
+                        const btns = document.createElement('div');
+                        btns.style.cssText = 'display:flex; gap:8px;';
+                        const invB = document.createElement('button');
+                        invB.className = 'username-submit-btn';
+                        invB.style.cssText = 'width:auto; margin:0; padding:6px 14px; font-size:0.85rem; background:linear-gradient(135deg, #a855f7, #6366f1);';
+                        invB.textContent = 'Invite to Co-op';
+                        invB.onclick = () => inviteFriendToCoop(f.key, f.name);
+                        const remB = document.createElement('button');
+                        remB.className = 'back-btn';
+                        remB.style.cssText = 'padding:6px 10px; font-size:0.85rem;';
+                        remB.textContent = 'Remove';
+                        remB.onclick = () => removeFriend(f.key);
+                        btns.append(invB, remB);
+                        row.appendChild(btns);
+                        frList.appendChild(row);
+                    });
+                }
+            }
+            updateFriendsBadge();
+        }
+
+        const btnSendFriendReq = document.getElementById('btn-send-friend-req');
+        const friendAddInput = document.getElementById('friend-add-input');
+        if (btnSendFriendReq) {
+            btnSendFriendReq.addEventListener('click', () => {
+                if (!friendAddInput) return;
+                sendFriendRequestByUsername(friendAddInput.value);
+                friendAddInput.value = '';
+            });
+        }
+        if (friendAddInput) {
+            friendAddInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendFriendRequestByUsername(friendAddInput.value);
+                    friendAddInput.value = '';
+                }
+            });
+        }
+        const btnBannerAccept = document.getElementById('btn-coop-banner-accept');
+        if (btnBannerAccept) {
+            btnBannerAccept.addEventListener('click', () => {
+                const banner = document.getElementById('coop-invite-banner');
+                if (banner && banner.dataset.roomId) joinCoopInvite(banner.dataset.roomId, banner.dataset.fromKey);
+            });
+        }
+        const btnBannerDismiss = document.getElementById('btn-coop-banner-dismiss');
+        if (btnBannerDismiss) {
+            btnBannerDismiss.addEventListener('click', () => {
+                const banner = document.getElementById('coop-invite-banner');
+                if (banner) banner.classList.add('hidden');
+            });
+        }
+        function isOnlinePracticeHost() {
+            if (currentMode !== 'Online Practice') return true;
+            if (!mpConnected || typeof remotePlayers === 'undefined') return true;
+            const now = Date.now();
+            const ids = Object.keys(remotePlayers).filter(id => now - remotePlayers[id].lastSeen < 7000);
+            for (let i = 0; i < ids.length; i++) {
+                if (ids[i] < MY_CLIENT_ID) return false;
+            }
+            return true;
+        }
+        let mpLastAISync = 0;
+        function publishAIState(force = false) {
+            if (!mpClient || !mpConnected || currentMode !== 'Online Practice' || !isOnlinePracticeHost() || aiOpponents.length === 0) return;
+            const now = Date.now();
+            if (!force && now - mpLastAISync < 80) return;
+            mpLastAISync = now;
+            try {
+                const bots = aiOpponents.map(b => ({
+                    idx: b.idx,
+                    x: Math.round(b.rig.root.position.x * 100) / 100,
+                    y: Math.round(b.rig.root.position.y * 100) / 100,
+                    z: Math.round(b.rig.root.position.z * 100) / 100,
+                    ry: Math.round(b.rig.root.rotation.y * 1000) / 1000,
+                    hp: Math.round(b.hp),
+                    alive: !!b.alive
+                }));
+                mpClient.publish(`${getRoomPrefix()}/ai/state`, JSON.stringify({ id: MY_CLIENT_ID, bots }), { qos: 0 });
+            } catch {}
+        }
         const MP_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt'
@@ -6572,7 +7077,7 @@
         function updateOnlineHUD(statusText = null) {
             const box = document.getElementById('hud-online-stats');
             if (!box) return;
-            const isOnlineMode = currentMode === 'Quick Match';
+            const isOnlineMode = isOnlineGameMode();
             box.classList.toggle('hidden', !isOnlineMode);
             if (!isOnlineMode) return;
 
@@ -6719,16 +7224,16 @@
         }
 
         function broadcastMultiplayerEvent(evt, qosLevel = 0) {
-            if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match') return;
+            if (!mpClient || !mpConnected || !gameActive || !isOnlineGameMode()) return;
             try {
                 evt.id = MY_CLIENT_ID;
                 evt.name = playerState.username || 'Fighter';
-                mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify(evt), { qos: qosLevel });
+                mpClient.publish(`${getRoomPrefix()}/event/${MY_CLIENT_ID}`, JSON.stringify(evt), { qos: qosLevel });
             } catch {}
         }
 
         function hitRemotePlayer(rp, dmg, kbX, kbZ) {
-            if (!rp) return;
+            if (!rp || currentMode === 'Online Practice') return;
             if (rp.koProtectUntil && Date.now() < rp.koProtectUntil) return;
             const hitPos = rp.rig.root.position.clone();
             hitPos.y += 3.2;
@@ -6787,7 +7292,7 @@
                 mpClient = client;
 
                 mpFallbackTimer = setTimeout(() => {
-                    if (!mpConnected && brokerIdx + 1 < MP_BROKERS.length && gameActive && currentMode === 'Quick Match') {
+                    if (!mpConnected && brokerIdx + 1 < MP_BROKERS.length && gameActive && isOnlineGameMode()) {
                         connectToBroker(brokerIdx + 1);
                     }
                 }, 5200);
@@ -6797,20 +7302,42 @@
                     clearTimeout(mpFallbackTimer);
                     mpConnected = true;
                     updateOnlineHUD('Live Global');
-                    client.subscribe(`${MP_ROOM_PREFIX}/state/+`);
-                    client.subscribe(`${MP_ROOM_PREFIX}/event/+`);
+                    const prefix = getRoomPrefix();
+                    client.subscribe(`${prefix}/state/+`);
+                    client.subscribe(`${prefix}/event/+`);
+                    if (currentMode === 'Online Practice') client.subscribe(`${prefix}/ai/state`);
                     // Immediately publish presence
                     mpLastFullSync = 0;
                     publishMyState(true);
                     clearInterval(mpSyncInterval);
-                    mpSyncInterval = setInterval(() => publishMyState(false), 35);
+                    mpSyncInterval = setInterval(() => {
+                        publishMyState(false);
+                        if (currentMode === 'Online Practice') publishAIState(false);
+                    }, 35);
                 });
 
                 client.on('message', (topic, payload) => {
-                    if ((!gameActive && !spectating) || currentMode !== 'Quick Match') return;
+                    if ((!gameActive && !spectating) || !isOnlineGameMode()) return;
                     try {
                         const msg = JSON.parse(payload.toString());
                         if (!msg || !msg.id || msg.id === MY_CLIENT_ID) return;
+
+                        if (topic.endsWith('/ai/state') && currentMode === 'Online Practice' && !isOnlinePracticeHost()) {
+                            if (Array.isArray(msg.bots)) {
+                                msg.bots.forEach(sb => {
+                                    const bot = aiOpponents[sb.idx];
+                                    if (!bot) return;
+                                    bot.tx = sb.x;
+                                    bot.ty = sb.y;
+                                    bot.tz = sb.z;
+                                    bot.try = sb.ry;
+                                    bot.hp = sb.hp;
+                                    bot.alive = !!sb.alive;
+                                    bot.rig.root.visible = bot.alive;
+                                });
+                            }
+                            return;
+                        }
 
                         if (topic.includes('/state/')) {
                             const rp = getOrCreateRemotePlayer(msg.id, msg);
@@ -6862,6 +7389,16 @@
                                     rp.meleeComboStep = msg.comboStep || 0;
                                     spawnRemoteMeleeVfx(rp, rp.meleeType, msg.color, msg.scale || 1.0, rp.meleeComboStep);
                                 }
+                            } else if (msg.type === 'ai_hit' && currentMode === 'Online Practice' && isOnlinePracticeHost()) {
+                                const bot = aiOpponents[msg.botIdx];
+                                if (bot) damageAIOpponent(bot, msg.dmg || 20, msg.kbX || 0, msg.kbZ || 0, true);
+                            } else if (msg.type === 'ai_ko' && currentMode === 'Online Practice' && !isOnlinePracticeHost()) {
+                                practiceKOs++;
+                                playerState.coins += 25;
+                                saveState();
+                                updateCoinDisplays();
+                                updatePracticeHUD();
+                                showToast(`Team KO! ${msg.botName || 'Bot'} (+25 coins)`);
                             } else if (msg.type === 'shoot' && scene) {
                                 const boltMat = new THREE.MeshBasicMaterial({ color: msg.color || '#ff2a5f' });
                                 const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(msg.size || 0.26, 10, 10), boltMat), 1.22);
@@ -6902,7 +7439,7 @@
         }
 
         function publishMyState(force = false) {
-            if (!mpClient || !mpConnected || !gameActive || currentMode !== 'Quick Match' || !gameRig) return;
+            if (!mpClient || !mpConnected || !gameActive || !isOnlineGameMode() || !gameRig) return;
             const now = Date.now();
             const isActiveMove = moveForward || moveBackward || moveLeft || moveRight || Math.hypot(joyX, joyY) > 0.1 || !isGrounded || !!activeDash;
             if (!force && !isActiveMove && now - mpLastIdleSent < 220) return;
@@ -6929,7 +7466,7 @@
                 payload.equipped = playerState.equipped;
             }
             try {
-                mpClient.publish(`${MP_ROOM_PREFIX}/state/${MY_CLIENT_ID}`, JSON.stringify(payload), { qos: 0 });
+                mpClient.publish(`${getRoomPrefix()}/state/${MY_CLIENT_ID}`, JSON.stringify(payload), { qos: 0 });
             } catch {}
         }
 
@@ -6945,7 +7482,7 @@
             mpSyncInterval = null;
             if (mpClient && mpConnected) {
                 try {
-                    mpClient.publish(`${MP_ROOM_PREFIX}/event/${MY_CLIENT_ID}`, JSON.stringify({ type: 'leave', id: MY_CLIENT_ID }), { qos: 0 });
+                    mpClient.publish(`${getRoomPrefix()}/event/${MY_CLIENT_ID}`, JSON.stringify({ type: 'leave', id: MY_CLIENT_ID }), { qos: 0 });
                 } catch {}
             }
             if (mpClient) {
@@ -6961,7 +7498,7 @@
         window.addEventListener('beforeunload', leaveGlobalOnlineServer);
 
         function updateRemotePlayers() {
-            if ((!gameActive && !spectating) || currentMode !== 'Quick Match') return;
+            if ((!gameActive && !spectating) || !isOnlineGameMode()) return;
             const now = Date.now();
 
             Object.keys(remotePlayers).forEach(id => {
@@ -6974,10 +7511,12 @@
                 const prevX = root.position.x;
                 const prevZ = root.position.z;
 
-                // Dead-reckoning prediction between packets (up to 180ms) so movement is 60fps smooth!
-                if (now - rp.lastPacketAt < 180) {
-                    rp.tx = Math.max(-145, Math.min(145, rp.tx + rp.vx));
-                    rp.tz = Math.max(-145, Math.min(145, rp.tz + rp.vz));
+                // Dead-reckoning prediction between packets (up to 280ms) so movement is 60fps smooth!
+                const pktAge = now - rp.lastPacketAt;
+                if (pktAge < 280) {
+                    const damp = pktAge > 160 ? 0.92 : 1.0;
+                    rp.tx = Math.max(-145, Math.min(145, rp.tx + rp.vx * damp));
+                    rp.tz = Math.max(-145, Math.min(145, rp.tz + rp.vz * damp));
                     if (!rp.grounded) {
                         rp.vy -= 0.026;
                         rp.ty = Math.max(0, rp.ty + rp.vy);
@@ -7581,6 +8120,12 @@
             if (currentMode === 'Practice Range') {
                 leaveGlobalOnlineServer();
                 spawnPracticeAIOpponents();
+            } else if (currentMode === 'Online Practice') {
+                spawnPracticeAIOpponents();
+                const sp = getSafeRespawnPoint();
+                gameRig.root.position.set(sp.x, 0, sp.z);
+                spawnProtectUntil = Date.now() + 1500;
+                joinGlobalOnlineServer();
             } else if (currentMode === 'Quick Match') {
                 clearAIOpponents();
                 const sp = getSafeRespawnPoint();
@@ -8661,7 +9206,7 @@
                                 }
                             }
                         }
-                        if (!hit && typeof remotePlayers !== 'undefined') {
+                        if (!hit && currentMode !== 'Online Practice' && typeof remotePlayers !== 'undefined') {
                             const rList = Object.values(remotePlayers);
                             for (let r = 0; r < rList.length; r++) {
                                 const rp = rList[r];
@@ -8675,7 +9220,7 @@
                                 }
                             }
                         }
-                    } else if ((b.userData.fromAI || b.userData.fromRemote) && gameRig && gameActive) {
+                    } else if ((b.userData.fromAI || (b.userData.fromRemote && currentMode !== 'Online Practice')) && gameRig && gameActive) {
                         const pp = gameRig.root.position;
                         const distXZ = Math.hypot(b.position.x - pp.x, b.position.z - pp.z);
                         if (distXZ < 1.35 && b.position.y >= pp.y - 0.2 && b.position.y <= pp.y + 5.4) {
@@ -9229,17 +9774,16 @@
                             spectateLookPos.set(tp.x, tp.y + 3.4, tp.z);
                             spectateLookInitialized = true;
                         } else {
-                            spectateLookPos.x += (tp.x - spectateLookPos.x) * 0.18;
-                            spectateLookPos.y += (tp.y + 3.4 - spectateLookPos.y) * 0.18;
-                            spectateLookPos.z += (tp.z - spectateLookPos.z) * 0.18;
+                            spectateLookPos.x += (tp.x - spectateLookPos.x) * 0.22;
+                            spectateLookPos.y += (tp.y + 3.4 - spectateLookPos.y) * 0.22;
+                            spectateLookPos.z += (tp.z - spectateLookPos.z) * 0.22;
                         }
                         const orbitDist = 11.5;
-                        const desiredX = Math.max(-146, Math.min(146, spectateLookPos.x + Math.sin(spectateYaw) * Math.cos(spectatePitch) * orbitDist));
-                        const desiredY = Math.max(2.0, Math.min(85, spectateLookPos.y + 1.0 + Math.sin(spectatePitch) * orbitDist));
-                        const desiredZ = Math.max(-146, Math.min(146, spectateLookPos.z + Math.cos(spectateYaw) * Math.cos(spectatePitch) * orbitDist));
-                        camera.position.x += (desiredX - camera.position.x) * 0.18;
-                        camera.position.y += (desiredY - camera.position.y) * 0.18;
-                        camera.position.z += (desiredZ - camera.position.z) * 0.18;
+                        camera.position.set(
+                            Math.max(-146, Math.min(146, spectateLookPos.x + Math.sin(spectateYaw) * Math.cos(spectatePitch) * orbitDist)),
+                            Math.max(2.0, Math.min(85, spectateLookPos.y + 1.0 + Math.sin(spectatePitch) * orbitDist)),
+                            Math.max(-146, Math.min(146, spectateLookPos.z + Math.cos(spectateYaw) * Math.cos(spectatePitch) * orbitDist))
+                        );
                         camera.lookAt(spectateLookPos.x, spectateLookPos.y, spectateLookPos.z);
                     } else {
                         if (spectateMode === 'player') {
