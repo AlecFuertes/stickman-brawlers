@@ -1356,7 +1356,7 @@
         </div>
         <div class="hero-banner-title">Stickman Rivals</div>
         <div class="hero-banner-subtitle">3D Brawl Arena &bull; Season 1</div>
-        <div class="player-badge"><span id="main-profile-emblem" style="margin-right:6px;">🥷</span>Fighter: <span class="player-username">Fighter</span> <span id="main-profile-title" style="color:var(--neon-cyan); font-size:0.78rem; font-weight:800; margin-left:6px;">[Brawler]</span></div>
+        <div class="player-badge"><span id="main-profile-emblem" style="margin-right:6px;">🥷</span>Fighter: <span class="player-username">Fighter</span></div>
         <div class="coin-pill" style="margin-bottom: 22px;"><span class="coin-dot"></span><span class="coin-amount">1,500</span></div>
         <div class="menu-nav-list">
             <button type="button" class="menu-btn" id="btn-games">Games</button>
@@ -1380,8 +1380,6 @@
                 <div style="flex:1; min-width:180px;">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span class="player-username" style="font-size:1.35rem; font-weight:900; color:#fff;">Fighter</span>
-                        <span id="profile-banner-title" style="font-size:0.8rem; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(0,245,212,0.18); color:#00f5d4; border:1px solid rgba(0,245,212,0.45);">Brawler</span>
-                        <span id="profile-banner-region" style="font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.1); color:#cbd5e1;">Global</span>
                     </div>
                     <div id="profile-banner-bio" style="color:rgba(255,255,255,0.75); font-size:0.9rem; margin-top:4px;">Ready to brawl!</div>
                 </div>
@@ -1426,18 +1424,6 @@
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
                     <div style="font-size:0.78rem; font-weight:800; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Avatar Theme Color</div>
                     <div id="profile-color-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-                </div>
-            </div>
-
-            <!-- Fighter Title & Region -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
-                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
-                    <div style="font-size:0.78rem; font-weight:800; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Fighter Title</div>
-                    <div id="profile-title-picker" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-                </div>
-                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;">
-                    <div style="font-size:0.78rem; font-weight:800; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Preferred Region</div>
-                    <div id="profile-region-picker" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
                 </div>
             </div>
 
@@ -2161,7 +2147,10 @@
                         shirts: parsed.equipped?.shirts !== undefined ? parsed.equipped.shirts : def.equipped.shirts,
                         pants: parsed.equipped?.pants !== undefined ? parsed.equipped.pants : def.equipped.pants
                     },
-                    favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
+                    favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+                    friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+                    friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : [],
+                    profile: (parsed.profile && typeof parsed.profile === 'object') ? parsed.profile : undefined
                 };
             } catch {
                 return createDefaultState();
@@ -2319,9 +2308,7 @@
                 emblem: '🥷',
                 avatarImage: '',
                 color: '#a855f7',
-                title: 'Brawler',
                 bio: 'Ready to brawl!',
-                region: 'Global',
                 showOnline: true,
                 allowFriendReqs: true,
                 allowCoopInvites: true
@@ -2341,7 +2328,6 @@
         function syncProfileBadge() {
             const p = ensureProfile();
             const em = document.getElementById('main-profile-emblem');
-            const tl = document.getElementById('main-profile-title');
             if (em) {
                 if (p.avatarImage) {
                     em.innerHTML = `<img src="${p.avatarImage}" alt="Avatar" style="width:22px; height:22px; border-radius:50%; object-fit:cover; vertical-align:middle; border:1.5px solid ${p.color};">`;
@@ -2349,19 +2335,14 @@
                     em.textContent = p.emblem;
                 }
             }
-            if (tl) { tl.textContent = `[${p.title}]`; tl.style.color = p.color; }
         }
         const PROFILE_EMBLEMS = ['🥷', '⚔️', '🔥', '⚡', '👑', '💀', '🐉', '🎯'];
         const PROFILE_COLORS = ['#00f5d4', '#ff2a5f', '#ffd02b', '#a855f7', '#34d399', '#fb923c', '#f472b6', '#3b82f6'];
-        const PROFILE_TITLES = ['Rookie', 'Brawler', 'Shadow', 'Champion', 'Legend', 'Grandmaster', 'Ghost', 'Titan'];
-        const PROFILE_REGIONS = ['Global', 'NA-East', 'NA-West', 'Europe', 'Asia', 'OCE'];
 
         function renderProfileScreen() {
             const p = ensureProfile();
             syncProfileBadge();
             const avatar = document.getElementById('profile-avatar-circle');
-            const bTitle = document.getElementById('profile-banner-title');
-            const bReg = document.getElementById('profile-banner-region');
             const bBio = document.getElementById('profile-banner-bio');
             const uInp = document.getElementById('profile-username-input');
             const bioInp = document.getElementById('profile-bio-input');
@@ -2379,8 +2360,6 @@
             }
             const clearJpegBtn = document.getElementById('btn-profile-clear-jpeg');
             if (clearJpegBtn) clearJpegBtn.classList.toggle('hidden', !p.avatarImage);
-            if (bTitle) { bTitle.textContent = p.title; bTitle.style.color = p.color; bTitle.style.borderColor = p.color; }
-            if (bReg) bReg.textContent = p.region;
             if (bBio) bBio.textContent = p.bio || 'Ready to brawl!';
             if (uInp) uInp.value = playerState.username || 'Fighter';
             if (bioInp) bioInp.value = p.bio || '';
@@ -2415,34 +2394,6 @@
                     b.style.cssText = `width:32px; height:32px; border-radius:50%; background:${col}; border:${p.color === col ? '3px solid #ffea55' : '2.5px solid #0c0e1c'}; box-shadow: 3px 3px 0 #0c0e1c; cursor:pointer;`;
                     b.onclick = () => { p.color = col; saveState(true); renderProfileScreen(); };
                     colBox.appendChild(b);
-                });
-            }
-
-            const titleBox = document.getElementById('profile-title-picker');
-            if (titleBox) {
-                titleBox.innerHTML = '';
-                PROFILE_TITLES.forEach(tl => {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'touch-toggle-btn';
-                    b.style.cssText = `padding:6px 12px; font-size:0.82rem; ${p.title === tl ? `border-color:${p.color}; color:${p.color};` : ''}`;
-                    b.textContent = tl;
-                    b.onclick = () => { p.title = tl; saveState(true); renderProfileScreen(); };
-                    titleBox.appendChild(b);
-                });
-            }
-
-            const regBox = document.getElementById('profile-region-picker');
-            if (regBox) {
-                regBox.innerHTML = '';
-                PROFILE_REGIONS.forEach(rg => {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'touch-toggle-btn';
-                    b.style.cssText = `padding:6px 12px; font-size:0.82rem; ${p.region === rg ? 'border-color:#00f5d4; color:#00f5d4;' : ''}`;
-                    b.textContent = rg;
-                    b.onclick = () => { p.region = rg; saveState(true); renderProfileScreen(); };
-                    regBox.appendChild(b);
                 });
             }
 
@@ -9554,7 +9505,7 @@
                     joyX = 0;
                     joyY = 0;
                 } else {
-                    const boosted = Math.min(1, (mag - deadzone) / (0.55 - deadzone));
+                    const boosted = Math.min(1, (mag - deadzone) / (0.35 - deadzone));
                     const ux = dx / (dist || 1);
                     const uy = dy / (dist || 1);
                     joyX = ux * boosted;
@@ -9709,7 +9660,7 @@
         function animate3D() {
             requestAnimationFrame(animate3D);
             const nowAnim = performance.now();
-            const dtScale = Math.min(3.0, Math.max(0.4, ((nowAnim - lastAnimTime) / 1000) * 60));
+            const dtScale = Math.min(4.0, Math.max(0.4, ((nowAnim - lastAnimTime) / 1000) * 60));
             lastAnimTime = nowAnim;
             animationTime += 0.05 * dtScale;
 
@@ -9892,7 +9843,8 @@
                 const speedLinesEl = document.getElementById('speed-lines');
 
                 if (gameActive) {
-                    const speed = 0.36 * dtScale;
+                    const baseSpeed = (typeof isTouchDevice === 'function' && isTouchDevice()) ? 0.50 : 0.36;
+                    const speed = baseSpeed * dtScale;
                     let moving = false;
                     let strafeDir = 0;
                     const prevX = stickman.position.x;
