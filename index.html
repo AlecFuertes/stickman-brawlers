@@ -4765,26 +4765,28 @@
                     orb.position.z = -2.75;
                     rig.weaponMount.add(shaft, gripWrap, ring, halo, orb);
                 } else if (weapon.style === 'minigun') {
-                    // Chunky 6-Barrel Rotary Minigun
+                    // Chunky 6-Barrel Rotary Minigun (right hand on rear grip, left hand on top carry handle!)
+                    const rearGrip = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.15), darkMat), 1.08);
+                    rearGrip.position.set(0, -0.08, 0.02); rearGrip.rotation.x = 0.25;
                     const housing = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.88, 14), wMat), 1.06);
-                    housing.rotation.x = Math.PI / 2; housing.position.set(0, 0.08, -0.15);
-                    const carryHandle = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.038, 8, 14, Math.PI), darkMat), 1.08);
-                    carryHandle.position.set(0, 0.36, -0.18);
+                    housing.rotation.x = Math.PI / 2; housing.position.set(0, 0.08, -0.45);
+                    const carryHandle = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.042, 8, 14, Math.PI), darkMat), 1.08);
+                    carryHandle.position.set(0, 0.36, -0.48);
                     const drum = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.42, 12), accMat), 1.06);
-                    drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.22, -0.22);
+                    drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.22, -0.52);
                     for (let b = 0; b < 6; b++) {
                         const a = (b / 6) * Math.PI * 2;
                         const brl = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.62, 8), metalMat);
                         brl.rotation.x = Math.PI / 2;
-                        brl.position.set(Math.cos(a) * 0.15, 0.08 + Math.sin(a) * 0.15, -1.28);
+                        brl.position.set(Math.cos(a) * 0.15, 0.08 + Math.sin(a) * 0.15, -1.58);
                         rig.weaponMount.add(brl);
                     }
-                    [-1.05, -1.85].forEach(cz => {
+                    [-1.35, -2.15].forEach(cz => {
                         const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.045, 8, 16), accMat);
                         clamp.position.set(0, 0.08, cz);
                         rig.weaponMount.add(clamp);
                     });
-                    rig.weaponMount.add(housing, carryHandle, drum);
+                    rig.weaponMount.add(rearGrip, housing, carryHandle, drum);
                 } else if (weapon.style === 'shotgun') {
                     // Tactical Pump-Action Spread Shotgun
                     const stock = addAnimeOutline(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 0.64), makeToonMat(0x78350f)), 1.06);
@@ -5811,6 +5813,14 @@
             requestAnimationFrame(animatePreview);
             if ((currentScreen !== 'locker-screen' && currentScreen !== 'store-screen') || !previewRenderer || !lockerRig) return;
             if (!previewDragging) previewYaw += 0.012;
+            const prevW = currentScreen === 'store-screen' && storePreviewItem && storePreviewItem.category === 'weapons'
+                ? storePreviewItem
+                : ITEM_BY_ID[playerState.equipped.weapons];
+            const isMgPrev = prevW && prevW.style === 'minigun';
+            lockerRig.leftArm.rotation.x += ((isMgPrev ? 1.38 : -0.10) - lockerRig.leftArm.rotation.x) * 0.22;
+            lockerRig.leftArm.rotation.y += ((isMgPrev ? -0.58 : 0) - lockerRig.leftArm.rotation.y) * 0.22;
+            lockerRig.leftArm.rotation.z += ((isMgPrev ? 0.18 : -0.30) - lockerRig.leftArm.rotation.z) * 0.22;
+            lockerRig.leftElbow.rotation.x += ((isMgPrev ? 0.52 : 0.35) - lockerRig.leftElbow.rotation.x) * 0.22;
             lockerRig.root.rotation.y = previewYaw;
             previewRenderer.render(previewScene, previewCamera);
         }
@@ -8202,6 +8212,8 @@
         let forceFieldCooldownEnd = 0;
         let playerForceFieldMesh = null;
         let activeDash = null;
+        let pendingMeteorSlam = null;
+        let activeCyclone = null;
 
         function createForceFieldMesh() {
             const g = new THREE.Group();
@@ -8478,6 +8490,56 @@
             }
         }
 
+        function spawnCrescentWave(origin, dir, color, accent, dmg = 95, tiltZ = 0.24) {
+            if (!scene) return;
+            const grp = new THREE.Group();
+            const outerArc = addAnimeOutline(new THREE.Mesh(
+                new THREE.TorusGeometry(2.55, 0.32, 8, 22, Math.PI * 0.86),
+                new THREE.MeshBasicMaterial({ color: color })
+            ), 1.12);
+            outerArc.rotation.x = Math.PI / 2;
+            outerArc.rotation.z = -Math.PI * 0.93;
+            outerArc.scale.set(1.0, 1.0, 0.42);
+            const innerArc = new THREE.Mesh(
+                new THREE.TorusGeometry(2.42, 0.14, 8, 20, Math.PI * 0.78),
+                new THREE.MeshBasicMaterial({ color: accent || '#ffffff' })
+            );
+            innerArc.rotation.x = Math.PI / 2;
+            innerArc.rotation.z = -Math.PI * 0.89;
+            innerArc.scale.set(1.0, 1.0, 0.48);
+            const innerGroup = new THREE.Group();
+            innerGroup.add(outerArc, innerArc);
+            innerGroup.rotation.z = tiltZ;
+            grp.add(innerGroup);
+            grp.position.copy(origin);
+            grp.lookAt(origin.clone().add(dir));
+            grp.userData = {
+                vx: dir.x * 2.55,
+                vy: dir.y * 2.55,
+                vz: dir.z * 2.55,
+                color: color,
+                explosive: false,
+                pierce: true,
+                hitRadius: 3.4,
+                hitSet: new Set(),
+                dmg: dmg,
+                fromAI: false,
+                life: 62
+            };
+            scene.add(grp);
+            projectiles.push(grp);
+            if (typeof broadcastMultiplayerEvent === 'function') {
+                broadcastMultiplayerEvent({
+                    type: 'shoot',
+                    x: origin.x, y: origin.y, z: origin.z,
+                    vx: grp.userData.vx, vy: grp.userData.vy, vz: grp.userData.vz,
+                    color: color, size: 0.72,
+                    beamStretch: 2.2,
+                    explosive: false
+                });
+            }
+        }
+
         function spawnSpecialProjectile(origin, dir, opts) {
             if (!scene) return;
             const mat = new THREE.MeshBasicMaterial({ color: opts.color });
@@ -8514,6 +8576,8 @@
             const now = Date.now();
             if (now < specialCooldownEnd[slot]) return;
 
+            const wItem = ITEM_BY_ID[playerState.equipped.weapons] || CATALOG.weapons[0];
+            const wStyle = wItem ? wItem.style : 'blaster';
             const spec = getCurrentWeaponSpecials();
             const ability = spec[slot];
             specialCooldownEnd[slot] = now + SPECIAL_COOLDOWN_MS;
@@ -8533,120 +8597,359 @@
             const aimDir = aimPt.sub(origin).normalize();
 
             if (ability.kind === 'dashSlash') {
-                // Multi-frame high-speed anime Dragon Dash with glowing afterimage rings & piercing thrust finish!
+                const dashCfg = {
+                    katana:   { frames: 8,  speed: 2.35, vy: 0.16, heal: 0 },
+                    spear:    { frames: 15, speed: 1.65, vy: 0.22, heal: 0 },
+                    bostaff:  { frames: 11, speed: 1.45, vy: 0.72, heal: 0 },
+                    chainsaw: { frames: 14, speed: 1.30, vy: 0.12, heal: 0 },
+                    wrench:   { frames: 12, speed: 1.50, vy: 0.15, heal: 0 },
+                    lollipop: { frames: 16, speed: 1.85, vy: 0.24, heal: 40 }
+                }[wStyle] || { frames: 12, speed: 1.55, vy: 0.16, heal: 0 };
+                if (dashCfg.heal > 0) {
+                    playerHP = Math.min(playerMaxHP, playerHP + dashCfg.heal);
+                    updatePracticeHUD();
+                }
+                if (wStyle === 'wrench') {
+                    forceFieldUntil = Date.now() + 2200;
+                }
                 activeDash = {
-                    frames: 12,
-                    maxFrames: 12,
+                    frames: dashCfg.frames,
+                    maxFrames: dashCfg.frames,
                     dirX: fwd.x,
                     dirZ: fwd.z,
-                    speed: 1.55,
+                    speed: dashCfg.speed,
                     color: col,
                     accent: spec.accent,
                     hitSet: new Set()
                 };
-                velocityY = Math.max(velocityY, 0.16);
-                spawnSpecialShockwave(pPos, col, 4.8);
+                velocityY = Math.max(velocityY, dashCfg.vy);
+                spawnSpecialShockwave(pPos, col, wStyle === 'katana' ? 6.2 : 4.8);
                 spawnMeleeVfx('stab', col, 1.75, 0);
             } else if (ability.kind === 'waveBeam') {
-                // Huge piercing anime crescent energy wave
                 meleeComboStep = 2; meleeAnim = 1.0;
                 spawnMeleeVfx('swing', col, 1.9, 2);
-                spawnSpecialProjectile(origin, aimDir, {
-                    color: col, size: 0.72, scaleX: 2.8, scaleY: 0.45, scaleZ: 1.6,
-                    speed: 2.8, dmg: 95, explosive: true
-                });
+                if (wStyle === 'buster') {
+                    spawnCrescentWave(origin, aimDir, col, spec.accent || '#ffffff', 135, Math.PI / 2);
+                } else if (wStyle === 'battleaxe') {
+                    spawnCrescentWave(origin, aimDir, col, spec.accent || '#ffffff', 75, 0.55);
+                    spawnCrescentWave(origin, aimDir, spec.accent || col, '#ffffff', 75, -0.55);
+                } else if (wStyle === 'lightsaber') {
+                    [-0.18, 0, 0.18].forEach(ang => {
+                        const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                        spawnCrescentWave(origin, d, col, '#ffffff', 55, 0.22);
+                    });
+                } else if (wStyle === 'guitar') {
+                    [0, 100, 200].forEach((ms, idx) => {
+                        setTimeout(() => {
+                            if (!gameActive || !scene) return;
+                            spawnSpecialProjectile(origin, aimDir, { color: idx % 2 === 0 ? col : spec.accent, size: 0.95, scaleX: 2.4, scaleY: 2.4, scaleZ: 0.35, speed: 2.2, dmg: 45, explosive: false, life: 50 });
+                        }, ms);
+                    });
+                } else if (wStyle === 'flamethrower') {
+                    [-0.28, -0.14, 0, 0.14, 0.28].forEach(ang => {
+                        const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                        spawnSpecialProjectile(origin, d, { color: col, size: 0.65, scaleZ: 1.6, speed: 2.0, dmg: 42, explosive: true, life: 45 });
+                    });
+                } else {
+                    spawnCrescentWave(origin, aimDir, col, spec.accent || '#ffffff', 95, 0.24);
+                }
             } else if (ability.kind === 'meteorSlam') {
-                // Leap + massive ground shockwave slam
-                velocityY = 0.42;
+                if (wStyle === 'gloves') {
+                    // Sky-uppercut launches nearby enemies up with you!
+                    aiOpponents.forEach(bot => {
+                        if (bot.alive && Math.hypot(bot.rig.root.position.x - pPos.x, bot.rig.root.position.z - pPos.z) < 7.5) {
+                            bot.vy = 0.85; bot.grounded = false;
+                        }
+                    });
+                } else if (wStyle === 'mace') {
+                    // Gravity pull before slamming down
+                    dealSpecialAoeDamage(pPos, 15.0, 25, true);
+                }
+                velocityY = wStyle === 'hammer' ? 1.05 : wStyle === 'rpg' ? 0.85 : 0.94;
                 isGrounded = false;
-                meleeComboStep = 2; meleeAnim = 1.0;
-                spawnSpecialShockwave(pPos, col, 9.5);
+                meleeAnim = 0;
+                pendingMeteorSlam = {
+                    color: col,
+                    accent: spec.accent || '#ffd02b',
+                    style: wStyle,
+                    stage: 'rising',
+                    startedAt: Date.now()
+                };
+                spawnSpecialShockwave(pPos, col, 4.8);
                 spawnImpactSparks(origin, col);
-                spawnImpactSparks(origin, 0xffd02b);
-                dealSpecialAoeDamage(pPos, 10.5, 110, false);
+                spawnDustPuff(pPos.x, pPos.z, pPos.y);
+                spawnDustPuff(pPos.x, pPos.z, pPos.y);
             } else if (ability.kind === 'novaBurst') {
-                // 360° radial storm of 10 energy bolts + shockwave
                 meleeComboStep = 3; meleeAnim = 1.0;
-                spawnSpecialShockwave(pPos, col, 8.5);
-                dealSpecialAoeDamage(pPos, 7.5, 75, false);
-                for (let i = 0; i < 10; i++) {
-                    const a = (i / 10) * Math.PI * 2;
+                const count = wStyle === 'minigun' ? 16 : wStyle === 'wizstaff' ? 12 : 10;
+                const radius = wStyle === 'chainsaw' ? 10.5 : 8.5;
+                spawnSpecialShockwave(pPos, col, radius);
+                dealSpecialAoeDamage(pPos, radius, wStyle === 'excalibur' ? 95 : 75, false);
+                for (let i = 0; i < count; i++) {
+                    const a = (i / count) * Math.PI * 2;
                     const d = new THREE.Vector3(Math.cos(a), 0.04, Math.sin(a)).normalize();
-                    spawnSpecialProjectile(origin, d, { color: i % 2 === 0 ? col : spec.accent, size: 0.36, speed: 2.4, dmg: 55, life: 55 });
+                    spawnSpecialProjectile(origin, d, {
+                        color: i % 2 === 0 ? col : spec.accent,
+                        size: wStyle === 'wizstaff' ? 0.48 : 0.36,
+                        speed: wStyle === 'minigun' ? 3.2 : 2.4,
+                        dmg: wStyle === 'minigun' ? 40 : 55,
+                        explosive: wStyle === 'railgun' || wStyle === 'wizstaff',
+                        life: 55
+                    });
                 }
             } else if (ability.kind === 'rapidBarrage') {
-                // 7-Lance Anime Halo Barrage: heroic high sky-leap + staggered rapid-fire glowing 3D energy lances!
-                velocityY = Math.max(velocityY, 0.72);
-                isGrounded = false;
                 meleeComboStep = 2; meleeAnim = 1.0;
                 recoilKick = 0.85;
-                spawnSpecialShockwave(pPos, col, 5.2);
-
-                const rightVec = new THREE.Vector3(Math.cos(rotY), 0, -Math.sin(rotY));
-                const offsets = [
-                    [-2.4, 1.6], [2.4, 1.6],
-                    [-1.6, 2.5], [1.6, 2.5],
-                    [-0.8, 3.0], [0.8, 3.0],
-                    [0.0, 3.3]
-                ];
-                offsets.forEach(([ox, oy], idx) => {
-                    setTimeout(() => {
-                        if (!gameActive || !gameRig || !camera || !scene) return;
-                        const curPos = gameRig.root.position;
-                        const launchOrigin = new THREE.Vector3(
-                            curPos.x + rightVec.x * ox,
-                            curPos.y + 2.2 + oy,
-                            curPos.z + rightVec.z * ox
-                        );
-                        const rc = new THREE.Raycaster();
-                        rc.setFromCamera(new THREE.Vector2(0, 0), camera);
-                        const targetPt = new THREE.Vector3();
-                        rc.ray.at(55, targetPt);
-                        const lanceDir = targetPt.sub(launchOrigin).normalize();
-                        spawnEnergyLance(launchOrigin, lanceDir, idx % 2 === 0 ? col : spec.accent, idx % 2 === 0 ? spec.accent : '#ffffff', 55);
-                        playShootSfx();
-                    }, idx * 48);
-                });
+                if (wStyle === 'spear') {
+                    // 7-Lance Halo Barrage: sky-leap + staggered glowing energy lances!
+                    velocityY = Math.max(velocityY, 0.72);
+                    isGrounded = false;
+                    spawnSpecialShockwave(pPos, col, 5.2);
+                    const rightVec = new THREE.Vector3(Math.cos(rotY), 0, -Math.sin(rotY));
+                    const offsets = [[-2.4, 1.6], [2.4, 1.6], [-1.6, 2.5], [1.6, 2.5], [-0.8, 3.0], [0.8, 3.0], [0.0, 3.3]];
+                    offsets.forEach(([ox, oy], idx) => {
+                        setTimeout(() => {
+                            if (!gameActive || !gameRig || !camera || !scene) return;
+                            const curPos = gameRig.root.position;
+                            const launchOrigin = new THREE.Vector3(curPos.x + rightVec.x * ox, curPos.y + 2.2 + oy, curPos.z + rightVec.z * ox);
+                            const rc = new THREE.Raycaster();
+                            rc.setFromCamera(new THREE.Vector2(0, 0), camera);
+                            const targetPt = new THREE.Vector3();
+                            rc.ray.at(55, targetPt);
+                            const lanceDir = targetPt.sub(launchOrigin).normalize();
+                            spawnEnergyLance(launchOrigin, lanceDir, idx % 2 === 0 ? col : spec.accent, idx % 2 === 0 ? spec.accent : '#ffffff', 55);
+                            playShootSfx();
+                        }, idx * 48);
+                    });
+                } else if (wStyle === 'bowblaster') {
+                    // Arrow Rain from the sky onto the target zone!
+                    const targetZone = origin.clone().addScaledVector(aimDir, 28);
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            if (!gameActive || !scene) return;
+                            const dropPos = new THREE.Vector3(targetZone.x + (Math.random() - 0.5) * 14, 26, targetZone.z + (Math.random() - 0.5) * 14);
+                            spawnEnergyLance(dropPos, new THREE.Vector3(0, -1, 0), i % 2 === 0 ? col : spec.accent, '#ffffff', 45);
+                            playShootSfx();
+                        }, i * 55);
+                    }
+                } else if (wStyle === 'shotgun') {
+                    // 10-pellet simultaneous Mega Buckshot wall!
+                    for (let i = 0; i < 10; i++) {
+                        const spread = (i - 4.5) * 0.055;
+                        const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spread);
+                        spawnSpecialProjectile(origin, d, { color: i % 2 === 0 ? col : spec.accent, size: 0.34, scaleZ: 1.8, speed: 3.4, dmg: 28, life: 36 });
+                    }
+                } else if (wStyle === 'minigun') {
+                    // 12-round sweeping Gatling Fan!
+                    for (let i = 0; i < 12; i++) {
+                        setTimeout(() => {
+                            if (!gameActive || !scene) return;
+                            const ang = ((i / 11) - 0.5) * 0.65;
+                            const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                            spawnSpecialProjectile(origin, d, { color: i % 2 === 0 ? col : spec.accent, size: 0.30, scaleZ: 2.4, speed: 3.6, dmg: 26, life: 55 });
+                            playShootSfx();
+                        }, i * 32);
+                    }
+                } else if (wStyle === 'boomerang') {
+                    // 3 giant wide piercing boomerangs!
+                    [-0.25, 0, 0.25].forEach(ang => {
+                        const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                        spawnCrescentWave(origin, d, col, spec.accent || '#ffffff', 60, 0.05);
+                    });
+                } else {
+                    // Rapid burst (gloves Ora-Ora, smg Bullet Storm, blaster Plasma Volley)
+                    const burstCount = wStyle === 'smg' ? 14 : wStyle === 'gloves' ? 10 : 6;
+                    for (let i = 0; i < burstCount; i++) {
+                        setTimeout(() => {
+                            if (!gameActive || !scene) return;
+                            const spread = (Math.random() - 0.5) * (wStyle === 'smg' ? 0.14 : 0.08);
+                            const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spread);
+                            spawnSpecialProjectile(origin, d, {
+                                color: i % 2 === 0 ? col : spec.accent,
+                                size: wStyle === 'gloves' ? 0.52 : 0.30,
+                                scaleZ: wStyle === 'gloves' ? 1.2 : 2.6,
+                                speed: wStyle === 'gloves' ? 2.6 : 3.5,
+                                dmg: wStyle === 'gloves' ? 28 : 26,
+                                life: wStyle === 'gloves' ? 26 : 55
+                            });
+                            playShootSfx();
+                        }, i * 42);
+                    }
+                }
             } else if (ability.kind === 'homingOrbs') {
-                // Triple explosive plasma orbs
                 recoilKick = 0.9;
-                [-0.18, 0, 0.18].forEach(ang => {
+                const angles = wStyle === 'wizstaff' ? [-0.32, -0.16, 0, 0.16, 0.32] : wStyle === 'rpg' ? [-0.24, -0.08, 0.08, 0.24] : [-0.18, 0, 0.18];
+                angles.forEach(ang => {
                     const d = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
-                    spawnSpecialProjectile(origin, d, { color: col, size: 0.62, scaleZ: 1.2, speed: 2.1, dmg: 75, explosive: true, life: 85 });
+                    if (wStyle === 'cannon') d.y += 0.22;
+                    spawnSpecialProjectile(origin, d.normalize(), {
+                        color: col,
+                        size: wStyle === 'cannon' ? 0.85 : 0.62,
+                        scaleZ: 1.2,
+                        speed: wStyle === 'cannon' ? 1.85 : 2.25,
+                        dmg: wStyle === 'cannon' ? 90 : 70,
+                        explosive: true,
+                        life: 85
+                    });
                 });
             } else if (ability.kind === 'vortexPull') {
-                // 360° cyclone that pulls enemies in and deals heavy damage
                 meleeComboStep = 3; meleeAnim = 1.0;
-                spawnMeleeVfx('swing', col, 2.2, 3);
-                spawnSpecialShockwave(pPos, col, 9.0);
-                dealSpecialAoeDamage(pPos, 11.0, 100, true);
+                spawnMeleeVfx('swing', col, 2.4, 3);
+                if (activeCyclone && activeCyclone.group && scene) {
+                    scene.remove(activeCyclone.group);
+                }
+                const cycGroup = new THREE.Group();
+                [
+                    { r: 2.2, y: 1.0, col: col },
+                    { r: 3.6, y: 2.8, col: spec.accent || '#e0f2fe' },
+                    { r: 5.2, y: 4.8, col: col }
+                ].forEach(ringCfg => {
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(ringCfg.r, 0.22, 8, 24),
+                        new THREE.MeshBasicMaterial({ color: ringCfg.col, transparent: true, opacity: 0.78 })
+                    );
+                    ring.rotation.x = Math.PI / 2;
+                    ring.position.y = ringCfg.y;
+                    cycGroup.add(ring);
+                });
+                const cycShards = [];
+                for (let s = 0; s < 6; s++) {
+                    const ang = (s / 6) * Math.PI * 2;
+                    const shard = addAnimeOutline(new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.45),
+                        new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? col : (spec.accent || '#ffffff') })
+                    ), 1.10);
+                    shard.position.set(Math.cos(ang) * 3.8, 1.4 + (s % 3) * 1.4, Math.sin(ang) * 3.8);
+                    cycGroup.add(shard);
+                    cycShards.push({ mesh: shard, angle: ang, radius: 3.8, y: 1.4 + (s % 3) * 1.4 });
+                }
+                cycGroup.position.copy(pPos);
+                scene.add(cycGroup);
+                activeCyclone = {
+                    group: cycGroup,
+                    shards: cycShards,
+                    shardHits: {},
+                    frames: wStyle === 'battleaxe' ? 65 : 85,
+                    tickRate: wStyle === 'battleaxe' ? 14 : 20,
+                    lifesteal: wStyle === 'scythe',
+                    flingOut: wStyle === 'bostaff',
+                    color: col,
+                    accent: spec.accent || '#ffffff'
+                };
+                if (wStyle === 'boomerang') {
+                    for (let b = 0; b < 6; b++) {
+                        const a = (b / 6) * Math.PI * 2;
+                        spawnCrescentWave(origin, new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), col, spec.accent || '#ffffff', 45, 0.1);
+                    }
+                }
+                spawnSpecialShockwave(pPos, col, 9.5);
+                dealSpecialAoeDamage(pPos, 11.5, 45, true);
             } else if (ability.kind === 'railLaser') {
-                // Hyper-velocity piercing rail beam
                 recoilKick = 1.0;
-                spawnSpecialProjectile(origin, aimDir, {
-                    color: col, size: 0.38, scaleX: 1.0, scaleY: 1.0, scaleZ: 10.5,
-                    speed: 5.2, dmg: 130, explosive: true, life: 60
+                const beamAngles = wStyle === 'bowblaster' ? [-0.14, 0, 0.14] : wStyle === 'trident' ? [-0.08, 0, 0.08] : [0];
+                beamAngles.forEach((bAng, bIdx) => {
+                    const bDir = aimDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), bAng);
+                    let maxDist = 160;
+                    const probe = origin.clone();
+                    for (let d = 2; d <= 160; d += 1.5) {
+                        probe.copy(origin).addScaledVector(bDir, d);
+                        if (probe.y <= 0.15 || Math.abs(probe.x) >= 148 || Math.abs(probe.z) >= 148) { maxDist = d; break; }
+                        let hitWall = false;
+                        for (let c = 0; c < arenaColliders.length; c++) {
+                            const colBox = arenaColliders[c];
+                            if (probe.x >= colBox.minX && probe.x <= colBox.maxX && probe.y >= colBox.minY && probe.y <= colBox.maxY && probe.z >= colBox.minZ && probe.z <= colBox.maxZ) {
+                                hitWall = true; break;
+                            }
+                        }
+                        if (hitWall) { maxDist = d; break; }
+                    }
+                    const endPt = origin.clone().addScaledVector(bDir, maxDist);
+                    const midPt = origin.clone().addScaledVector(bDir, maxDist * 0.5);
+                    const beamRad = wStyle === 'excalibur' ? 1.05 : 0.55;
+                    const beamGrp = new THREE.Group();
+                    beamGrp.position.copy(midPt);
+                    beamGrp.lookAt(endPt);
+                    const outerCyl = new THREE.Mesh(
+                        new THREE.CylinderGeometry(beamRad, beamRad, maxDist, 12, 1, true),
+                        new THREE.MeshBasicMaterial({ color: bIdx % 2 === 0 ? col : (spec.accent || col), transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+                    );
+                    outerCyl.rotation.x = Math.PI / 2;
+                    const coreCyl = new THREE.Mesh(
+                        new THREE.CylinderGeometry(beamRad * 0.36, beamRad * 0.36, maxDist, 10),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98 })
+                    );
+                    coreCyl.rotation.x = Math.PI / 2;
+                    beamGrp.add(outerCyl, coreCyl);
+                    beamGrp.userData = { life: 1.0, type: 'stab' };
+                    scene.add(beamGrp);
+                    meleeEffects.push(beamGrp);
+                    spawnImpactSparks(endPt, col);
+                    spawnSpecialShockwave(new THREE.Vector3(endPt.x, Math.max(0.2, endPt.y - 0.5), endPt.z), col, wStyle === 'excalibur' ? 11.0 : 7.5);
+                    const dmg = beamAngles.length > 1 ? 65 : (wStyle === 'excalibur' ? 155 : 140);
+                    if (aiOpponents.length > 0) {
+                        aiOpponents.forEach(bot => {
+                            if (!bot.alive) return;
+                            const bp = bot.rig.root.position.clone(); bp.y += 2.6;
+                            const proj = bp.clone().sub(origin).dot(bDir);
+                            if (proj >= 0 && proj <= maxDist + 1.5 && origin.clone().addScaledVector(bDir, proj).distanceTo(bp) < 2.6 + beamRad) {
+                                damageAIOpponent(bot, dmg, bDir.x * 1.4, bDir.z * 1.4);
+                            }
+                        });
+                    }
+                    if (currentMode !== 'Online Practice' && typeof remotePlayers !== 'undefined') {
+                        Object.values(remotePlayers).forEach(rp => {
+                            const rpPos = rp.rig.root.position.clone(); rpPos.y += 2.6;
+                            const proj = rpPos.clone().sub(origin).dot(bDir);
+                            if (proj >= 0 && proj <= maxDist + 1.5 && origin.clone().addScaledVector(bDir, proj).distanceTo(rpPos) < 2.6 + beamRad) {
+                                hitRemotePlayer(rp, dmg, bDir.x * 1.4, bDir.z * 1.4);
+                            }
+                        });
+                    }
+                });
+                if (wStyle === 'crossbow') {
+                    pPos.x = Math.max(-144, Math.min(144, pPos.x + fwd.x * 8));
+                    pPos.z = Math.max(-144, Math.min(144, pPos.z + fwd.z * 8));
+                }
+                [2.5, 6.5, 11.5].forEach(rd => {
+                    const ringFx = new THREE.Group();
+                    ringFx.position.copy(origin).addScaledVector(aimDir, rd);
+                    ringFx.lookAt(origin.clone().addScaledVector(aimDir, rd + 10));
+                    const rMesh = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.95, 0.11, 8, 20),
+                        new THREE.MeshBasicMaterial({ color: spec.accent || '#ffffff', transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+                    );
+                    ringFx.add(rMesh);
+                    ringFx.userData = { life: 0.95, type: 'stab' };
+                    scene.add(ringFx);
+                    meleeEffects.push(ringFx);
                 });
                 spawnImpactSparks(origin, col);
             } else if (ability.kind === 'flameRing') {
-                // Expanding fiery/elemental ring blast around player
                 meleeComboStep = 3; meleeAnim = 1.0;
-                spawnSpecialShockwave(pPos, col, 10.0);
-                spawnSpecialShockwave(pPos, spec.accent, 6.5);
-                dealSpecialAoeDamage(pPos, 10.5, 105, false);
+                const ringRad = wStyle === 'hammer' ? 13.0 : wStyle === 'cannon' ? 12.0 : 10.0;
+                spawnSpecialShockwave(pPos, col, ringRad);
+                spawnSpecialShockwave(pPos, spec.accent, ringRad * 0.65);
+                dealSpecialAoeDamage(pPos, ringRad, wStyle === 'flamethrower' ? 125 : 105, false);
+                if (wStyle === 'lollipop') {
+                    playerHP = Math.min(playerMaxHP, playerHP + 45);
+                    updatePracticeHUD();
+                }
                 for (let i = 0; i < 8; i++) {
                     const a = (i / 8) * Math.PI * 2;
                     spawnImpactSparks(new THREE.Vector3(pPos.x + Math.cos(a) * 5, pPos.y + 1.5, pPos.z + Math.sin(a) * 5), col);
                 }
             } else if (ability.kind === 'blinkStrike') {
-                // Teleport blink forward 14u + arrival shockwave
+                const blinkDist = wStyle === 'lightsaber' ? 18 : wStyle === 'twinblade' ? 16 : 14;
                 spawnImpactSparks(origin, col);
-                pPos.x = Math.max(-144, Math.min(144, pPos.x + fwd.x * 14));
-                pPos.z = Math.max(-144, Math.min(144, pPos.z + fwd.z * 14));
+                pPos.x = Math.max(-144, Math.min(144, pPos.x + fwd.x * blinkDist));
+                pPos.z = Math.max(-144, Math.min(144, pPos.z + fwd.z * blinkDist));
                 meleeComboStep = 3; meleeAnim = 1.0;
                 spawnSpecialShockwave(pPos, col, 8.5);
                 spawnImpactSparks(new THREE.Vector3(pPos.x, pPos.y + 3.0, pPos.z), spec.accent);
-                dealSpecialAoeDamage(pPos, 9.0, 115, false);
+                dealSpecialAoeDamage(pPos, 9.5, wStyle === 'scythe' ? 130 : 115, false);
+                if (wStyle === 'smg') {
+                    spawnSpecialProjectile(new THREE.Vector3(pPos.x, pPos.y + 3.0, pPos.z), aimDir, { color: col, size: 0.45, speed: 3.4, dmg: 60, life: 45 });
+                }
             }
 
             showToast(`[${slot.toUpperCase()}] ${ability.name}!`);
@@ -9490,12 +9793,12 @@
             const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
             if (document.pointerLockElement) {
                 targetRotation -= (e.movementX || 0) * 0.0028 * sens;
-                targetPitch = Math.max(-0.55, Math.min(0.65, targetPitch - (e.movementY || 0) * 0.0022 * sens * inv));
+                targetPitch = Math.max(-1.45, Math.min(0.95, targetPitch - (e.movementY || 0) * 0.0022 * sens * inv));
             } else {
                 const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
                 const mouseY = (e.clientY / window.innerHeight) * 2 - 1;
                 targetRotation = -mouseX * Math.PI * sens;
-                targetPitch = Math.max(-0.55, Math.min(0.65, -mouseY * 0.65 * inv * sens));
+                targetPitch = Math.max(-1.45, Math.min(0.95, -mouseY * 1.45 * inv * sens));
             }
         });
 
@@ -9727,7 +10030,7 @@
                     const tSens = gameSettings ? gameSettings.touchSens : 1.0;
                     const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
                     targetRotation -= dx * 0.0085 * tSens;
-                    targetPitch = Math.max(-0.55, Math.min(0.65, targetPitch - dy * 0.0055 * tSens * inv));
+                    targetPitch = Math.max(-1.45, Math.min(0.95, targetPitch - dy * 0.0055 * tSens * inv));
                 }
             });
 
@@ -9802,18 +10105,20 @@
                 }
 
                 if (!hit) {
+                    const hitRad = b.userData.hitRadius || 1.65;
                     if (!b.userData.fromAI && !b.userData.fromRemote) {
                         if (aiOpponents.length > 0) {
                             for (let a = 0; a < aiOpponents.length; a++) {
                                 const bot = aiOpponents[a];
                                 if (!bot.alive) continue;
+                                if (b.userData.hitSet && b.userData.hitSet.has('bot-' + bot.idx)) continue;
                                 const bp = bot.rig.root.position;
                                 const distXZ = Math.hypot(b.position.x - bp.x, b.position.z - bp.z);
-                                if (distXZ < 1.65 && b.position.y >= bp.y - 0.2 && b.position.y <= bp.y + 5.8) {
-                                    hit = true;
+                                if (distXZ < hitRad && b.position.y >= bp.y - 0.8 && b.position.y <= bp.y + 6.2) {
+                                    if (b.userData.hitSet) b.userData.hitSet.add('bot-' + bot.idx);
                                     const spd = Math.hypot(b.userData.vx, b.userData.vz) || 1;
                                     damageAIOpponent(bot, b.userData.dmg || 25, b.userData.vx / spd, b.userData.vz / spd);
-                                    break;
+                                    if (!b.userData.pierce) { hit = true; break; }
                                 }
                             }
                         }
@@ -9821,13 +10126,14 @@
                             const rList = Object.values(remotePlayers);
                             for (let r = 0; r < rList.length; r++) {
                                 const rp = rList[r];
+                                if (b.userData.hitSet && b.userData.hitSet.has('rp-' + rp.id)) continue;
                                 const rpPos = rp.rig.root.position;
                                 const distXZ = Math.hypot(b.position.x - rpPos.x, b.position.z - rpPos.z);
-                                if (distXZ < 1.65 && b.position.y >= rpPos.y - 0.2 && b.position.y <= rpPos.y + 5.8) {
-                                    hit = true;
+                                if (distXZ < hitRad && b.position.y >= rpPos.y - 0.8 && b.position.y <= rpPos.y + 6.2) {
+                                    if (b.userData.hitSet) b.userData.hitSet.add('rp-' + rp.id);
                                     const spd = Math.hypot(b.userData.vx, b.userData.vz) || 1;
                                     hitRemotePlayer(rp, b.userData.dmg || 25, b.userData.vx / spd, b.userData.vz / spd);
-                                    break;
+                                    if (!b.userData.pierce) { hit = true; break; }
                                 }
                             }
                         }
@@ -9952,6 +10258,95 @@
                     }
 
                     // Active Dragon Dash / Flash-Step Dash multi-frame motion, trail rings & slicing hitbox!
+                    if (activeCyclone) {
+                        activeCyclone.frames--;
+                        activeCyclone.group.position.copy(stickman.position);
+                        activeCyclone.group.rotation.y += activeCyclone.flingOut ? 0.36 : 0.28;
+                        // Continuous inward pull (or outward fling for Tempest Spin) + pulsing vortex damage
+                        const cycPos = stickman.position;
+                        if (aiOpponents.length > 0) {
+                            aiOpponents.forEach(bot => {
+                                if (!bot.alive) return;
+                                const bp = bot.rig.root.position;
+                                const dx = cycPos.x - bp.x;
+                                const dz = cycPos.z - bp.z;
+                                const d = Math.hypot(dx, dz);
+                                if (activeCyclone.flingOut) {
+                                    if (d > 0.2 && d < 14.5) {
+                                        bp.x -= (dx / d) * 0.42;
+                                        bp.z -= (dz / d) * 0.42;
+                                    }
+                                } else if (d > 2.2 && d < 14.5) {
+                                    bp.x += (dx / d) * 0.28;
+                                    bp.z += (dz / d) * 0.28;
+                                }
+                            });
+                        }
+                        // Spinning orbiting shards deal contact damage when sweeping through enemies
+                        if (activeCyclone.shards && activeCyclone.shards.length > 0) {
+                            const grpRot = activeCyclone.group.rotation.y;
+                            const nowMs = Date.now();
+                            activeCyclone.shards.forEach((sh, sIdx) => {
+                                sh.mesh.rotation.y += 0.22;
+                                sh.mesh.rotation.x += 0.14;
+                                const worldAng = sh.angle - grpRot;
+                                const sx = cycPos.x + Math.cos(worldAng) * sh.radius;
+                                const sz = cycPos.z + Math.sin(worldAng) * sh.radius;
+                                const sy = cycPos.y + sh.y;
+                                if (aiOpponents.length > 0) {
+                                    aiOpponents.forEach((bot, bIdx) => {
+                                        if (!bot.alive) return;
+                                        const bp = bot.rig.root.position;
+                                        const dist = Math.hypot(bp.x - sx, bp.z - sz);
+                                        if (dist < 2.6 && Math.abs(bp.y + 2.0 - sy) < 4.0) {
+                                            const hitKey = `b_${bIdx}_${sIdx}`;
+                                            if (!activeCyclone.shardHits[hitKey] || nowMs - activeCyclone.shardHits[hitKey] > 260) {
+                                                activeCyclone.shardHits[hitKey] = nowMs;
+                                                const tx = -Math.sin(worldAng);
+                                                const tz = -Math.cos(worldAng);
+                                                damageAIOpponent(bot, 18, tx * 0.45, tz * 0.45);
+                                                spawnImpactSparks(new THREE.Vector3(sx, sy, sz), activeCyclone.accent);
+                                                playHitSfx(false);
+                                            }
+                                        }
+                                    });
+                                }
+                                if (currentMode !== 'Online Practice' && typeof remotePlayers !== 'undefined') {
+                                    Object.entries(remotePlayers).forEach(([rpId, rp]) => {
+                                        const rpPos = rp.rig.root.position;
+                                        const dist = Math.hypot(rpPos.x - sx, rpPos.z - sz);
+                                        if (dist < 2.6 && Math.abs(rpPos.y + 2.0 - sy) < 4.0) {
+                                            const hitKey = `r_${rpId}_${sIdx}`;
+                                            if (!activeCyclone.shardHits[hitKey] || nowMs - activeCyclone.shardHits[hitKey] > 260) {
+                                                activeCyclone.shardHits[hitKey] = nowMs;
+                                                const tx = -Math.sin(worldAng);
+                                                const tz = -Math.cos(worldAng);
+                                                hitRemotePlayer(rp, 18, tx * 0.45, tz * 0.45);
+                                                spawnImpactSparks(new THREE.Vector3(sx, sy, sz), activeCyclone.accent);
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        const tickRate = activeCyclone.tickRate || 20;
+                        if (activeCyclone.frames % tickRate === 0 && activeCyclone.frames > 0) {
+                            dealSpecialAoeDamage(cycPos, 11.5, 32, true);
+                            if (activeCyclone.lifesteal) {
+                                playerHP = Math.min(playerMaxHP, playerHP + 12);
+                                updatePracticeHUD();
+                            }
+                            spawnSpecialShockwave(cycPos, activeCyclone.color, 7.5);
+                            spawnImpactSparks(new THREE.Vector3(cycPos.x, cycPos.y + 2.5, cycPos.z), activeCyclone.accent);
+                        }
+                        if (activeCyclone.frames <= 0) {
+                            spawnSpecialShockwave(cycPos, activeCyclone.accent, activeCyclone.flingOut ? 15.0 : 13.0);
+                            dealSpecialAoeDamage(cycPos, activeCyclone.flingOut ? 14.5 : 12.5, activeCyclone.flingOut ? 65 : 50, false);
+                            scene.remove(activeCyclone.group);
+                            activeCyclone = null;
+                        }
+                    }
+
                     if (activeDash) {
                         stickman.position.x += activeDash.dirX * activeDash.speed * dtScale;
                         stickman.position.z += activeDash.dirZ * activeDash.speed * dtScale;
@@ -10040,12 +10435,84 @@
                             landingSquash = Math.min(1.0, Math.abs(velocityY) * 1.45);
                             spawnDustPuff(stickman.position.x, stickman.position.z, groundY);
                             spawnDustPuff(stickman.position.x, stickman.position.z, groundY);
+                            if (pendingMeteorSlam) {
+                                const slam = pendingMeteorSlam;
+                                pendingMeteorSlam = null;
+                                const slamStyle = slam.style || 'buster';
+                                const landPos = new THREE.Vector3(stickman.position.x, groundY, stickman.position.z);
+                                const impactPos = new THREE.Vector3(stickman.position.x, groundY + 1.4, stickman.position.z);
+                                const quakeRadius = slamStyle === 'hammer' ? 20.0 : slamStyle === 'rpg' ? 18.0 : slamStyle === 'mace' ? 17.0 : slamStyle === 'gloves' ? 14.0 : 15.5;
+                                const quakeDmg = slamStyle === 'rpg' ? 175 : slamStyle === 'hammer' ? 165 : slamStyle === 'mace' ? 150 : 145;
+                                const burstCount = (slamStyle === 'halberd' || slamStyle === 'gloves') ? 12 : 8;
+                                landingSquash = 1.0;
+                                meleeComboStep = 2;
+                                meleeAnim = 1.0;
+                                spawnSpecialShockwave(landPos, slam.color, quakeRadius + 1.0);
+                                spawnSpecialShockwave(landPos, slam.accent, quakeRadius * 0.72);
+                                spawnSpecialShockwave(landPos, '#ffffff', 7.0);
+                                spawnImpactSparks(impactPos, slam.color);
+                                spawnImpactSparks(impactPos, slam.accent);
+                                spawnImpactSparks(impactPos, 0xffd02b);
+                                for (let d = 0; d < burstCount; d++) {
+                                    const ang = (d / burstCount) * Math.PI * 2;
+                                    spawnDustPuff(landPos.x + Math.cos(ang) * 3.0, landPos.z + Math.sin(ang) * 3.0, groundY);
+                                    spawnSpecialProjectile(impactPos, new THREE.Vector3(Math.cos(ang), slamStyle === 'halberd' ? 0.22 : 0.35, Math.sin(ang)).normalize(), {
+                                        color: d % 2 === 0 ? slam.color : slam.accent,
+                                        size: slamStyle === 'halberd' ? 0.50 : slamStyle === 'rpg' ? 0.52 : 0.42,
+                                        speed: slamStyle === 'halberd' ? 1.85 : slamStyle === 'gloves' ? 1.95 : 1.55,
+                                        dmg: slamStyle === 'halberd' ? 42 : slamStyle === 'rpg' ? 50 : 35,
+                                        life: slamStyle === 'halberd' ? 28 : 24,
+                                        explosive: slamStyle === 'rpg'
+                                    });
+                                }
+                                dealSpecialAoeDamage(landPos, quakeRadius, quakeDmg, false);
+                                if (slamStyle === 'hammer' && aiOpponents.length > 0) {
+                                    aiOpponents.forEach(bot => {
+                                        if (!bot.alive) return;
+                                        const bp = bot.rig.root.position;
+                                        const dx = bp.x - landPos.x;
+                                        const dz = bp.z - landPos.z;
+                                        const dist = Math.hypot(dx, dz);
+                                        if (dist > 0.1 && dist < quakeRadius) {
+                                            bp.x += (dx / dist) * 5.0;
+                                            bp.z += (dz / dist) * 5.0;
+                                            bp.y += 2.2;
+                                        }
+                                    });
+                                } else if (slamStyle === 'mace') {
+                                    playerHP = Math.min(playerMaxHP, playerHP + 25);
+                                    updatePracticeHUD();
+                                }
+                                playHitSfx(true);
+                                if (camera) camera.position.y += 1.4;
+                            }
                         }
                         stickman.position.y = groundY;
                         velocityY = 0;
                         isGrounded = true;
                     } else {
                         isGrounded = false;
+                        if (pendingMeteorSlam) {
+                            if (pendingMeteorSlam.stage === 'rising' && (velocityY <= 0.08 || Date.now() - pendingMeteorSlam.startedAt > 300)) {
+                                pendingMeteorSlam.stage = 'hover';
+                                pendingMeteorSlam.hoverUntil = Date.now() + 260;
+                                velocityY = 0.02;
+                            }
+                            if (pendingMeteorSlam.stage === 'hover') {
+                                velocityY = 0.024; // Counteract gravity so player hangs suspended at peak height
+                                if (Date.now() >= pendingMeteorSlam.hoverUntil) {
+                                    pendingMeteorSlam.stage = 'diving';
+                                    velocityY = -1.45;
+                                    meleeComboStep = 2;
+                                    meleeAnim = 1.0;
+                                }
+                            }
+                            if (pendingMeteorSlam.stage === 'diving') {
+                                velocityY = Math.min(velocityY, -1.45);
+                                spawnImpactSparks(new THREE.Vector3(stickman.position.x, stickman.position.y + 2.5, stickman.position.z), pendingMeteorSlam.color);
+                                if (speedLinesEl) speedLinesEl.classList.add('active');
+                            }
+                        }
                     }
                     if (landingSquash > 0.01) landingSquash *= 0.80; else landingSquash = 0;
 
@@ -10114,13 +10581,24 @@
 
                     // Right arm aims ranged weapons (with varied recoil kicks) OR executes full-body 4-move melee combos!
                     const recoilYaw = recoilKick > 0 ? (shootAnimVariant === 1 ? -0.32 : shootAnimVariant === 2 ? 0.26 : 0) * recoilKick : 0;
-                    let rArmTarget = (moving ? (0.35 + Math.sin(runPhase) * 0.25) : (0.30 + idleBreath * 0.06)) + recoilKick * (shootAnimVariant === 0 ? 0.68 : 0.48);
-                    let rElbowTarget = (moving ? (1.18 - Math.sin(runPhase) * 0.18) : (1.22 - idleBreath * 0.05)) + recoilKick * (shootAnimVariant === 2 ? 0.65 : 0.40);
+                    let rArmTarget = (moving ? (0.35 + Math.sin(runPhase) * 0.25) : (0.30 + idleBreath * 0.06)) + targetPitch * 0.85 + recoilKick * (shootAnimVariant === 0 ? 0.68 : 0.48);
+                    let rElbowTarget = Math.max(0.05, (moving ? (1.18 - Math.sin(runPhase) * 0.18) : (1.22 - idleBreath * 0.05)) + targetPitch * 0.15 + recoilKick * (shootAnimVariant === 2 ? 0.65 : 0.40));
                     let rArmYawTarget = recoilYaw;
                     let meleeTwist = recoilYaw * 0.55;
                     let meleeLean = recoilKick * 0.14;
                     let meleeBank = recoilYaw * 0.35;
                     let meleeHop = -landingSquash * 0.35;
+
+                    const equippedWeaponObj = ITEM_BY_ID[playerState.equipped.weapons];
+                    const isMinigunHeld = equippedWeaponObj && equippedWeaponObj.style === 'minigun';
+                    let lArmRollTarget = -0.30;
+                    if (isMinigunHeld) {
+                        // Right hand on rear grip, left hand reaches across & up onto the top carry handle
+                        lArmTarget = rArmTarget + 1.13;
+                        lElbowTarget = Math.max(0.10, rElbowTarget - 0.70);
+                        lArmYawTarget = -0.58 + recoilYaw * 0.5;
+                        lArmRollTarget = 0.18;
+                    }
 
                     if (meleeAnim > 0) {
                         const t = 1 - meleeAnim; // 0 -> 1
@@ -10250,13 +10728,36 @@
                         meleeHop = 0.22;
                     }
 
-                    const armLerp = (meleeAnim > 0 || activeDash) ? 0.65 : 0.34;
+                    if (pendingMeteorSlam) {
+                        if (pendingMeteorSlam.stage === 'rising' || pendingMeteorSlam.stage === 'hover') {
+                            // Weapon rises high overhead as player ascends to peak height
+                            const riseT = Math.min(1, (Date.now() - pendingMeteorSlam.startedAt) / 240);
+                            rArmTarget = 1.35 + riseT * 1.45;
+                            rElbowTarget = 0.22;
+                            rArmYawTarget = 0;
+                            lArmTarget = 1.55 + riseT * 0.85;
+                            lElbowTarget = 0.35;
+                            meleeLean = 0.24 * riseT;
+                        } else {
+                            // At peak height, bring the weapon crashing straight down in a heavy slam!
+                            rArmTarget = 0.42;
+                            rElbowTarget = 0.14;
+                            rArmYawTarget = 0;
+                            lArmTarget = 0.45;
+                            lElbowTarget = 0.25;
+                            meleeLean = -0.45;
+                            meleeTwist = 0.25;
+                        }
+                    }
+
+                    const armLerp = (meleeAnim > 0 || activeDash || pendingMeteorSlam) ? 0.65 : 0.34;
                     gameRig.leftLeg.rotation.x += (lThighTarget - gameRig.leftLeg.rotation.x) * 0.65;
                     gameRig.rightLeg.rotation.x += (rThighTarget - gameRig.rightLeg.rotation.x) * 0.65;
                     gameRig.leftKnee.rotation.x += (lKneeTarget - gameRig.leftKnee.rotation.x) * 0.65;
                     gameRig.rightKnee.rotation.x += (rKneeTarget - gameRig.rightKnee.rotation.x) * 0.65;
                     gameRig.leftArm.rotation.x += (lArmTarget - gameRig.leftArm.rotation.x) * armLerp;
                     gameRig.leftArm.rotation.y += (lArmYawTarget - gameRig.leftArm.rotation.y) * armLerp;
+                    gameRig.leftArm.rotation.z += (lArmRollTarget - gameRig.leftArm.rotation.z) * armLerp;
                     gameRig.leftElbow.rotation.x += (lElbowTarget - gameRig.leftElbow.rotation.x) * armLerp;
                     gameRig.rightArm.rotation.x += (rArmTarget - gameRig.rightArm.rotation.x) * armLerp;
                     gameRig.rightArm.rotation.y += (rArmYawTarget - gameRig.rightArm.rotation.y) * armLerp;
@@ -10531,8 +11032,12 @@
                     gameRig.rightLeg.rotation.x *= 0.85;
                     gameRig.leftKnee.rotation.x += (-0.08 - gameRig.leftKnee.rotation.x) * 0.15;
                     gameRig.rightKnee.rotation.x += (-0.08 - gameRig.rightKnee.rotation.x) * 0.15;
-                    gameRig.leftArm.rotation.x += (-0.10 - gameRig.leftArm.rotation.x) * 0.15;
-                    gameRig.leftElbow.rotation.x += (0.35 - gameRig.leftElbow.rotation.x) * 0.15;
+                    const menuWep = ITEM_BY_ID[playerState.equipped.weapons];
+                    const isMenuMg = menuWep && menuWep.style === 'minigun';
+                    gameRig.leftArm.rotation.x += ((isMenuMg ? 1.38 : -0.10) - gameRig.leftArm.rotation.x) * 0.15;
+                    gameRig.leftArm.rotation.y += ((isMenuMg ? -0.58 : 0) - gameRig.leftArm.rotation.y) * 0.15;
+                    gameRig.leftArm.rotation.z += ((isMenuMg ? 0.18 : -0.30) - gameRig.leftArm.rotation.z) * 0.15;
+                    gameRig.leftElbow.rotation.x += ((isMenuMg ? 0.52 : 0.35) - gameRig.leftElbow.rotation.x) * 0.15;
                     gameRig.rightArm.rotation.x += (0.25 - gameRig.rightArm.rotation.x) * 0.15;
                     gameRig.rightArm.rotation.y *= 0.85;
                     gameRig.rightElbow.rotation.x += (1.25 - gameRig.rightElbow.rotation.x) * 0.15;
