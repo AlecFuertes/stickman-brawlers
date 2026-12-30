@@ -1,0 +1,835 @@
+    <!-- Reusable SR Credits Currency Emblem SVG Symbol -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+        <symbol id="sr-credit-sym" viewBox="0 0 80 64">
+            <polygon fill="#080a14" stroke="#FBDB2C" stroke-width="5" stroke-linejoin="miter" points="18,4 76,4 76,46 62,60 4,60 4,18"/>
+            <g transform="skewX(-12) translate(6.8, 0)">
+                <path fill="#FFFFFF" d="M21 16 L35 16 L37.5 19.5 L37.5 27.5 L31 25 L31 22 L23.5 22 L23.5 27.5 L37.5 33.5 L37.5 43.5 L33 48 L19.5 48 L16 44.5 L16 36.5 L22.5 39.2 L22.5 42 L30.5 42 L30.5 36.8 L16 30.8 L16 20.5 Z"/>
+                <path fill="#FBDB2C" fill-rule="evenodd" d="M40.5 16 L58 16 L62 20 L62 31.5 L58 35.5 L55 35.5 L62.5 48 L55 48 L48.5 36 L47 36 L47 48 L40.5 48 Z M47 22 L55 22 L55 29.8 L47 29.8 Z"/>
+            </g>
+        </symbol>
+    </svg>
+
+        <!-- Animated Split S + R Exact Logo Opening Scene -->
+    <div id="title-screen" style="background: #000000; justify-content: center; gap: 28px;">
+        <div class="sr-logo-stage">
+            <img class="sr-img-half sr-part-s" src="assets/logos/sr-logo-s.png" alt="S">
+            <img class="sr-img-half sr-part-r" src="assets/logos/sr-logo-r.png" alt="R">
+            <svg class="sr-clash-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="36" y1="84" x2="64" y2="18" stroke="#ffd82b" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="title-bottom-group">
+            <button type="button" class="press-start-btn" id="btn-title-start">Press To Start</button>
+        </div>
+    </div>
+
+    <!-- First-Time Fighter Account Creation Screen -->
+    <div id="username-screen" class="screen hidden">
+        <button type="button" class="top-right-signin-btn" id="btn-top-signin-create">Sign In</button>
+        <div class="username-card">
+            <h2>Create Your Account</h2>
+            <p>Pick a username and password — your progress and gear will be saved for next time.</p>
+            <input type="text" id="username-input" maxlength="18" placeholder="Enter username..." autocomplete="off">
+            <input type="password" id="password-input" class="auth-input-gap" maxlength="32" placeholder="Create password..." autocomplete="new-password">
+            <div id="username-error"></div>
+            <button type="button" class="username-submit-btn" id="btn-save-username">Create Account →</button>
+        </div>
+    </div>
+
+    <!-- Sign In Screen -->
+    <div id="signin-screen" class="screen hidden">
+        <div class="username-card" style="border-top-color: var(--neon-cyan);">
+            <h2 style="color: var(--neon-cyan);">Sign In</h2>
+            <p>Sign in with your Stickman Rivals username and password.</p>
+            <input type="text" id="signin-username" maxlength="18" placeholder="Username..." autocomplete="username">
+            <input type="password" id="signin-password" class="auth-input-gap" maxlength="32" placeholder="Password..." autocomplete="current-password">
+            <div id="signin-error"></div>
+            <button type="button" class="username-submit-btn" id="btn-do-signin" style="background: linear-gradient(135deg, #00c9a7 0%, #0088ff 100%);">Sign In →</button>
+            <button type="button" class="auth-secondary-btn" id="btn-goto-create">Create New Account</button>
+            <button type="button" class="auth-secondary-btn" id="btn-signin-back">← Back</button>
+        </div>
+    </div>
+
+    <!-- Marvel Rivals-Style Persistent Top Tab Navigation Bar -->
+    <nav id="top-nav-bar" class="hidden" aria-label="Main Navigation">
+        <button type="button" class="top-quit-btn" id="btn-quit" title="Quit Game">✕ Quit</button>
+        <div class="top-nav-tabs" role="tablist">
+            <button type="button" class="top-tab active" data-tab="main-menu" id="tab-play">Play</button>
+            <button type="button" class="top-tab" data-tab="locker-screen" id="tab-locker">Locker</button>
+            <button type="button" class="top-tab" data-tab="store-screen" id="tab-store">Store</button>
+            <button type="button" class="top-tab" data-tab="battlepass-modal" id="tab-bp">Battle Pass <span class="nav-tab-badge" id="nav-bp-badge">T1</span></button>
+            <button type="button" class="top-tab" data-tab="quests-modal" id="tab-quests">Quests <span class="nav-tab-badge cyan" id="nav-quests-badge">0/10</span></button>
+            <button type="button" class="top-tab" data-tab="friends-screen" id="tab-friends">Friends <span id="friends-badge" class="nav-tab-badge red hidden">0</span></button>
+            <button type="button" class="top-tab" data-tab="profile-screen" id="tab-profile">Profile</button>
+            <button type="button" class="top-tab" data-tab="settings-screen" id="tab-settings">Settings</button>
+        </div>
+        <div class="coin-pill" style="height:36px; font-size:0.84rem; padding:0 18px 0 14px; flex-shrink:0;" title="SR Credits">
+            <svg class="sr-credit-icon" width="23" height="18" aria-hidden="true"><use href="#sr-credit-sym"/></svg>
+            <span class="coin-amount">500</span>
+        </div>
+    </nav>
+
+    <!-- PLAY Tab (Live 3D Marvel Rivals Lobby) -->
+    <div id="main-menu" class="screen hidden">
+        <div class="hero-banner-title" style="font-size: clamp(2.1rem, 4vw, 3.2rem);">Stickman Rivals</div>
+        <div class="hero-banner-subtitle" style="margin: 2px 0 8px; font-size: 0.9rem;">3D Brawl Arena &bull; Season 1</div>
+        <div class="player-badge"><span id="main-profile-emblem" style="margin-right:6px;">🥷</span>Fighter: <span class="player-username">Fighter</span> &bull; <span id="main-rank-badge" title="Click to view all Rank Emblems" style="color:#ffd02b; cursor:pointer; text-decoration:underline dotted;">Bronze I (Lv.1)</span></div>
+
+        <!-- Bottom-Right Marvel Rivals Match Launcher -->
+        <div id="play-lobby-launcher">
+            <button type="button" id="btn-change-mode" title="Click to switch Game Mode & Arena Map">
+                <div class="change-mode-kicker"><span>CHANGE MODE</span><span>⇄</span></div>
+                <div class="change-mode-title" id="lobby-current-mode">Practice Range</div>
+                <div class="change-mode-sub" id="lobby-current-sub">Neon Dojo &bull; Public</div>
+            </button>
+            <button type="button" id="btn-lobby-play">PLAY</button>
+        </div>
+    </div>
+
+    <!-- Marvel Rivals Mode & Arena Picker Modal -->
+    <div id="mode-picker-modal" class="screen hidden" style="background: rgba(8, 10, 22, 0.88); backdrop-filter: blur(8px); z-index: 45; align-items: center; justify-content: center;">
+        <div class="username-card" style="border-top-color: #00f5d4; width: min(720px, 95vw); max-height: 88vh; overflow-y: auto; text-align: left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <h2 style="color: #ffd02b; font-size: 1.45rem; margin:0; font-style:italic; text-transform:uppercase;">CHOOSE GAME MODE</h2>
+                <button type="button" class="filter-btn" id="btn-close-mode-picker">Done</button>
+            </div>
+            <div class="mode-picker-grid" id="mode-picker-grid">
+                <button type="button" class="mode-pick-card selected" data-mode="Practice Range" style="--mode-col:#00f5d4;"><div class="mp-title">Practice Range</div><div class="mp-desc">Solo vs AI bots &amp; training</div></button>
+                <button type="button" class="mode-pick-card" data-mode="Quick Match" style="--mode-col:#38bdf8;"><div class="mp-title">Quick Match</div><div class="mp-desc">Online Free-For-All brawl</div></button>
+                <button type="button" class="mode-pick-card" data-mode="1v1 Ranked Duel" style="--mode-col:#f43f5e;"><div class="mp-title">1v1 Ranked Duel</div><div class="mp-desc">Best of 3 competitive duel</div></button>
+                <button type="button" class="mode-pick-card" data-mode="Team Deathmatch" style="--mode-col:#60a5fa;"><div class="mp-title">Team Deathmatch</div><div class="mp-desc">Online Blue vs Red • First to 15</div></button>
+                <button type="button" class="mode-pick-card" data-mode="Capture the Flag" style="--mode-col:#ff2a5f;"><div class="mp-title">Capture the Flag</div><div class="mp-desc">Online • Capture 3 enemy flags</div></button>
+                <button type="button" class="mode-pick-card" data-mode="King of the Hill" style="--mode-col:#ffd02b;"><div class="mp-title">King of the Hill</div><div class="mp-desc">Online 5:00 • Hold the center hill</div></button>
+                <button type="button" class="mode-pick-card" data-mode="Boss Rush" style="--mode-col:#f97316;"><div class="mp-title">Boss Rush</div><div class="mp-desc">Wave survival &amp; Overlord bosses</div></button>
+                <button type="button" class="mode-pick-card" data-mode="Online Practice" style="--mode-col:#a855f7;"><div class="mp-title">Online Practice</div><div class="mp-desc">Co-op with friends vs AI</div></button>
+            </div>
+
+            <div id="lobby-map-section">
+                <div style="font-size:0.74rem; font-weight:900; font-style:italic; text-transform:uppercase; letter-spacing:1.2px; color:#ffd02b; margin-bottom:8px;">Arena Map</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="lobby-map-buttons">
+                    <button type="button" class="filter-btn active lobby-map-btn" data-map="dojo" data-label="Neon Dojo">Neon Dojo</button>
+                    <button type="button" class="filter-btn lobby-map-btn" data-map="cyber" data-label="Cyber Rooftop">Cyber Rooftop</button>
+                    <button type="button" class="filter-btn lobby-map-btn" data-map="lava" data-label="Lava Pit">Lava Pit</button>
+                    <button type="button" class="filter-btn lobby-map-btn" data-map="sky" data-label="Sky Temple">Sky Temple</button>
+                    <button type="button" class="filter-btn lobby-map-btn" data-map="frost" data-label="Frost Citadel">Frost Citadel</button>
+                </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12);">
+                <span style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:#00f5d4;">Private Room Code:</span>
+                <input type="text" id="lobby-room-input" maxlength="4" placeholder="PUBLIC" style="width:94px; padding:6px 8px; border-radius:4px; border:1.5px solid #3c4678; background:#0d1022; color:#ffd02b; font-weight:900; font-size:0.82rem; text-transform:uppercase; letter-spacing:2px; text-align:center;">
+                <button type="button" class="filter-btn" id="btn-lobby-gen-room">Generate</button>
+                <button type="button" class="filter-btn" id="btn-lobby-clear-room">Public</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="screen tab-screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <div class="screen-header">
+            <h1 style="margin:0; color:#a855f7;">FIGHTER PROFILE</h1>
+            <button type="button" class="settings-pill-btn active-on" id="btn-profile-edit-locker">Edit Loadout in Locker →</button>
+        </div>
+        <div class="panel-container profile-shell">
+            <!-- Hero Fighter Banner -->
+            <div class="profile-hero-banner" id="profile-hero-banner">
+                <div style="display:flex; align-items:center; gap:16px; flex:1; min-width:240px;">
+                    <div class="profile-avatar-wrap">
+                        <div id="profile-avatar-circle">🥷</div>
+                        <span class="profile-status-dot" id="profile-status-dot" title="Online Status"></span>
+                    </div>
+                    <div style="flex:1; min-width:160px;">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span class="player-username" style="font-size:1.65rem; font-weight:900; font-style:italic; text-transform:uppercase; color:#fff; text-shadow:3px 3px 0 #0c0e1c;">Fighter</span>
+                            <span id="profile-online-tag" style="font-size:0.68rem; font-weight:900; letter-spacing:0.8px; text-transform:uppercase; padding:2px 8px; background:rgba(74,222,128,0.16); color:#4ade80; border:1.5px solid #4ade80;">Online</span>
+                        </div>
+                        <div id="profile-banner-bio" style="color:#cbd5e1; font-size:0.92rem; margin-top:4px;">Ready to brawl!</div>
+                    </div>
+                </div>
+                <div class="profile-rank-card" id="profile-rank-card" title="Click to view all Rank Emblems">
+                    <div id="profile-rank-emblem"></div>
+                    <div style="flex:1; min-width:140px;">
+                        <div style="font-size:0.65rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:#94a3b8;">Competitive Rank</div>
+                        <div id="profile-rank-label" style="font-size:1.05rem; font-weight:900; font-style:italic; color:#ffd02b;">Bronze I (Lv.1)</div>
+                        <div style="height:6px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden; margin-top:5px;">
+                            <div id="profile-rank-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, #00f5d4, #ffd02b);"></div>
+                        </div>
+                        <div id="profile-rank-progress-text" style="font-size:0.66rem; color:#94a3b8; margin-top:3px;">0 / 5 matches to next level</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Career & Progression Stats Strip -->
+            <div class="profile-stats-strip">
+                <div class="profile-stat-tile" style="--tile-col:#ffd02b;">
+                    <span class="profile-stat-kicker">SR Credits</span>
+                    <span class="profile-stat-val"><span class="coin-amount" style="color:#ffd02b;">1,500</span></span>
+                </div>
+                <div class="profile-stat-tile" style="--tile-col:#ff2a5f;">
+                    <span class="profile-stat-kicker">Battle Pass</span>
+                    <span class="profile-stat-val" id="profile-stat-bp" style="color:#ff85a2;">Tier 1 / 100</span>
+                </div>
+                <div class="profile-stat-tile" style="--tile-col:#38bdf8;">
+                    <span class="profile-stat-kicker">Matches Played</span>
+                    <span class="profile-stat-val" id="profile-stat-games" style="color:#38bdf8;">0</span>
+                </div>
+                <div class="profile-stat-tile" style="--tile-col:#00f5d4;">
+                    <span class="profile-stat-kicker">Locker Items</span>
+                    <span class="profile-stat-val" id="profile-stat-items" style="color:#00f5d4;">0</span>
+                </div>
+                <div class="profile-stat-tile" style="--tile-col:#a855f7;">
+                    <span class="profile-stat-kicker">Friends</span>
+                    <span class="profile-stat-val" id="profile-stat-friends" style="color:#c084fc;">0</span>
+                </div>
+            </div>
+
+            <!-- Equipped Loadout Showcase -->
+            <div class="profile-section-card">
+                <div class="profile-section-head">
+                    <span class="profile-section-title">Active Loadout Showcase</span>
+                    <span style="font-size:0.72rem; color:#94a3b8;">Your equipped combat gear</span>
+                </div>
+                <div class="profile-loadout-grid" id="profile-loadout-grid"></div>
+            </div>
+
+            <!-- 2-Column Customization & Privacy -->
+            <div class="profile-two-col">
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <!-- Identity -->
+                    <div class="profile-section-card">
+                        <span class="profile-section-title" style="color:#00f5d4;">Fighter Identity</span>
+                        <div>
+                            <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:5px;">Fighter Name</div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="text" id="profile-username-input" maxlength="18" placeholder="Username..." style="flex:1; padding:9px 12px; border:2px solid #0c0e1c; background:rgba(10,14,32,0.9); color:#fff; font-weight:700; user-select:text; -webkit-user-select:text; touch-action:auto;">
+                                <button type="button" class="touch-toggle-btn" id="btn-profile-save-name" style="margin-top:0; padding:8px 14px;">Save</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:5px;">Bio / Status Message</div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="text" id="profile-bio-input" maxlength="60" placeholder="Ready to brawl!" style="flex:1; padding:9px 12px; border:2px solid #0c0e1c; background:rgba(10,14,32,0.9); color:#fff; font-weight:700; user-select:text; -webkit-user-select:text; touch-action:auto;">
+                                <button type="button" class="touch-toggle-btn" id="btn-profile-save-bio" style="margin-top:0; padding:8px 14px;">Save</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy & Social Settings -->
+                    <div class="profile-section-card">
+                        <span class="profile-section-title" style="color:#ff6b81;">Privacy &amp; Social</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span style="color:#e2e8f0; font-size:0.88rem; font-weight:700;">Online Presence Status</span>
+                            <button type="button" class="settings-pill-btn" id="btn-profile-online-vis">Show Online</button>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span style="color:#e2e8f0; font-size:0.88rem; font-weight:700;">Allow Incoming Friend Requests</span>
+                            <button type="button" class="settings-pill-btn" id="btn-profile-allow-reqs">On</button>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span style="color:#e2e8f0; font-size:0.88rem; font-weight:700;">Allow Co-op Invites</span>
+                            <button type="button" class="settings-pill-btn" id="btn-profile-allow-invites">On</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <!-- Emblem & Avatar Color -->
+                    <div class="profile-section-card">
+                        <div class="profile-section-head">
+                            <span class="profile-section-title">Avatar Emblem &amp; Picture</span>
+                            <div style="display:flex; gap:6px; align-items:center; position:relative;">
+                                <input type="file" id="profile-avatar-file" accept="image/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                                <label for="profile-avatar-file" class="touch-toggle-btn" id="btn-profile-upload-jpeg" style="margin-top:0; padding:5px 12px; font-size:0.74rem; display:inline-flex; align-items:center; cursor:pointer;">Upload Picture</label>
+                                <button type="button" class="touch-toggle-btn hidden" id="btn-profile-clear-jpeg" style="margin-top:0; padding:5px 10px; font-size:0.74rem; border-color:#ff2a5f; color:#ff6b81;">Clear</button>
+                            </div>
+                        </div>
+                        <div id="profile-emblem-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                        <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-top:4px;">Banner &amp; Avatar Accent Color</div>
+                        <div id="profile-color-picker" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Friends & Co-op Screen -->
+    <div id="friends-screen" class="screen tab-screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--neon-cyan);">FRIENDS &amp; CO-OP</h1>
+        <div class="panel-container" style="display:flex; flex-direction:column;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:14px 16px; border-bottom:2px solid var(--border-glow); flex-shrink:0;">
+                <input type="text" id="friend-add-input" maxlength="18" placeholder="Enter friend's username..." style="flex:1; min-width:200px; padding:10px 14px; border-radius:8px; border:2px solid #0c0e1c; background:rgba(15,20,42,0.9); color:#fff; font-size:0.95rem; user-select:text; -webkit-user-select:text; touch-action:auto;">
+                <button type="button" class="username-submit-btn" id="btn-send-friend-req" style="width:auto; margin:0; padding:10px 20px; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">+ Add Friend</button>
+            </div>
+            <div class="tabs" id="friends-subtabs">
+                <button type="button" class="tab-btn active" data-ftab="friends" id="ftab-btn-friends">Friends (0)</button>
+                <button type="button" class="tab-btn" data-ftab="requests" id="ftab-btn-requests">Requests (0)</button>
+                <button type="button" class="tab-btn" data-ftab="recent" id="ftab-btn-recent">Recent Players (0)</button>
+            </div>
+            <div id="friends-tab-friends" class="tab-content active" style="padding:14px 16px; display:flex; flex-direction:column; gap:12px; touch-action:pan-y;">
+                <div id="coop-invites-section" class="hidden">
+                    <div style="font-size:0.8rem; font-weight:800; letter-spacing:1.4px; color:#a855f7; text-transform:uppercase; margin-bottom:8px;">Incoming Co-op Invites</div>
+                    <div id="coop-invites-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+                <div id="friends-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div id="friends-tab-requests" class="tab-content" style="padding:14px 16px; display:none; flex-direction:column; gap:10px; touch-action:pan-y;">
+                <div id="friend-requests-section">
+                    <div id="friend-requests-header" style="font-size:0.8rem; font-weight:800; letter-spacing:1.4px; color:#ffd02b; text-transform:uppercase; margin-bottom:8px;">Friend Requests (0)</div>
+                    <div id="friend-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+            <div id="friends-tab-recent" class="tab-content" style="padding:14px 16px; display:none; flex-direction:column; gap:10px; touch-action:pan-y;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="font-size:0.8rem; font-weight:800; letter-spacing:1.4px; color:#38bdf8; text-transform:uppercase;">Recently Played With</div>
+                    <button type="button" class="back-btn" id="btn-clear-recent-players" style="padding:4px 10px; font-size:0.74rem; margin:0;">Clear List</button>
+                </div>
+                <div id="recent-players-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Co-op Invite Banner -->
+    <div id="coop-invite-banner" class="hidden" style="position:fixed; top:18px; right:18px; z-index:45; background:rgba(12,16,34,0.95); border:2px solid #a855f7; border-radius:14px; padding:14px 18px; box-shadow:0 12px 32px rgba(0,0,0,0.55); max-width:320px;">
+        <div style="font-size:0.75rem; font-weight:800; letter-spacing:1.5px; color:#a855f7; text-transform:uppercase;">Co-op Invite</div>
+        <div id="coop-invite-banner-text" style="color:#fff; font-weight:700; margin:4px 0 10px 0;">Friend invited you to Co-op vs AI!</div>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="username-submit-btn" id="btn-coop-banner-accept" style="width:auto; margin:0; padding:7px 14px; font-size:0.85rem; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">Join Co-op</button>
+            <button type="button" class="back-btn" id="btn-coop-banner-dismiss" style="padding:7px 12px; font-size:0.85rem;">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- Games (6 Modes) -->
+    <div id="games-screen" class="screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <h1 style="margin:0; color:var(--accent-gold);">GAMES</h1>
+        <div id="private-room-row" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <span style="font-size:0.76rem; font-weight:900; text-transform:uppercase; letter-spacing:1.1px; color:#00f5d4;">Private Room Code:</span>
+            <input type="text" id="private-room-input" maxlength="4" placeholder="PUBLIC" style="width:94px; padding:6px 10px; border-radius:6px; border:2px solid #3c4678; background:#0d1022; color:#ffd02b; font-weight:900; text-transform:uppercase; letter-spacing:2px; text-align:center;">
+            <button type="button" class="filter-btn" id="btn-gen-room-code">Create Code</button>
+            <button type="button" class="filter-btn" id="btn-clear-room-code">Public</button>
+        </div>
+        <div class="games-grid">
+            <button type="button" class="menu-btn mode-start" data-mode="Quick Match" style="border-left-color: #00f5d4;">Quick Match (Online)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="1v1 Ranked Duel" style="border-left-color: #f43f5e;">1v1 Ranked Duel (Best of 3)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Team Deathmatch" style="border-left-color: #38bdf8;">Team Deathmatch (Online)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Capture the Flag" style="border-left-color: #ff2a5f;">Capture the Flag (Online)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="King of the Hill" style="border-left-color: #ffd02b;">King of the Hill (Online • 5:00)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Practice Range">Practice Range</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Boss Rush" style="border-left-color: #f97316;">Boss Rush (Wave Survival)</button>
+            <button type="button" class="menu-btn mode-start" data-mode="Online Practice" style="border-left-color: #a855f7;">Online Practice (Co-op vs AI)</button>
+        </div>
+    </div>
+
+    <!-- Map Selection Modal (for Practice Range & Online Practice) -->
+    <div id="map-select-modal" class="screen hidden" style="background: rgba(8, 10, 22, 0.86); backdrop-filter: blur(8px); z-index: 33; align-items: center; justify-content: center;">
+        <div class="username-card" style="border-top-color: #00f5d4; width: min(520px, 94vw);">
+            <h2 style="color: #00f5d4; font-size: 1.5rem; margin-bottom: 6px;">CHOOSE ARENA MAP</h2>
+            <p id="map-select-mode-sub" style="margin-bottom: 14px;">Select a map for Practice Range</p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" class="menu-btn map-pick-btn" data-map="dojo" style="width:100%; border-left-color:#00f5d4;">Neon Dojo — Pagoda Courtyard &amp; Torii Arches</button>
+                <button type="button" class="menu-btn map-pick-btn" data-map="cyber" style="width:100%; border-left-color:#e879f9;">Cyber Rooftop — Skybridges &amp; Neon Towers</button>
+                <button type="button" class="menu-btn map-pick-btn" data-map="lava" style="width:100%; border-left-color:#ff6b2b;">Lava Pit — Obsidian Spires &amp; Molten Hazards</button>
+                <button type="button" class="menu-btn map-pick-btn" data-map="sky" style="width:100%; border-left-color:#ffd02b;">Sky Temple — Floating Sanctuary &amp; Golden Bridges</button>
+                <button type="button" class="menu-btn map-pick-btn" data-map="frost" style="width:100%; border-left-color:#38bdf8;">Frost Citadel — Crystal Ice Spires &amp; Frozen Keep</button>
+            </div>
+            <button type="button" class="back-btn" id="btn-cancel-map-select" style="margin-top:14px; width:100%;">← Cancel</button>
+        </div>
+    </div>
+
+    <!-- Locker Screen -->
+    <div id="locker-screen" class="screen tab-screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <div class="screen-header">
+            <h1 style="margin:0; color:var(--accent-gold);">LOCKER ROOM</h1>
+            <div class="coin-pill" title="SR Credits"><svg class="sr-credit-icon" width="25" height="20" aria-hidden="true"><use href="#sr-credit-sym"/></svg><span class="coin-amount">500</span></div>
+        </div>
+        <div class="panel-container">
+            <div class="locker-layout">
+                <div class="locker-left">
+                    <div class="tabs" id="locker-tabs">
+                        <button type="button" class="tab-btn active" data-target="locker-hats" id="tab-locker-hats">Hats (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-weapons" id="tab-locker-weapons">Weapons (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-shirts" id="tab-locker-shirts">Shirts (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-pants" id="tab-locker-pants">Pants (6)</button>
+                        <button type="button" class="tab-btn" data-target="locker-skins" id="tab-locker-skins">Body Skins (7)</button>
+                    </div>
+                    <div class="store-toolbar">
+                        <input type="text" id="locker-search" placeholder="Search your locker by name or 3D mod...">
+                        <div class="filter-group" id="locker-rarity-filters">
+                            <button type="button" class="filter-btn active" data-rarity="all">All</button>
+                            <button type="button" class="filter-btn" data-rarity="common">Common</button>
+                            <button type="button" class="filter-btn" data-rarity="rare">Rare</button>
+                            <button type="button" class="filter-btn" data-rarity="epic">Epic</button>
+                            <button type="button" class="filter-btn" data-rarity="legendary">Legendary</button>
+                        </div>
+                        <div class="store-count-info" id="locker-count-info">Showing all</div>
+                    </div>
+                    <div id="locker-hats" class="tab-content active"><div class="grid" id="locker-hats-grid"></div></div>
+                    <div id="locker-weapons" class="tab-content">
+                        <div class="locker-slot-bar" id="locker-weapon-slot-bar">
+                            <button type="button" class="locker-slot-btn active-slot-1" id="btn-locker-slot-1">Slot 1: <span id="locker-slot1-name">Plasma Blaster</span></button>
+                            <button type="button" class="locker-slot-btn" id="btn-locker-slot-2">Slot 2: <span id="locker-slot2-name">Katana</span></button>
+                            <span style="font-size:0.72rem; color:#94a3b8; font-weight:700;">Press <b>1 / 2</b> or scroll in-game to switch</span>
+                        </div>
+                        <div class="grid" id="locker-weapons-grid"></div>
+                    </div>
+                    <div id="locker-shirts" class="tab-content"><div class="grid" id="locker-shirts-grid"></div></div>
+                    <div id="locker-pants" class="tab-content"><div class="grid" id="locker-pants-grid"></div></div>
+                    <div id="locker-skins" class="tab-content"><div class="grid" id="locker-skins-grid"></div></div>
+                </div>
+                <div class="locker-preview-pane hidden" id="locker-preview-pane">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="font-size:0.82rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
+                        <button type="button" class="filter-btn" id="btn-close-locker-preview" style="padding:3px 10px; font-size:0.7rem;">✕</button>
+                    </div>
+                    <div id="locker-preview-canvas"></div>
+                    <div class="loadout-summary">
+                        <div>Fighter: <span class="player-username">Fighter</span></div>
+                        <div>Hat: <span id="loadout-hat">None</span></div>
+                        <div>Weapon: <span id="loadout-weapon">Plasma Blaster</span></div>
+                        <div>Shirt: <span id="loadout-shirt">None</span></div>
+                        <div>Pants: <span id="loadout-pants">None</span></div>
+                        <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">
+                            <div style="font-size:0.72rem; color:#00f5d4; font-weight:900; margin-bottom:5px; text-transform:uppercase;">Loadout Presets</div>
+                            <div id="locker-presets-row" style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="filter-btn preset-load-btn" data-preset="0" style="padding:4px 8px; font-size:0.7rem;">Load 1</button>
+                                <button type="button" class="filter-btn preset-load-btn" data-preset="1" style="padding:4px 8px; font-size:0.7rem;">Load 2</button>
+                                <button type="button" class="filter-btn preset-load-btn" data-preset="2" style="padding:4px 8px; font-size:0.7rem;">Load 3</button>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                                <button type="button" class="filter-btn preset-save-btn" data-preset="0" style="padding:3px 7px; font-size:0.65rem; border-color:#ffd02b; color:#ffd02b;">Save 1</button>
+                                <button type="button" class="filter-btn preset-save-btn" data-preset="1" style="padding:3px 7px; font-size:0.65rem; border-color:#ffd02b; color:#ffd02b;">Save 2</button>
+                                <button type="button" class="filter-btn preset-save-btn" data-preset="2" style="padding:3px 7px; font-size:0.65rem; border-color:#ffd02b; color:#ffd02b;">Save 3</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Store Screen -->
+    <div id="store-screen" class="screen tab-screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <div class="screen-header">
+            <h1 style="margin:0; color:var(--accent-gold);">ITEM STORE</h1>
+            <div class="coin-pill" title="SR Credits"><svg class="sr-credit-icon" width="25" height="20" aria-hidden="true"><use href="#sr-credit-sym"/></svg><span class="coin-amount">500</span></div>
+        </div>
+        <div class="panel-container">
+            <div class="locker-layout">
+                <div class="locker-left">
+                    <div class="tabs" id="store-tabs">
+                        <button type="button" class="tab-btn active" data-target="store-featured" id="tab-store-featured" style="color:#ffd02b;">★ Featured</button>
+                        <button type="button" class="tab-btn" data-target="store-hats" id="tab-store-hats">Hats Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-weapons" id="tab-store-weapons">Weapons Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-shirts" id="tab-store-shirts">Shirts Store (196)</button>
+                        <button type="button" class="tab-btn" data-target="store-pants" id="tab-store-pants">Pants Store (196)</button>
+                    </div>
+                    <div class="store-toolbar">
+                        <input type="text" id="store-search" placeholder="Search 1,000 items by name or 3D mod...">
+                        <div class="filter-group" id="store-rarity-filters">
+                            <button type="button" class="filter-btn active" data-rarity="all">All</button>
+                            <button type="button" class="filter-btn" data-rarity="common">Common</button>
+                            <button type="button" class="filter-btn" data-rarity="rare">Rare</button>
+                            <button type="button" class="filter-btn" data-rarity="epic">Epic</button>
+                            <button type="button" class="filter-btn" data-rarity="legendary">Legendary</button>
+                        </div>
+                        <div class="store-count-info" id="store-count-info">Showing 6 featured</div>
+                    </div>
+                    <div id="store-featured" class="tab-content active">
+                        <div style="padding:10px 14px; background:linear-gradient(90deg, rgba(255,42,95,0.22), rgba(255,208,43,0.18)); border-bottom:1px solid rgba(255,208,43,0.35); font-size:0.82rem; font-weight:900; color:#ffd02b; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                            <span>★ TODAY'S FEATURED SHOP — Curated Legendary &amp; Epic Picks</span>
+                            <span style="color:#00f5d4; font-size:0.74rem;">Rotates Daily</span>
+                        </div>
+                        <div class="grid" id="store-featured-grid"></div>
+                    </div>
+                    <div id="store-hats" class="tab-content"><div class="grid" id="store-hats-grid"></div></div>
+                    <div id="store-weapons" class="tab-content"><div class="grid" id="store-weapons-grid"></div></div>
+                    <div id="store-shirts" class="tab-content"><div class="grid" id="store-shirts-grid"></div></div>
+                    <div id="store-pants" class="tab-content"><div class="grid" id="store-pants-grid"></div></div>
+                </div>
+                <div class="locker-preview-pane hidden" id="store-preview-pane" style="justify-content:flex-start; gap:10px; touch-action:pan-y;">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
+                        <div style="font-size:0.82rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
+                        <button type="button" class="filter-btn" id="btn-close-store-preview" style="padding:3px 10px; font-size:0.7rem;">✕</button>
+                    </div>
+                    <div id="store-preview-canvas" style="width:100%; height:clamp(160px, 24vh, 250px); flex-shrink:0; border-radius:10px; background:radial-gradient(circle at 50% 42%, rgba(0,255,204,0.12), rgba(8,10,22,0.85)); cursor:grab; overflow:hidden;"></div>
+                    <div class="loadout-summary" style="width:100%; flex-shrink:0;">
+                        <div id="store-preview-name" style="font-weight:900; color:#fff; font-size:0.98rem;">Select an item to preview</div>
+                        <div id="store-preview-meta" style="color:#9aa0b8; font-size:0.82rem; margin-top:2px;">Click any item on the left to try it on your stickman!</div>
+                    </div>
+                    <button type="button" class="menu-btn hidden" id="btn-store-buy" style="width:100%; flex-shrink:0; text-align:center; padding:12px 16px; font-size:1rem; border-left-color:#00f5d4; position:relative; z-index:4;">Buy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen (Organized 3-Tab Panel) -->
+    <div id="settings-screen" class="screen tab-screen hidden">
+        <button type="button" class="back-btn" data-back>← Back to Menu</button>
+        <div class="screen-header">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <button type="button" class="settings-pill-btn active-on" id="btn-settings-back-options">← Back to Options</button>
+                <h1 style="margin:0; color:var(--accent-gold);">SETTINGS & CONTROLS</h1>
+            </div>
+            <button type="button" class="settings-pill-btn" id="btn-reset-settings" style="border-color:#ff2a5f; color:#ff6b81;">Reset Defaults</button>
+        </div>
+        <div class="panel-container" style="height: 74vh;">
+            <div class="tabs" id="settings-tabs">
+                <button type="button" class="tab-btn active" data-target="settings-camera">Camera</button>
+                <button type="button" class="tab-btn" data-target="settings-controls">Controls & Keybinds</button>
+                <button type="button" class="tab-btn" data-target="settings-general">General & Account</button>
+            </div>
+
+            <!-- Tab 1: Camera -->
+            <div id="settings-camera" class="tab-content active">
+                <div class="settings-section-title">3rd-Person Camera Framing</div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Camera Distance</div><div class="setting-sub">How far behind your stickman the camera sits</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-cam-dist" min="7" max="18" step="0.4" value="11.2"><span class="setting-val" id="val-cam-dist">11.2</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Camera Height</div><div class="setting-sub">Vertical elevation above the player</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-cam-height" min="3.5" max="8.5" step="0.2" value="5.6"><span class="setting-val" id="val-cam-height">5.6</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Shoulder Offset</div><div class="setting-sub">Negative = Left Shoulder &bull; 0 = Center &bull; Positive = Right</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-cam-shoulder" min="-3.5" max="3.5" step="0.15" value="2.35"><span class="setting-val" id="val-cam-shoulder">2.35</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Field of View (FOV)</div><div class="setting-sub">Wider FOV shows more of the arena</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-cam-fov" min="45" max="95" step="1" value="58"><span class="setting-val" id="val-cam-fov">58°</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Camera Smoothness</div><div class="setting-sub">Lower = cinematic glide &bull; Higher = instant snap</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-cam-smooth" min="0.08" max="0.45" step="0.02" value="0.18"><span class="setting-val" id="val-cam-smooth">0.18</span></div>
+                </div>
+
+                <div class="settings-section-title">Camera Options</div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Invert Y-Axis</div><div class="setting-sub">Flip vertical camera aiming up/down</div></div>
+                    <button type="button" class="settings-pill-btn" id="btn-set-invert-y">Off</button>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Anime Speed Lines</div><div class="setting-sub">Show dynamic action lines while sprinting or dashing</div></div>
+                    <button type="button" class="settings-pill-btn active-on" id="btn-set-speed-lines">On</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Controls & Keybinds -->
+            <div id="settings-controls" class="tab-content">
+                <div class="settings-section-title">Sensitivity & Touch</div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Mouse Aim Sensitivity</div><div class="setting-sub">How fast moving your mouse turns the camera</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-mouse-sens" min="0.4" max="2.5" step="0.1" value="1.0"><span class="setting-val" id="val-mouse-sens">1.0x</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Touch Aim Sensitivity</div><div class="setting-sub">Drag-to-look speed on phones &amp; tablets</div></div>
+                    <div class="setting-control"><input type="range" class="setting-slider" id="set-touch-sens" min="0.4" max="2.5" step="0.1" value="1.0"><span class="setting-val" id="val-touch-sens">1.0x</span></div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Mobile Touch Controls</div><div class="setting-sub">Virtual joystick &amp; on-screen buttons</div></div>
+                    <button type="button" class="settings-pill-btn" id="btn-toggle-mobile-controls">Auto (Touch Devices)</button>
+                </div>
+
+                <div class="settings-section-title">Keyboard Keybindings (Click Any Key to Rebind)</div>
+                <div class="keybind-grid" id="keybind-grid">
+                    <div class="setting-row"><span class="setting-label">Move Forward</span><button type="button" class="keybind-btn" data-bind="forward">W</button></div>
+                    <div class="setting-row"><span class="setting-label">Move Back</span><button type="button" class="keybind-btn" data-bind="backward">S</button></div>
+                    <div class="setting-row"><span class="setting-label">Move Left</span><button type="button" class="keybind-btn" data-bind="left">A</button></div>
+                    <div class="setting-row"><span class="setting-label">Move Right</span><button type="button" class="keybind-btn" data-bind="right">D</button></div>
+                    <div class="setting-row"><span class="setting-label">Jump</span><button type="button" class="keybind-btn" data-bind="jump">Space</button></div>
+                    <div class="setting-row"><span class="setting-label">Special 1</span><button type="button" class="keybind-btn" data-bind="specialQ">Q</button></div>
+                    <div class="setting-row"><span class="setting-label">Special 2</span><button type="button" class="keybind-btn" data-bind="specialE">E</button></div>
+                    <div class="setting-row"><span class="setting-label">Force Field</span><button type="button" class="keybind-btn" data-bind="forceField">L-Shift</button></div>
+                    <div class="setting-row"><span class="setting-label">Gun Scope (ADS)</span><button type="button" class="keybind-btn" data-bind="reload">R</button></div>
+                </div>
+                <div style="margin-top:8px; font-size:0.78rem; color:#9aa4c2;">Mouse: <b>Left Click</b> = Attack / Fire &bull; <b>Right Click</b> = Open Health Chest</div>
+            </div>
+
+            <!-- Tab 3: General & Account -->
+            <div id="settings-general" class="tab-content">
+                <div class="settings-section-title">Display & Audio</div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Sound Effects (SFX)</div><div class="setting-sub">Weapon swings, shots, hits, chests &amp; specials</div></div>
+                    <button type="button" class="settings-pill-btn active-on" id="btn-set-sfx">On</button>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Crosshair Style</div><div class="setting-sub">Choose aim reticle appearance</div></div>
+                    <button type="button" class="settings-pill-btn active-on" id="btn-set-crosshair">Classic +</button>
+                </div>
+
+                <div class="settings-section-title">Fighter Profile & Desktop App</div>
+                <div class="setting-row" style="flex-direction:column; align-items:stretch;">
+                    <div class="setting-label">Change Fighter Username</div>
+                    <div class="settings-name-row" style="margin-top:8px;">
+                        <input type="text" id="settings-username-input" maxlength="18" placeholder="Fighter username..." autocomplete="off">
+                        <button type="button" class="touch-toggle-btn" id="btn-settings-save-name" style="margin-top:0; white-space:nowrap;">Save Name</button>
+                    </div>
+                </div>
+                <div class="settings-section-title">Account &amp; Window</div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Cloud Account</div><div class="setting-sub" id="cloud-sync-status-sub">Sign in or sign out to sync your loadout, credits, quests &amp; Battle Pass</div></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="settings-pill-btn active-on" id="btn-cloud-sync-now">Sync Cloud Now</button>
+                        <button type="button" class="settings-pill-btn" id="btn-export-save-code">Copy Save Code</button>
+                        <button type="button" class="settings-pill-btn" id="btn-import-save-code">Import Save Code</button>
+                        <button type="button" class="settings-pill-btn active-on" id="btn-top-signin-menu">Sign In</button>
+                        <button type="button" class="settings-pill-btn" id="btn-top-signout-menu">Sign Out</button>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Fullscreen / No Browser Bars</div><div class="setting-sub">Hide browser address bar &amp; lock landscape on phones, or install as a standalone mobile app</div></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="settings-pill-btn active-on" id="btn-toggle-fullscreen">Go Fullscreen</button>
+                        <button type="button" class="settings-pill-btn hidden" id="btn-install-pwa">Install App</button>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Pop Out Game Window</div><div class="setting-sub">Open Stickman Rivals in its own dedicated browser window</div></div>
+                    <button type="button" class="settings-pill-btn active-on" id="btn-popout-window" title="Open in a separate game window">Pop Out</button>
+                </div>
+                <div class="setting-row">
+                    <div><div class="setting-label">Standalone Desktop Window</div><div class="setting-sub">Launch Stickman Rivals in its own Windows app window</div></div>
+                    <a href="Play%20Stickman%20Rivals.bat" download="Play Stickman Rivals.bat" class="settings-pill-btn active-on" style="text-decoration:none;">Download Launcher</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+        <div><b>Fighter:</b> <span class="player-username" style="color:#00f5d4;">Fighter</span></div>
+        <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
+        <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span> <span id="hud-swap-btn" title="Press 1/2 or scroll to swap" style="cursor:pointer; color:#ffd02b; font-size:0.68rem; margin-left:4px;">[1/2 Swap]</span></div>
+        <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
+        <div id="hud-online-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+            <div><b>Server:</b> <span id="hud-server-status" style="color:#ffd02b; font-weight:900;">Connecting...</span></div>
+            <div><b>Online:</b> <span id="hud-online-count" style="color:#00f5d4; font-weight:900;">1</span></div>
+        </div>
+        <div id="hud-practice-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+            <div><b>HP:</b> <span id="hud-hp" style="color:#00f5d4; font-weight:900;">250/250</span></div>
+            <div id="hud-lives-row"><b>Lives:</b> <span id="hud-lives" style="color:#ff4d7d; font-weight:900;">5/5</span></div>
+            <div><b>KOs:</b> <span id="hud-kos" style="color:#ffd02b; font-weight:900;">0</span></div>
+        </div>
+        <div class="hud-options-hint" id="hud-bot-diff" title="Click to cycle AI bot difficulty">Bots: <span id="hud-diff-val" style="color:#ffd02b;font-weight:900;">Normal</span></div>
+        <div class="hud-options-hint" id="hud-options-trigger">[ESC] Options</div>
+    </div>
+
+    <div id="dmg-numbers-layer"></div>
+    <div id="minimap-wrap" class="hidden"><canvas id="minimap-canvas" width="128" height="128"></canvas></div>
+    <div id="killfeed"></div>
+    <div id="scoreboard-overlay" class="hidden">
+        <div id="scoreboard-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:1.15rem; font-weight:900; font-style:italic; color:#ffd02b;">LIVE SCOREBOARD</div>
+                <div id="scoreboard-room-label" style="font-size:0.75rem; font-weight:800; color:#00f5d4;">PUBLIC ARENA</div>
+            </div>
+            <table id="scoreboard-table">
+                <thead><tr><th>Fighter</th><th>Role</th><th>KOs</th><th>Damage</th></tr></thead>
+                <tbody id="scoreboard-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="ult-screen-flash"></div>
+    <div id="ult-cutin-banner"><div id="ult-cutin-text">HYPERNOVA ANNIHILATION!</div></div>
+    <div id="mode-objective-hud" class="hidden">
+        <div id="mode-obj-title" style="font-size:0.95rem; font-weight:900; font-style:italic; color:#ffd02b; letter-spacing:0.8px;">BLUE 0 — 0 RED</div>
+        <div id="mode-obj-sub" style="font-size:0.72rem; font-weight:800; color:#00f5d4; margin-top:2px;">First to 15 KOs</div>
+        <div id="mode-obj-bar-wrap" class="hidden" style="margin-top:4px; height:6px; background:rgba(255,255,255,0.14); border-radius:99px; overflow:hidden;">
+            <div id="mode-obj-bar-fill" style="height:100%; width:50%; background:#00f5d4; transition:width 0.1s;"></div>
+        </div>
+    </div>
+    <!-- Mobile Touch Controls Overlay -->
+    <div id="mobile-controls" class="hidden">
+        <div id="mobile-joy-zone">
+            <div id="mobile-joy-base">
+                <div id="mobile-joy-knob"></div>
+            </div>
+        </div>
+        <div id="mobile-actions">
+            <button type="button" class="touch-btn" id="btn-touch-reload">Reload</button>
+            <button type="button" class="touch-btn" id="btn-touch-jump">Jump</button>
+            <button type="button" class="touch-btn" id="btn-touch-fire">Attack</button>
+        </div>
+    </div>
+
+    <!-- Chest Open Prompt -->
+    <button type="button" id="chest-prompt" class="hidden"><span>[Right Click]</span> Open Health Chest (+100 HP)</button>
+
+    <!-- Q & E Weapon Specials Bar -->
+    <div id="weapon-hotbar" class="hidden">
+        <button type="button" class="weapon-slot-pill active" id="hotbar-slot-1"><span class="weapon-slot-key">1</span><img id="hotbar-icon-1" alt=""><span id="hotbar-name-1">Weapon 1</span></button>
+        <button type="button" class="weapon-slot-pill" id="hotbar-slot-2"><span class="weapon-slot-key">2</span><img id="hotbar-icon-2" alt=""><span id="hotbar-name-2">Weapon 2</span></button>
+    </div>
+    <div id="ability-bar" class="hidden">
+        <button type="button" class="ability-slot slot-q" id="btn-special-q">
+            <div class="ability-cd-fill" id="cd-fill-q"></div>
+            <span class="ability-key">Q</span><span class="ability-name" id="special-name-q">Special 1</span>
+            <span class="ability-cd-text" id="cd-text-q"></span>
+        </button>
+        <button type="button" class="ability-slot slot-e" id="btn-special-e">
+            <div class="ability-cd-fill" id="cd-fill-e"></div>
+            <span class="ability-key">E</span><span class="ability-name" id="special-name-e">Special 2</span>
+            <span class="ability-cd-text" id="cd-text-e"></span>
+        </button>
+        <button type="button" class="ability-slot slot-shift" id="btn-special-shift">
+            <div class="ability-cd-fill" id="cd-fill-shift"></div>
+            <span class="ability-key">L-SHIFT</span><span class="ability-name">Force Field</span>
+            <span class="ability-cd-text" id="cd-text-shift"></span>
+        </button>
+        <button type="button" class="ability-slot slot-ult" id="btn-special-ult">
+            <div class="ability-cd-fill" id="cd-fill-ult" style="background:rgba(255,208,43,0.28);"></div>
+            <span class="ability-key">F</span><span class="ability-name" id="special-name-ult">ULTIMATE</span>
+            <span class="ability-cd-text" id="cd-text-ult">0%</span>
+        </button>
+    </div>
+
+    <!-- Anime Speed Lines & Crosshair -->
+    <div id="speed-lines"></div>
+    <div id="crosshair" class="hidden"></div>
+    <div id="gun-scope-overlay" class="hidden">
+        <svg id="gun-scope-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice"></svg>
+        <div id="gun-scope-label">OPTIC • HOLD [R]</div>
+    </div>
+
+    <!-- In-Game Options Menu (Esc) -->
+    <div id="options-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.72); z-index: 28;">
+        <div class="username-card" style="border-top-color: var(--primary-red);">
+            <h2 style="color: var(--neon-cyan); font-size: 1.75rem;">OPTIONS</h2>
+            <p>Match is running — press <b>ESC</b> or Resume to jump back in.</p>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:14px;">
+                <button type="button" class="menu-btn" id="btn-options-resume" style="border-left-color: #00f5d4;">Resume Game</button>
+                <button type="button" class="menu-btn" id="btn-options-settings" style="border-left-color: #38bdf8;">Settings</button>
+                <button type="button" class="menu-btn" id="btn-options-leave" style="border-left-color: #ff2a5f;">Leave Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rank Emblems Showcase Modal -->
+    <div id="ranks-modal" class="screen hidden" style="background: rgba(8, 10, 22, 0.86); backdrop-filter: blur(8px); z-index: 33; align-items: center; justify-content: center;">
+        <div class="username-card" style="border-top-color: #ffd02b; width: min(600px, 94vw); max-height: 84vh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="color: #ffd02b; font-size: 1.45rem; margin:0;">RANK EMBLEMS (4 LEVELS EACH)</h2>
+                <button type="button" class="back-btn" id="btn-close-ranks" style="margin:0; padding:6px 12px; font-size:0.78rem;">Close</button>
+            </div>
+            <div id="ranks-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; overflow-y:auto; padding:4px 2px;"></div>
+        </div>
+    </div>
+
+    <!-- Season 1 Battle Pass Tab Screen (100 Tiers • 2,000 SR Credits + Live 3D Tier Preview) -->
+    <div id="battlepass-modal" class="screen tab-screen hidden">
+        <div class="username-card" style="border-top-color: #ffd02b; width: min(940px, 96vw); max-height: 88vh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                <div>
+                    <h2 style="color: #ffd02b; font-size: 1.4rem; margin:0;">★ SEASON 1 BATTLE PASS (100 TIERS)</h2>
+                    <div id="bp-status-sub" style="font-size:0.76rem; color:#00f5d4; font-weight:800; margin-top:2px;">Exclusive items unavailable anywhere else!</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="username-submit-btn" id="btn-buy-bp" style="width:auto; margin:0; padding:7px 14px; font-size:0.82rem; background:linear-gradient(135deg, #ffd02b, #ff6b2b); color:#0c0e1c;">Buy Pass (2,000 SR Credits)</button>
+                    <button type="button" class="back-btn" id="btn-close-bp" style="margin:0; padding:6px 12px; font-size:0.78rem;">Close</button>
+                </div>
+            </div>
+            <div style="display:flex; gap:14px; flex:1; min-height:0; overflow:hidden; flex-wrap:nowrap;">
+                <div id="bp-list" style="flex:1 1 0; min-width:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap:8px; overflow-y:auto; padding:4px 4px 4px 2px; text-align:left; align-content:start;"></div>
+                <div id="bp-preview-pane" class="hidden" style="width:270px; flex:0 0 270px; background:rgba(10,14,32,0.88); border:2px solid rgba(255,208,43,0.35); border-radius:12px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:8px; overflow-y:auto;">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div id="bp-preview-tier" style="font-size:0.74rem; font-weight:900; letter-spacing:1.3px; color:#ffd02b; text-transform:uppercase;">CLICK ANY TIER TO PREVIEW</div>
+                        <button type="button" class="filter-btn" id="btn-close-bp-preview" style="padding:3px 9px; font-size:0.7rem;">✕</button>
+                    </div>
+                    <div id="bp-preview-canvas" style="width:100%; height:230px; border-radius:10px; background:radial-gradient(circle at 50% 42%, rgba(255,208,43,0.16), rgba(8,10,22,0.9)); overflow:hidden; cursor:grab; display:flex; align-items:center; justify-content:center;"></div>
+                    <div style="width:100%; text-align:center;">
+                        <div id="bp-preview-name" style="font-size:0.98rem; font-weight:900; color:#fff;">Season 1 Exclusive Preview</div>
+                        <div id="bp-preview-desc" style="font-size:0.76rem; color:#94a3b8; margin-top:3px;">Tap any tier on the left to try it on your 3D stickman!</div>
+                    </div>
+                    <button type="button" class="username-submit-btn hidden" id="btn-bp-preview-claim" style="margin:0; padding:9px 14px; font-size:0.86rem;">Claim Reward</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Quests Tab Screen -->
+    <div id="quests-modal" class="screen tab-screen hidden">
+        <div class="username-card" style="border-top-color: #00f5d4; width: min(560px, 94vw); max-height: 82vh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="color: #00f5d4; font-size: 1.45rem; margin:0;">DAILY QUESTS</h2>
+                <button type="button" class="back-btn" id="btn-close-quests" style="margin:0; padding:6px 12px; font-size:0.78rem;">Close</button>
+            </div>
+            <div id="quests-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; text-align:left; padding-right:4px;"></div>
+        </div>
+    </div>
+
+    <!-- Post-Match 3D Victory / MVP Showcase Screen -->
+    <div id="match-summary-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.86); backdrop-filter: blur(8px); z-index: 30; align-items: center; justify-content: center;">
+        <div class="username-card" style="border-top-color: var(--accent-gold); width: min(680px, 95vw);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <h2 style="color: var(--accent-gold); font-size: 1.65rem; margin:0;">MATCH SUMMARY</h2>
+                <span id="summary-mvp-badge" style="background:linear-gradient(135deg,#ffd02b,#ff6b2b); color:#0c0e1c; font-weight:900; font-size:0.78rem; padding:4px 12px; border-radius:999px; letter-spacing:1px;">★ MATCH MVP</span>
+            </div>
+            <p id="summary-mode-label" style="color:#00f5d4; font-weight:800; margin-bottom:12px;">Practice Range</p>
+            <div style="display:grid; grid-template-columns: minmax(180px, 230px) 1fr; gap:14px; align-items:center; margin-bottom:14px;">
+                <div id="summary-mvp-canvas" style="width:100%; height:235px; border-radius:12px; background:radial-gradient(circle at 50% 45%, rgba(255,208,43,0.18), rgba(10,14,30,0.92)); border:1.5px solid rgba(255,208,43,0.35); overflow:hidden; position:relative;"></div>
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; text-align:left;">
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">KOs</div><div id="summary-kos" style="font-size:1.25rem; font-weight:900; color:#ffd02b;">0</div></div>
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Best Combo</div><div id="summary-combo" style="font-size:1.25rem; font-weight:900; color:#ff6b2b;">0x</div></div>
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Damage</div><div id="summary-dmg" style="font-size:1.25rem; font-weight:900; color:#00f5d4;">0</div></div>
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Accuracy</div><div id="summary-acc" style="font-size:1.25rem; font-weight:900; color:#38bdf8;">100%</div></div>
+                    <div style="grid-column:1 / -1; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"><div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Rank / XP</div><div id="summary-rank" style="font-size:1.05rem; font-weight:900; color:#a855f7;">Bronze Lv.1</div></div>
+                </div>
+            </div>
+            <div id="summary-reward-pill" style="margin-bottom:14px; padding:8px 14px; border-radius:8px; background:rgba(255,208,43,0.14); border:1.5px solid #ffd02b; color:#ffd02b; font-weight:900; font-size:0.95rem; display:inline-flex; align-items:center; justify-content:center; gap:6px;">+10 SR CREDITS</div>
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="username-submit-btn" id="btn-summary-replay" style="flex:1;">Play Again</button>
+                <button type="button" class="back-btn" id="btn-summary-menu" style="flex:1;">← Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quit Screen Fallback -->
+    <div id="quit-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.92); z-index: 35;">
+        <div class="username-card" style="border-top-color: #64748b;">
+            <h2 style="color: #e2e8f0;">GAME CLOSED</h2>
+            <p>Your progress is saved. You can close this tab or window now.</p>
+            <button type="button" class="username-submit-btn" data-back style="background: linear-gradient(135deg, #00c9a7 0%, #0088ff 100%);">Return to Main Menu</button>
+        </div>
+    </div>
+
+    <!-- Eliminated (Out of Lives) Overlay -->
+    <div id="eliminated-screen" class="screen hidden" style="background: rgba(8, 10, 22, 0.78); backdrop-filter: blur(6px);">
+        <div class="username-card" style="border-top-color: #ff2a5f;">
+            <h2 style="color:#ff2a5f; font-size:1.9rem;">ELIMINATED!</h2>
+            <p id="eliminated-summary">You ran out of lives in this round.</p>
+            <button type="button" class="username-submit-btn" id="btn-play-again">Play Again (5 Lives)</button>
+            <button type="button" class="username-submit-btn" id="btn-spectate" style="margin-top:10px; background: linear-gradient(135deg, #00f5d4, #0ea5e9); color: #0b0e1c;">👁 Spectate Match</button>
+            <button type="button" class="back-btn" data-back style="margin-top:12px; width:100%;">← Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Spectate Mode HUD -->
+    <div id="spectate-hud" class="hidden" style="position:fixed; inset:0; pointer-events:none; z-index:24; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:18px 16px;">
+        <div style="background:rgba(12, 16, 34, 0.86); border:2px solid rgba(0, 245, 212, 0.7); border-radius:14px; padding:10px 22px; text-align:center; box-shadow:0 8px 28px rgba(0,0,0,0.45); pointer-events:auto;">
+            <div style="font-size:0.75rem; font-weight:800; letter-spacing:2px; color:#00f5d4; text-transform:uppercase;">Spectating Mode</div>
+            <div id="spectate-target-label" style="font-size:1.15rem; font-weight:900; color:#fff; margin-top:2px;">Free Camera</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:auto;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; background:rgba(12, 16, 34, 0.88); border:1px solid rgba(255,255,255,0.16); border-radius:14px; padding:10px 14px; box-shadow:0 8px 28px rgba(0,0,0,0.5);">
+                <button type="button" class="back-btn" id="btn-spec-prev" style="padding:8px 14px;">◀ Prev</button>
+                <button type="button" class="username-submit-btn" id="btn-spec-mode" style="width:auto; padding:8px 16px; margin:0; background:linear-gradient(135deg, #00f5d4, #0ea5e9); color:#0b0e1c;">Switch to Free Cam</button>
+                <button type="button" class="back-btn" id="btn-spec-next" style="padding:8px 14px;">Next ▶</button>
+                <button type="button" class="username-submit-btn" id="btn-spec-play" style="width:auto; padding:8px 16px; margin:0;">Play Again</button>
+                <button type="button" class="back-btn" id="btn-spec-menu" style="padding:8px 14px;">← Menu</button>
+            </div>
+            <div id="spectate-hint" style="font-size:0.78rem; color:rgba(255,255,255,0.78); background:rgba(12,16,34,0.72); padding:4px 12px; border-radius:999px;">
+                Drag mouse to look • A/D or ◀/▶ to switch fighters • F to toggle Free Cam • WASD + Space/Shift in Free Cam
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+

@@ -10,7 +10,7 @@
   "orientation": "landscape",
   "icons": [
     {
-      "src": "sr-logo.jpg",
+      "src": "assets/logos/sr-logo.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"

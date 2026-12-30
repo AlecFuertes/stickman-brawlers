@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stickman Rivals — Mobile Phone Preview (844×390)</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 40%, #171d3a 0%, #090c1a 100%);
+        color: #fff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        overflow: hidden;
+    }
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+    .bar button {
+        padding: 6px 14px;
+        background: #1b2246;
+        color: #cbd5e1;
+        border: 2px solid #0c0e1c;
+        border-left: 4px solid #38bdf8;
+        font-weight: 900;
+        font-style: italic;
+        cursor: pointer;
+        text-transform: uppercase;
+    }
+    .bar button.active {
+        background: #2b356b;
+        color: #ffd02b;
+        border-left-color: #ffd02b;
+    }
+    .phone-bezel {
+        padding: 14px 22px;
+        background: #0b0e1c;
+        border: 4px solid #2e3766;
+        border-radius: 34px;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 2px #000;
+        transition: all 0.2s ease;
+    }
+    .phone-bezel.portrait {
+        padding: 22px 14px;
+    }
+    iframe {
+        display: block;
+        border: 2px solid #000;
+        border-radius: 18px;
+        background: #0d1022;
+        width: 844px;
+        height: 390px;
+        max-width: calc(100vw - 60px);
+        max-height: calc(100vh - 96px);
+    }
+    .phone-bezel.portrait iframe {
+        width: 390px;
+        height: 844px;
+    }
+</style>
+</head>
+<body>
+    <div class="bar">
+        <span style="color:#00f5d4;">Mobile Preview:</span>
+        <button id="btn-land" class="active">Sideways (844×390)</button>
+        <button id="btn-port">Portrait (390×844)</button>
+        <button id="btn-reload">Reload</button>
+    </div>
+    <div class="phone-bezel" id="bezel">
+        <iframe id="game-frame" src="http://localhost:8000/" allow="pointer-lock; fullscreen"></iframe>
+    </div>
+    <script>
+        const bezel = document.getElementById('bezel');
+        const frame = document.getElementById('game-frame');
+        const bLand = document.getElementById('btn-land');
+        const bPort = document.getElementById('btn-port');
+        bLand.onclick = () => {
+            bezel.classList.remove('portrait');
+            bLand.classList.add('active');
+            bPort.classList.remove('active');
+        };
+        bPort.onclick = () => {
+            bezel.classList.add('portrait');
+            bPort.classList.add('active');
+            bLand.classList.remove('active');
+        };
+        document.getElementById('btn-reload').onclick = () => {
+            frame.src = 'http://localhost:8000/?t=' + Date.now();
+        };
+    </script>
+</body>
+</html>
