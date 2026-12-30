@@ -1859,10 +1859,10 @@
             scene.fog = new THREE.FogExp2(0x6ba8e8, 0.0018);
 
             const isSmallMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && Math.min(window.innerWidth, window.innerHeight) < 900;
-            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, isSmallMobile ? 420 : 680);
-            renderer = new THREE.WebGLRenderer({ antialias: !isSmallMobile, powerPreference: 'high-performance' });
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, isSmallMobile ? 520 : 680);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(isSmallMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
             renderer.shadowMap.enabled = !isSmallMobile;
             if (!isSmallMobile) {
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1902,13 +1902,16 @@
             });
             scene.add(titleRivalRig.root);
 
-            window.addEventListener('resize', () => {
+            const syncRendererSize = () => {
                 if (!camera || !renderer) return;
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 if (bloomComposer) bloomComposer.setSize(window.innerWidth, window.innerHeight);
-            });
+            };
+            window.addEventListener('resize', syncRendererSize);
+            window.addEventListener('orientationchange', () => setTimeout(syncRendererSize, 120));
 
             bloomComposer = null;
 
