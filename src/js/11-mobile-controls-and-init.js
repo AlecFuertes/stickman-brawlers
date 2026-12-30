@@ -79,6 +79,7 @@
             const fireBtn = document.getElementById('btn-touch-fire');
             const jumpBtn = document.getElementById('btn-touch-jump');
             const reloadBtn = document.getElementById('btn-touch-reload');
+            const scopeBtn = document.getElementById('btn-touch-scope');
             const dashBtn = document.getElementById('btn-touch-dash');
 
             function updateJoystickFromClient(clientX, clientY) {
@@ -191,6 +192,24 @@
                 reloadBtn.addEventListener('pointerup', stopReload);
                 reloadBtn.addEventListener('pointercancel', stopReload);
                 reloadBtn.addEventListener('pointerleave', stopReload);
+            }
+
+            if (scopeBtn) {
+                scopeBtn.addEventListener('pointerdown', e => {
+                    if (!gameActive || optionsOpen) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    scopeBtn.classList.add('pressed');
+                    toggleGunScope();
+                });
+                const stopScope = e => {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    scopeBtn.classList.remove('pressed');
+                };
+                scopeBtn.addEventListener('pointerup', stopScope);
+                scopeBtn.addEventListener('pointercancel', stopScope);
+                scopeBtn.addEventListener('pointerleave', stopScope);
             }
 
             if (dashBtn) {
@@ -575,6 +594,11 @@
                                             playHitSfx(true);
                                         }
                                         damageAIOpponent(bot, dealtDmg, b.userData.vx / spd, b.userData.vz / spd, false, hitMove);
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                         if (!b.userData.pierce) { hit = true; break; }
                                     }
                                 }
@@ -598,6 +622,11 @@
                                             playHitSfx(true);
                                         }
                                         hitRemotePlayer(rp, dealtDmg, b.userData.vx / spd, b.userData.vz / spd, hitMove);
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                         if (!b.userData.pierce) { hit = true; break; }
                                     }
                                 }
@@ -627,6 +656,11 @@
                                     const sd = Math.hypot(b.position.x - bp.x, b.position.z - bp.z);
                                     if (sd < 5.5) {
                                         damageAIOpponent(bot, 32, (bp.x - b.position.x) / (sd || 1), (bp.z - b.position.z) / (sd || 1), false, b.userData.moveName || 'Explosive Blast');
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                     }
                                 });
                             }

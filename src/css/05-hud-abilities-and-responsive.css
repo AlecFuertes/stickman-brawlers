@@ -977,7 +977,7 @@
                 height: 62px;
                 font-size: 0.72rem;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 52px;
                 height: 52px;
                 font-size: 0.64rem;
@@ -1213,7 +1213,7 @@
                 height: 54px !important;
                 font-size: 0.66rem !important;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 46px !important;
                 height: 46px !important;
                 font-size: 0.58rem !important;
@@ -1503,7 +1503,7 @@
                 height: 58px;
                 font-size: 0.7rem;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 48px;
                 height: 48px;
                 font-size: 0.6rem;
@@ -1547,5 +1547,5 @@
             #mobile-actions { width: 118px !important; height: 112px !important; }
             #btn-touch-fire { width: 54px !important; height: 54px !important; }
             #btn-touch-jump { width: 46px !important; height: 46px !important; }
-            #btn-touch-reload { width: 40px !important; height: 40px !important; }
+            #btn-touch-reload, #btn-touch-scope { width: 40px !important; height: 40px !important; }
         }

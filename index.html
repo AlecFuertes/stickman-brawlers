@@ -1879,6 +1879,22 @@
             border-color: rgba(255, 208, 43, 0.85);
             color: #fffbe6;
         }
+        #btn-touch-scope {
+            left: 4px;
+            top: 4px;
+            width: 54px;
+            height: 54px;
+            font-size: 0.66rem;
+            background: rgba(0, 245, 212, 0.26);
+            border-color: rgba(0, 245, 212, 0.85);
+            color: #e0f2fe;
+        }
+        #btn-touch-scope.scoped-active {
+            background: rgba(0, 245, 212, 0.72);
+            border-color: #ffffff;
+            color: #080a14;
+            box-shadow: 0 0 14px rgba(0, 245, 212, 0.85);
+        }
         #btn-touch-dash {
             left: -6px;
             top: 10px;
@@ -2949,7 +2965,7 @@
                 height: 62px;
                 font-size: 0.72rem;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 52px;
                 height: 52px;
                 font-size: 0.64rem;
@@ -3185,7 +3201,7 @@
                 height: 54px !important;
                 font-size: 0.66rem !important;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 46px !important;
                 height: 46px !important;
                 font-size: 0.58rem !important;
@@ -3475,7 +3491,7 @@
                 height: 58px;
                 font-size: 0.7rem;
             }
-            #btn-touch-reload {
+            #btn-touch-reload, #btn-touch-scope {
                 width: 48px;
                 height: 48px;
                 font-size: 0.6rem;
@@ -3519,7 +3535,7 @@
             #mobile-actions { width: 118px !important; height: 112px !important; }
             #btn-touch-fire { width: 54px !important; height: 54px !important; }
             #btn-touch-jump { width: 46px !important; height: 46px !important; }
-            #btn-touch-reload { width: 40px !important; height: 40px !important; }
+            #btn-touch-reload, #btn-touch-scope { width: 40px !important; height: 40px !important; }
         }
 
     </style>
@@ -4132,6 +4148,7 @@
         <div><b>Mode:</b> <span id="hud-mode">Arena</span></div>
         <div><b>Weapon:</b> <span id="hud-weapon">Plasma Blaster</span> <span id="hud-swap-btn" title="Press 1/2 or scroll to swap" style="cursor:pointer; color:#ffd02b; font-size:0.68rem; margin-left:4px;">[1/2 Swap]</span></div>
         <div><b>Ammo:</b> <span id="hud-ammo">12/36</span></div>
+        <div><b>Accuracy:</b> <span id="hud-accuracy" style="color:#00f5d4; font-weight:900;">0%</span></div>
         <div id="hud-online-stats" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
             <div><b>Server:</b> <span id="hud-server-status" style="color:#ffd02b; font-weight:900;">Connecting...</span></div>
             <div><b>Online:</b> <span id="hud-online-count" style="color:#00f5d4; font-weight:900;">1</span></div>
@@ -4177,6 +4194,7 @@
             </div>
         </div>
         <div id="mobile-actions">
+            <button type="button" class="touch-btn" id="btn-touch-scope">Scope</button>
             <button type="button" class="touch-btn" id="btn-touch-reload">Reload</button>
             <button type="button" class="touch-btn" id="btn-touch-jump">Jump</button>
             <button type="button" class="touch-btn" id="btn-touch-fire">Attack</button>
@@ -7369,7 +7387,7 @@
             document.getElementById('summary-dmg').textContent = Math.round(matchDamageDealt).toLocaleString();
             const accEl = document.getElementById('summary-acc');
             if (accEl) {
-                const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 100;
+                const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 0;
                 accEl.textContent = `${acc}%`;
             }
             const mvpBadge = document.getElementById('summary-mvp-badge');
@@ -12725,6 +12743,11 @@
             if (touchReloadBtn) {
                 touchReloadBtn.classList.toggle('hidden', !!cfg.isMelee);
             }
+            const touchScopeBtn = document.getElementById('btn-touch-scope');
+            if (touchScopeBtn) {
+                touchScopeBtn.classList.toggle('hidden', !!cfg.isMelee);
+                if (cfg.isMelee) touchScopeBtn.classList.remove('scoped-active');
+            }
             const touchFireBtn = document.getElementById('btn-touch-fire');
             if (touchFireBtn) {
                 touchFireBtn.textContent = cfg.isMelee ? 'Attack' : 'Fire';
@@ -12889,8 +12912,10 @@
             const lblEl = document.getElementById('gun-scope-label');
             const ch = document.getElementById('crosshair');
             const cfg = getWeaponConfig();
+            const touchScopeBtn = document.getElementById('btn-touch-scope');
             if (!active || !gameActive || cfg.isMelee) {
                 isScoped = false;
+                if (touchScopeBtn) touchScopeBtn.classList.remove('scoped-active');
                 if (gameRig && gameRig.root) gameRig.root.visible = true;
                 if (ov) { ov.classList.remove('active'); ov.classList.add('hidden'); }
                 if (ch && gameActive && (!gameSettings || gameSettings.crosshair !== 'hidden')) {
@@ -12901,11 +12926,13 @@
             const w = ITEM_BY_ID[playerState.equipped.weapons] || CATALOG.weapons[0];
             const spec = getGunScopeSpec(w ? w.style : 'blaster', w ? w.accent : '#00f5d4');
             isScoped = true;
+            if (touchScopeBtn) touchScopeBtn.classList.add('scoped-active');
             if (gameRig && gameRig.root) gameRig.root.visible = false;
             currentScopeFov = spec.fov;
             if (svgEl) svgEl.innerHTML = spec.svg;
             if (lblEl) {
-                lblEl.textContent = `${spec.name} • HOLD [R]`;
+                const isMobileCtrl = (typeof shouldShowMobileControls === 'function' && shouldShowMobileControls());
+                lblEl.textContent = isMobileCtrl ? `${spec.name} • TAP SCOPE` : `${spec.name} • HOLD [R]`;
                 lblEl.style.color = spec.color;
                 lblEl.style.borderLeftColor = spec.color;
             }
@@ -13172,12 +13199,23 @@
         let matchShotsFired = 0;
         let matchShotsHit = 0;
 
+        function updateAccuracyHUD() {
+            const el = document.getElementById('hud-accuracy');
+            if (!el) return;
+            const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 0;
+            el.textContent = matchShotsFired > 0 ? `${acc}% (${matchShotsHit}/${matchShotsFired})` : '0%';
+            el.style.color = acc >= 60 ? '#00f5d4' : (acc >= 35 ? '#ffd02b' : '#ff6b6b');
+        }
+
         function registerComboHit(dmgAmount = 0) {
             const now = Date.now();
             liveComboCount = (now < liveComboUntil) ? liveComboCount + 1 : 1;
             liveComboUntil = now + 3200;
-            matchDamageDealt += Math.round(dmgAmount || 0);
-            matchShotsHit++;
+            comboCount = (now < comboExpiresAt) ? comboCount + 1 : 1;
+            comboExpiresAt = now + 3200;
+            if (comboCount === 8 && typeof trackQuestProgress === 'function') trackQuestProgress('combo8', 1);
+            if (comboCount > matchBestCombo) matchBestCombo = comboCount;
+            if (dmgAmount > 0) matchDamageDealt += Math.round(dmgAmount);
             if (typeof updateComboHudUI === 'function') updateComboHudUI();
         }
 
@@ -13195,10 +13233,11 @@
         function fireWeapon() {
             if (!gameActive || !gameRig || !camera || !scene || fireCooldown > 0) return;
             const cfg = getWeaponConfig();
-            matchShotsFired++;
 
             // Melee weapons: Escalating 3-Hit Anime Combo (Light -> Heavy -> Launcher Finisher) + Air Juggle Suspend!
             if (cfg.isMelee) {
+                matchShotsFired++;
+                let meleeHitAny = false;
                 const nowMs = Date.now();
                 if (nowMs - lastMeleeTime > 1250) {
                     meleeComboStep = 0;
@@ -13276,7 +13315,7 @@
                                 const nx = dist > 0.01 ? dx / dist : fwdX;
                                 const nz = dist > 0.01 ? dz / dist : fwdZ;
                                 damageAIOpponent(bot, finalDmg, nx * kbMul, nz * kbMul);
-                                registerComboHit(finalDmg);
+                                meleeHitAny = true;
                                 if (isFinisher) {
                                     // Anime launcher!
                                     bot.vy = Math.max(bot.vy || 0, 0.56);
@@ -13305,10 +13344,13 @@
                                 const nz = dist > 0.01 ? dz / dist : fwdZ;
                                 hitRemotePlayer(rp, Math.round(finalDmg * 0.85), nx * kbMul, nz * kbMul);
                                 registerComboHit(finalDmg * 0.85);
+                                meleeHitAny = true;
                             }
                         }
                     });
                 }
+                if (meleeHitAny) matchShotsHit++;
+                updateAccuracyHUD();
                 return;
             }
 
@@ -13318,6 +13360,9 @@
                 return;
             }
 
+            matchShotsFired++;
+            const shotTracker = { hitCounted: false };
+            updateAccuracyHUD();
             currentAmmo--;
             fireCooldown = cfg.rate;
             recoilKick = 0.65;
@@ -13369,6 +13414,7 @@
                     dmg: cfg.explosive ? 45 : (cfg.pellets ? 18 : (cfg.rate <= 5 ? 12 : 25)),
                     moveName: shotMoveLabel,
                     isGunBullet: true,
+                    shotTracker: shotTracker,
                     fromAI: false,
                     life: 70
                 };
@@ -13675,12 +13721,7 @@
             setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
         }
 
-        function registerComboHit() {
-            const now = Date.now();
-            comboCount = (now < comboExpiresAt) ? comboCount + 1 : 1;
-            comboExpiresAt = now + 3200;
-            if (comboCount === 8 && typeof trackQuestProgress === 'function') trackQuestProgress('combo8', 1);
-        }
+        // (registerComboHit unified above)
 
         function triggerDodgeDash() {
             // Dash removed
@@ -17448,6 +17489,9 @@
             practiceKOs = 0;
             matchDamageDealt = 0;
             matchBestCombo = 0;
+            matchShotsFired = 0;
+            matchShotsHit = 0;
+            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
             killstreakCount = 0;
             startBattleMusic();
             const topNavBar = document.getElementById('top-nav-bar');
@@ -18744,6 +18788,7 @@
             const fireBtn = document.getElementById('btn-touch-fire');
             const jumpBtn = document.getElementById('btn-touch-jump');
             const reloadBtn = document.getElementById('btn-touch-reload');
+            const scopeBtn = document.getElementById('btn-touch-scope');
             const dashBtn = document.getElementById('btn-touch-dash');
 
             function updateJoystickFromClient(clientX, clientY) {
@@ -18856,6 +18901,24 @@
                 reloadBtn.addEventListener('pointerup', stopReload);
                 reloadBtn.addEventListener('pointercancel', stopReload);
                 reloadBtn.addEventListener('pointerleave', stopReload);
+            }
+
+            if (scopeBtn) {
+                scopeBtn.addEventListener('pointerdown', e => {
+                    if (!gameActive || optionsOpen) return;
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    e.stopPropagation();
+                    scopeBtn.classList.add('pressed');
+                    toggleGunScope();
+                });
+                const stopScope = e => {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    scopeBtn.classList.remove('pressed');
+                };
+                scopeBtn.addEventListener('pointerup', stopScope);
+                scopeBtn.addEventListener('pointercancel', stopScope);
+                scopeBtn.addEventListener('pointerleave', stopScope);
             }
 
             if (dashBtn) {
@@ -19240,6 +19303,11 @@
                                             playHitSfx(true);
                                         }
                                         damageAIOpponent(bot, dealtDmg, b.userData.vx / spd, b.userData.vz / spd, false, hitMove);
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                         if (!b.userData.pierce) { hit = true; break; }
                                     }
                                 }
@@ -19263,6 +19331,11 @@
                                             playHitSfx(true);
                                         }
                                         hitRemotePlayer(rp, dealtDmg, b.userData.vx / spd, b.userData.vz / spd, hitMove);
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                         if (!b.userData.pierce) { hit = true; break; }
                                     }
                                 }
@@ -19292,6 +19365,11 @@
                                     const sd = Math.hypot(b.position.x - bp.x, b.position.z - bp.z);
                                     if (sd < 5.5) {
                                         damageAIOpponent(bot, 32, (bp.x - b.position.x) / (sd || 1), (bp.z - b.position.z) / (sd || 1), false, b.userData.moveName || 'Explosive Blast');
+                                        if (b.userData.shotTracker && !b.userData.shotTracker.hitCounted) {
+                                            b.userData.shotTracker.hitCounted = true;
+                                            matchShotsHit++;
+                                            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
+                                        }
                                     }
                                 });
                             }

@@ -207,6 +207,11 @@
             if (touchReloadBtn) {
                 touchReloadBtn.classList.toggle('hidden', !!cfg.isMelee);
             }
+            const touchScopeBtn = document.getElementById('btn-touch-scope');
+            if (touchScopeBtn) {
+                touchScopeBtn.classList.toggle('hidden', !!cfg.isMelee);
+                if (cfg.isMelee) touchScopeBtn.classList.remove('scoped-active');
+            }
             const touchFireBtn = document.getElementById('btn-touch-fire');
             if (touchFireBtn) {
                 touchFireBtn.textContent = cfg.isMelee ? 'Attack' : 'Fire';
@@ -371,8 +376,10 @@
             const lblEl = document.getElementById('gun-scope-label');
             const ch = document.getElementById('crosshair');
             const cfg = getWeaponConfig();
+            const touchScopeBtn = document.getElementById('btn-touch-scope');
             if (!active || !gameActive || cfg.isMelee) {
                 isScoped = false;
+                if (touchScopeBtn) touchScopeBtn.classList.remove('scoped-active');
                 if (gameRig && gameRig.root) gameRig.root.visible = true;
                 if (ov) { ov.classList.remove('active'); ov.classList.add('hidden'); }
                 if (ch && gameActive && (!gameSettings || gameSettings.crosshair !== 'hidden')) {
@@ -383,11 +390,13 @@
             const w = ITEM_BY_ID[playerState.equipped.weapons] || CATALOG.weapons[0];
             const spec = getGunScopeSpec(w ? w.style : 'blaster', w ? w.accent : '#00f5d4');
             isScoped = true;
+            if (touchScopeBtn) touchScopeBtn.classList.add('scoped-active');
             if (gameRig && gameRig.root) gameRig.root.visible = false;
             currentScopeFov = spec.fov;
             if (svgEl) svgEl.innerHTML = spec.svg;
             if (lblEl) {
-                lblEl.textContent = `${spec.name} • HOLD [R]`;
+                const isMobileCtrl = (typeof shouldShowMobileControls === 'function' && shouldShowMobileControls());
+                lblEl.textContent = isMobileCtrl ? `${spec.name} • TAP SCOPE` : `${spec.name} • HOLD [R]`;
                 lblEl.style.color = spec.color;
                 lblEl.style.borderLeftColor = spec.color;
             }
@@ -654,12 +663,23 @@
         let matchShotsFired = 0;
         let matchShotsHit = 0;
 
+        function updateAccuracyHUD() {
+            const el = document.getElementById('hud-accuracy');
+            if (!el) return;
+            const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 0;
+            el.textContent = matchShotsFired > 0 ? `${acc}% (${matchShotsHit}/${matchShotsFired})` : '0%';
+            el.style.color = acc >= 60 ? '#00f5d4' : (acc >= 35 ? '#ffd02b' : '#ff6b6b');
+        }
+
         function registerComboHit(dmgAmount = 0) {
             const now = Date.now();
             liveComboCount = (now < liveComboUntil) ? liveComboCount + 1 : 1;
             liveComboUntil = now + 3200;
-            matchDamageDealt += Math.round(dmgAmount || 0);
-            matchShotsHit++;
+            comboCount = (now < comboExpiresAt) ? comboCount + 1 : 1;
+            comboExpiresAt = now + 3200;
+            if (comboCount === 8 && typeof trackQuestProgress === 'function') trackQuestProgress('combo8', 1);
+            if (comboCount > matchBestCombo) matchBestCombo = comboCount;
+            if (dmgAmount > 0) matchDamageDealt += Math.round(dmgAmount);
             if (typeof updateComboHudUI === 'function') updateComboHudUI();
         }
 
@@ -677,10 +697,11 @@
         function fireWeapon() {
             if (!gameActive || !gameRig || !camera || !scene || fireCooldown > 0) return;
             const cfg = getWeaponConfig();
-            matchShotsFired++;
 
             // Melee weapons: Escalating 3-Hit Anime Combo (Light -> Heavy -> Launcher Finisher) + Air Juggle Suspend!
             if (cfg.isMelee) {
+                matchShotsFired++;
+                let meleeHitAny = false;
                 const nowMs = Date.now();
                 if (nowMs - lastMeleeTime > 1250) {
                     meleeComboStep = 0;
@@ -758,7 +779,7 @@
                                 const nx = dist > 0.01 ? dx / dist : fwdX;
                                 const nz = dist > 0.01 ? dz / dist : fwdZ;
                                 damageAIOpponent(bot, finalDmg, nx * kbMul, nz * kbMul);
-                                registerComboHit(finalDmg);
+                                meleeHitAny = true;
                                 if (isFinisher) {
                                     // Anime launcher!
                                     bot.vy = Math.max(bot.vy || 0, 0.56);
@@ -787,10 +808,13 @@
                                 const nz = dist > 0.01 ? dz / dist : fwdZ;
                                 hitRemotePlayer(rp, Math.round(finalDmg * 0.85), nx * kbMul, nz * kbMul);
                                 registerComboHit(finalDmg * 0.85);
+                                meleeHitAny = true;
                             }
                         }
                     });
                 }
+                if (meleeHitAny) matchShotsHit++;
+                updateAccuracyHUD();
                 return;
             }
 
@@ -800,6 +824,9 @@
                 return;
             }
 
+            matchShotsFired++;
+            const shotTracker = { hitCounted: false };
+            updateAccuracyHUD();
             currentAmmo--;
             fireCooldown = cfg.rate;
             recoilKick = 0.65;
@@ -851,6 +878,7 @@
                     dmg: cfg.explosive ? 45 : (cfg.pellets ? 18 : (cfg.rate <= 5 ? 12 : 25)),
                     moveName: shotMoveLabel,
                     isGunBullet: true,
+                    shotTracker: shotTracker,
                     fromAI: false,
                     life: 70
                 };
@@ -1157,12 +1185,7 @@
             setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
         }
 
-        function registerComboHit() {
-            const now = Date.now();
-            comboCount = (now < comboExpiresAt) ? comboCount + 1 : 1;
-            comboExpiresAt = now + 3200;
-            if (comboCount === 8 && typeof trackQuestProgress === 'function') trackQuestProgress('combo8', 1);
-        }
+        // (registerComboHit unified above)
 
         function triggerDodgeDash() {
             // Dash removed

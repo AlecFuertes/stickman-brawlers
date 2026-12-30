@@ -105,6 +105,22 @@
             border-color: rgba(255, 208, 43, 0.85);
             color: #fffbe6;
         }
+        #btn-touch-scope {
+            left: 4px;
+            top: 4px;
+            width: 54px;
+            height: 54px;
+            font-size: 0.66rem;
+            background: rgba(0, 245, 212, 0.26);
+            border-color: rgba(0, 245, 212, 0.85);
+            color: #e0f2fe;
+        }
+        #btn-touch-scope.scoped-active {
+            background: rgba(0, 245, 212, 0.72);
+            border-color: #ffffff;
+            color: #080a14;
+            box-shadow: 0 0 14px rgba(0, 245, 212, 0.85);
+        }
         #btn-touch-dash {
             left: -6px;
             top: 10px;

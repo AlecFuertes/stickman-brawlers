@@ -1976,7 +1976,7 @@
             document.getElementById('summary-dmg').textContent = Math.round(matchDamageDealt).toLocaleString();
             const accEl = document.getElementById('summary-acc');
             if (accEl) {
-                const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 100;
+                const acc = matchShotsFired > 0 ? Math.min(100, Math.round((matchShotsHit / matchShotsFired) * 100)) : 0;
                 accEl.textContent = `${acc}%`;
             }
             const mvpBadge = document.getElementById('summary-mvp-badge');

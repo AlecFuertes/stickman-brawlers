@@ -1050,6 +1050,9 @@
             practiceKOs = 0;
             matchDamageDealt = 0;
             matchBestCombo = 0;
+            matchShotsFired = 0;
+            matchShotsHit = 0;
+            if (typeof updateAccuracyHUD === 'function') updateAccuracyHUD();
             killstreakCount = 0;
             startBattleMusic();
             const topNavBar = document.getElementById('top-nav-bar');
