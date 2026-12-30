@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#ff2a5f">
+    <meta name="theme-color" content="#080a14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Stickman Rivals">
+    <link rel="apple-touch-icon" href="sr-logo.jpg">
     <link rel="manifest" href="manifest.json">
     <title>Stickman Rivals - Brawl Arena 3D</title>
     <style>
@@ -2947,6 +2952,240 @@
             }
         }
         @media (max-width: 640px) {
+            html {
+                font-size: 12px;
+            }
+            :root {
+                --nav-h: 94px;
+            }
+            #top-nav-bar {
+                height: var(--nav-h);
+                padding: 4px 6px 2px;
+                gap: 2px 6px;
+            }
+            .top-nav-tabs {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                height: auto;
+                gap: 2px;
+                padding-top: 2px;
+                overflow: visible;
+            }
+            .top-tab {
+                padding: 4px 2px;
+                font-size: 0.62rem;
+                letter-spacing: 0.1px;
+                justify-content: center;
+                min-width: 0;
+                height: 26px;
+            }
+            .nav-tab-badge {
+                font-size: 0.48rem;
+                padding: 0 3px;
+                margin-left: 2px;
+            }
+            #btn-quit.top-quit-btn {
+                padding: 4px 9px 4px 7px;
+                font-size: 0.66rem;
+            }
+            #top-nav-bar .coin-pill {
+                padding: 4px 9px;
+                font-size: 0.72rem;
+            }
+            #main-menu.screen {
+                padding: 6px 10px 10px;
+            }
+            #main-menu .hero-banner-title {
+                font-size: clamp(1.55rem, 6.8vw, 2.2rem) !important;
+                -webkit-text-stroke: 1.8px #0c0e1c;
+                text-shadow: 3px 3px 0 #ff2a5f, 5px 5px 0 #0c0e1c;
+            }
+            #main-menu .hero-banner-subtitle {
+                font-size: 0.72rem !important;
+                letter-spacing: 2px;
+                margin: 2px 0 6px !important;
+            }
+            .player-badge {
+                padding: 6px 16px 6px 12px;
+                font-size: 0.72rem;
+            }
+            #play-lobby-launcher {
+                right: 10px;
+                bottom: max(10px, env(safe-area-inset-bottom));
+                width: min(225px, 66vw);
+                gap: 6px;
+            }
+            #btn-change-mode {
+                padding: 7px 12px;
+            }
+            .change-mode-title {
+                font-size: 0.92rem;
+            }
+            .change-mode-sub {
+                font-size: 0.64rem;
+            }
+            #btn-lobby-play {
+                padding: 10px 16px;
+                font-size: 1.08rem;
+            }
+            .screen.tab-screen {
+                padding: 8px 8px 10px;
+            }
+            .screen.tab-screen .screen-header h1,
+            #friends-screen.tab-screen > h1,
+            #profile-screen.tab-screen > h1 {
+                font-size: 1.15rem !important;
+            }
+            .screen.tab-screen .panel-container {
+                margin-top: 6px !important;
+                border-radius: 8px;
+            }
+            .screen.tab-screen .tab-btn {
+                padding: 8px 9px;
+                font-size: 0.72rem;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)) !important;
+                gap: 6px !important;
+                padding: 8px !important;
+            }
+            .item-card {
+                padding: 6px !important;
+            }
+            .item-img-box {
+                height: 62px !important;
+            }
+            .item-name {
+                font-size: 0.72rem !important;
+            }
+            .item-price {
+                font-size: 0.7rem !important;
+            }
+            #profile-screen .panel-container.profile-shell {
+                padding: 10px !important;
+                gap: 10px !important;
+            }
+            .profile-hero-banner {
+                padding: 12px !important;
+                gap: 10px !important;
+            }
+            #profile-avatar-circle {
+                width: 58px !important;
+                height: 58px !important;
+                font-size: 1.7rem !important;
+            }
+            .profile-rank-card {
+                min-width: 0 !important;
+                width: 100%;
+                padding: 8px 12px !important;
+            }
+            .profile-stats-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            .profile-two-col {
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+            }
+            .profile-loadout-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            #battlepass-modal.tab-screen #bp-preview-pane {
+                width: 100% !important;
+                flex: 0 0 auto !important;
+                border-left: none !important;
+                border-top: 2px solid var(--border-glow) !important;
+            }
+            #battlepass-modal.tab-screen .username-card > div:last-child {
+                flex-direction: column !important;
+            }
+            #hud {
+                top: max(6px, env(safe-area-inset-top));
+                left: max(6px, env(safe-area-inset-left));
+                padding: 5px 8px;
+                min-width: 108px;
+                font-size: 0.64rem;
+                line-height: 1.28;
+            }
+            #minimap-wrap {
+                width: 74px;
+                height: 74px;
+                top: max(6px, env(safe-area-inset-top));
+                right: max(6px, env(safe-area-inset-right));
+                left: auto;
+                bottom: auto;
+            }
+            #killfeed {
+                top: 86px;
+                right: 6px;
+                font-size: 0.64rem;
+            }
+            #weapon-hotbar {
+                bottom: calc(214px + env(safe-area-inset-bottom));
+                gap: 6px;
+            }
+            .weapon-slot-pill {
+                padding: 3px 8px 3px 5px;
+                font-size: 0.64rem;
+                gap: 5px;
+            }
+            .weapon-slot-pill img {
+                width: 20px;
+                height: 20px;
+            }
+            #ability-bar {
+                bottom: calc(158px + env(safe-area-inset-bottom)) !important;
+                width: calc(100vw - 12px) !important;
+                max-width: 372px !important;
+                gap: 4px !important;
+            }
+            .ability-slot {
+                padding: 5px 14px 5px 5px !important;
+            }
+            .ability-key {
+                white-space: nowrap;
+                font-size: 0.58rem !important;
+                padding: 1px 4px !important;
+            }
+            .ability-name {
+                font-size: 0.58rem !important;
+            }
+            #mobile-joy-zone {
+                width: 108px !important;
+                height: 108px !important;
+                left: max(8px, env(safe-area-inset-left)) !important;
+                bottom: max(10px, env(safe-area-inset-bottom)) !important;
+            }
+            #mobile-joy-base {
+                width: 96px !important;
+                height: 96px !important;
+            }
+            #mobile-joy-knob {
+                width: 42px !important;
+                height: 42px !important;
+            }
+            #mobile-actions {
+                width: 136px !important;
+                height: 130px !important;
+                right: max(8px, env(safe-area-inset-right)) !important;
+                bottom: max(10px, env(safe-area-inset-bottom)) !important;
+            }
+            #btn-touch-fire {
+                width: 66px !important;
+                height: 66px !important;
+                font-size: 0.72rem !important;
+            }
+            #btn-touch-jump {
+                width: 54px !important;
+                height: 54px !important;
+                font-size: 0.66rem !important;
+            }
+            #btn-touch-reload {
+                width: 46px !important;
+                height: 46px !important;
+                font-size: 0.58rem !important;
+            }
             #title-screen {
                 padding: max(28px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
             }
@@ -3012,12 +3251,188 @@
                 grid-template-columns: 1fr;
             }
         }
-        @media (max-height: 520px) and (max-width: 950px) {
+        @media (max-height: 520px) and (max-width: 960px) {
+            html {
+                font-size: 11px;
+            }
+            :root {
+                --nav-h: 44px;
+            }
+            #top-nav-bar {
+                height: var(--nav-h) !important;
+                flex-wrap: nowrap !important;
+                padding: 0 8px !important;
+                gap: 4px !important;
+                align-items: center !important;
+            }
+            .top-nav-tabs {
+                order: 0 !important;
+                flex: 1 1 auto !important;
+                display: flex !important;
+                height: 100% !important;
+                border-top: none !important;
+                justify-content: center !important;
+                gap: 2px !important;
+            }
+            .top-tab {
+                padding: 0 6px !important;
+                font-size: 0.72rem !important;
+                letter-spacing: 0.2px !important;
+                height: 100% !important;
+                flex: 0 1 auto !important;
+            }
+            .nav-tab-badge {
+                font-size: 0.56rem !important;
+                padding: 0 4px !important;
+            }
+            #btn-quit.top-quit-btn {
+                padding: 4px 9px 4px 7px !important;
+                font-size: 0.68rem !important;
+            }
+            #top-nav-bar .coin-pill {
+                padding: 4px 9px !important;
+                font-size: 0.74rem !important;
+            }
+            #main-menu.screen {
+                padding: 4px 12px 8px !important;
+            }
+            #main-menu .hero-banner-title {
+                font-size: clamp(1.45rem, 3.8vw, 2.0rem) !important;
+                -webkit-text-stroke: 1.6px #0c0e1c !important;
+                text-shadow: 3px 3px 0 #ff2a5f, 5px 5px 0 #0c0e1c !important;
+            }
+            #main-menu .hero-banner-subtitle {
+                font-size: 0.68rem !important;
+                letter-spacing: 2px !important;
+                margin: 1px 0 5px !important;
+            }
+            .player-badge {
+                padding: 5px 14px 5px 10px !important;
+                font-size: 0.72rem !important;
+            }
+            #play-lobby-launcher {
+                right: 12px !important;
+                bottom: 8px !important;
+                width: 210px !important;
+                gap: 5px !important;
+            }
+            #btn-change-mode {
+                padding: 6px 10px !important;
+            }
+            .change-mode-title {
+                font-size: 0.92rem !important;
+            }
+            .change-mode-sub {
+                font-size: 0.64rem !important;
+            }
+            #btn-lobby-play {
+                padding: 8px 14px !important;
+                font-size: 1.05rem !important;
+            }
+            .screen.tab-screen {
+                padding: 6px 10px 8px !important;
+            }
+            .screen.tab-screen .screen-header h1,
+            #friends-screen.tab-screen > h1,
+            #profile-screen.tab-screen > h1 {
+                font-size: 1.1rem !important;
+            }
+            .screen.tab-screen .panel-container {
+                margin-top: 4px !important;
+            }
+            .screen.tab-screen .tab-btn {
+                padding: 6px 10px !important;
+                font-size: 0.74rem !important;
+            }
+            .screen.tab-screen .locker-preview-pane {
+                width: 195px !important;
+                padding: 6px 8px !important;
+            }
+            .screen.tab-screen #locker-preview-canvas,
+            .screen.tab-screen #store-preview-canvas {
+                height: 135px !important;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)) !important;
+                gap: 6px !important;
+                padding: 6px !important;
+            }
+            .item-card {
+                padding: 5px !important;
+            }
+            .item-img-box {
+                height: 54px !important;
+            }
+            #profile-screen .panel-container.profile-shell {
+                padding: 10px !important;
+                gap: 8px !important;
+            }
+            .profile-hero-banner {
+                padding: 10px 12px !important;
+            }
+            #profile-avatar-circle {
+                width: 54px !important;
+                height: 54px !important;
+                font-size: 1.6rem !important;
+            }
+            #hud {
+                top: 6px !important;
+                left: 6px !important;
+                padding: 4px 7px !important;
+                min-width: 104px !important;
+                font-size: 0.68rem !important;
+                line-height: 1.24 !important;
+            }
+            #minimap-wrap {
+                width: 68px !important;
+                height: 68px !important;
+                top: 6px !important;
+                right: 6px !important;
+                left: auto !important;
+                bottom: auto !important;
+            }
+            #killfeed {
+                top: 78px !important;
+                right: 6px !important;
+                font-size: 0.66rem !important;
+            }
+            #weapon-hotbar {
+                bottom: 50px !important;
+                gap: 6px !important;
+            }
+            .weapon-slot-pill {
+                padding: 3px 9px 3px 6px !important;
+                font-size: 0.68rem !important;
+                gap: 5px !important;
+            }
+            .weapon-slot-pill img {
+                width: 18px !important;
+                height: 18px !important;
+            }
+            #ability-bar {
+                bottom: 8px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: auto !important;
+                max-width: 460px !important;
+                gap: 6px !important;
+            }
+            .ability-slot {
+                padding: 4px 16px 4px 7px !important;
+            }
+            .ability-key {
+                white-space: nowrap;
+                font-size: 0.62rem !important;
+                padding: 1px 4px !important;
+            }
+            .ability-name {
+                font-size: 0.62rem !important;
+            }
             #title-screen {
-                padding: 16px 16px 14px;
+                padding: 12px 16px 10px;
             }
             .title-logo {
-                font-size: clamp(2.1rem, 7vw, 3.4rem);
+                font-size: clamp(2.0rem, 6.5vw, 3.2rem);
             }
             .locker-preview-pane {
                 padding: 6px 10px;
@@ -3027,24 +3442,24 @@
                 height: 96px;
             }
             #mobile-joy-zone {
-                width: 116px;
-                height: 116px;
-                left: max(12px, env(safe-area-inset-left));
-                bottom: max(10px, env(safe-area-inset-bottom));
+                width: 102px !important;
+                height: 102px !important;
+                left: 10px !important;
+                bottom: 8px !important;
             }
             #mobile-joy-base {
-                width: 102px;
-                height: 102px;
+                width: 90px !important;
+                height: 90px !important;
             }
             #mobile-joy-knob {
-                width: 44px;
-                height: 44px;
+                width: 40px !important;
+                height: 40px !important;
             }
             #mobile-actions {
-                width: 146px;
-                height: 138px;
-                right: max(12px, env(safe-area-inset-right));
-                bottom: max(10px, env(safe-area-inset-bottom));
+                width: 128px !important;
+                height: 122px !important;
+                right: 10px !important;
+                bottom: 8px !important;
             }
             #btn-touch-fire {
                 width: 70px;
@@ -3086,6 +3501,21 @@
                 padding: 6px 14px;
                 font-size: 0.76rem;
             }
+        }
+        @media (max-height: 360px) and (max-width: 960px) {
+            :root { --nav-h: 38px; }
+            html { font-size: 10px; }
+            #hud { padding: 3px 6px !important; font-size: 0.62rem !important; line-height: 1.18 !important; }
+            #minimap-wrap { width: 58px !important; height: 58px !important; }
+            #weapon-hotbar { bottom: 44px !important; }
+            #ability-bar { bottom: 5px !important; }
+            #mobile-joy-zone { width: 92px !important; height: 92px !important; }
+            #mobile-joy-base { width: 80px !important; height: 80px !important; }
+            #mobile-joy-knob { width: 36px !important; height: 36px !important; }
+            #mobile-actions { width: 118px !important; height: 112px !important; }
+            #btn-touch-fire { width: 54px !important; height: 54px !important; }
+            #btn-touch-jump { width: 46px !important; height: 46px !important; }
+            #btn-touch-reload { width: 40px !important; height: 40px !important; }
         }
     </style>
 </head>
@@ -3542,17 +3972,17 @@
                     <div id="store-shirts" class="tab-content"><div class="grid" id="store-shirts-grid"></div></div>
                     <div id="store-pants" class="tab-content"><div class="grid" id="store-pants-grid"></div></div>
                 </div>
-                <div class="locker-preview-pane hidden" id="store-preview-pane">
-                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="locker-preview-pane hidden" id="store-preview-pane" style="justify-content:flex-start; gap:10px; touch-action:pan-y;">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
                         <div style="font-size:0.82rem; color:#aaa; letter-spacing:1.5px; text-transform:uppercase; font-weight:800;">Live 3D Preview</div>
                         <button type="button" class="filter-btn" id="btn-close-store-preview" style="padding:3px 10px; font-size:0.7rem;">✕</button>
                     </div>
-                    <div id="store-preview-canvas" style="width:100%; height:290px; border-radius:10px; background:radial-gradient(circle at 50% 42%, rgba(0,255,204,0.12), rgba(8,10,22,0.85)); cursor:grab; overflow:hidden;"></div>
-                    <div class="loadout-summary" style="width:100%;">
+                    <div id="store-preview-canvas" style="width:100%; height:clamp(160px, 24vh, 250px); flex-shrink:0; border-radius:10px; background:radial-gradient(circle at 50% 42%, rgba(0,255,204,0.12), rgba(8,10,22,0.85)); cursor:grab; overflow:hidden;"></div>
+                    <div class="loadout-summary" style="width:100%; flex-shrink:0;">
                         <div id="store-preview-name" style="font-weight:900; color:#fff; font-size:0.98rem;">Select an item to preview</div>
                         <div id="store-preview-meta" style="color:#9aa0b8; font-size:0.82rem; margin-top:2px;">Click any item on the left to try it on your stickman!</div>
                     </div>
-                    <button type="button" class="menu-btn hidden" id="btn-store-buy" style="width:100%; text-align:center; padding:12px 16px; font-size:1rem; border-left-color:#00f5d4;">Buy</button>
+                    <button type="button" class="menu-btn hidden" id="btn-store-buy" style="width:100%; flex-shrink:0; text-align:center; padding:12px 16px; font-size:1rem; border-left-color:#00f5d4; position:relative; z-index:4;">Buy</button>
                 </div>
             </div>
         </div>
@@ -3673,6 +4103,13 @@
                     </div>
                 </div>
                 <div class="setting-row">
+                    <div><div class="setting-label">Fullscreen / No Browser Bars</div><div class="setting-sub">Hide browser address bar &amp; lock landscape on phones, or install as a standalone mobile app</div></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="settings-pill-btn active-on" id="btn-toggle-fullscreen">Go Fullscreen</button>
+                        <button type="button" class="settings-pill-btn hidden" id="btn-install-pwa">Install App</button>
+                    </div>
+                </div>
+                <div class="setting-row">
                     <div><div class="setting-label">Pop Out Game Window</div><div class="setting-sub">Open Stickman Rivals in its own dedicated browser window</div></div>
                     <button type="button" class="settings-pill-btn active-on" id="btn-popout-window" title="Open in a separate game window">Pop Out</button>
                 </div>
@@ -3727,22 +4164,6 @@
             <div id="mode-obj-bar-fill" style="height:100%; width:50%; background:#00f5d4; transition:width 0.1s;"></div>
         </div>
     </div>
-    <div id="boss-phase-bar" class="hidden" style="position:fixed; top:max(66px, calc(env(safe-area-inset-top) + 56px)); left:50%; transform:translateX(-50%); z-index:17; width:min(420px, 86vw); background:rgba(16,12,28,0.92); border:2px solid #ff2a5f; border-radius:10px; padding:7px 14px; box-shadow:0 0 18px rgba(255,42,95,0.45); pointer-events:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; font-weight:900; color:#ffd02b; margin-bottom:4px;">
-            <span id="boss-bar-name">BOSS: ONI SHOGUN</span>
-            <span id="boss-bar-phase" style="color:#ff2a5f;">PHASE 1</span>
-        </div>
-        <div style="height:9px; background:rgba(255,255,255,0.12); border-radius:99px; overflow:hidden;">
-            <div id="boss-bar-fill" style="height:100%; width:100%; background:linear-gradient(90deg, #ff2a5f, #ffd02b); transition:width 0.12s;"></div>
-        </div>
-    </div>
-    <div id="combo-hud" class="hidden">
-        <div id="combo-rank-badge" style="font-size:1.55rem; font-weight:900; font-style:italic; color:#ffd02b; text-shadow:0 0 14px rgba(255,208,43,0.85); line-height:1;">S</div>
-        <div id="combo-count-text">2 HIT</div>
-        <div id="combo-label-text">COMBO!</div>
-        <div id="combo-bar-track"><div id="combo-bar-fill"></div></div>
-    </div>
-
     <!-- Mobile Touch Controls Overlay -->
     <div id="mobile-controls" class="hidden">
         <div id="mobile-joy-zone">
@@ -4355,39 +4776,126 @@
             'wss://broker.hivemq.com:8884/mqtt'
         ];
 
+        function mergeProgressionData(pA, pB) {
+            if (!pA) return pB;
+            if (!pB) return pA;
+            const quests = { ...(pA.quests || {}) };
+            const claimed = { ...(pA.claimed || {}) };
+            if (pA.questDate && pB.questDate && pA.questDate === pB.questDate) {
+                Object.keys(pB.quests || {}).forEach(k => {
+                    quests[k] = Math.max(quests[k] || 0, (pB.quests && pB.quests[k]) || 0);
+                });
+                Object.keys(pB.claimed || {}).forEach(k => {
+                    claimed[k] = !!(claimed[k] || (pB.claimed && pB.claimed[k]));
+                });
+            } else if ((pB.questDate || '') > (pA.questDate || '')) {
+                Object.assign(quests, pB.quests || {});
+                Object.assign(claimed, pB.claimed || {});
+            }
+            const bpClaimed = { ...(pA.bpClaimed || {}), ...(pB.bpClaimed || {}) };
+            return {
+                ...pA,
+                ...pB,
+                questDate: (pB.questDate || '') >= (pA.questDate || '') ? (pB.questDate || pA.questDate) : pA.questDate,
+                quests,
+                claimed,
+                bpClaimed,
+                bpOwned: !!(pA.bpOwned || pB.bpOwned),
+                bpTier: Math.max(pA.bpTier || 1, pB.bpTier || 1),
+                level: Math.max(pA.level || 1, pB.level || 1),
+                xp: Math.max(pA.xp || 0, pB.xp || 0),
+                gamesPlayed: Math.max(pA.gamesPlayed || 0, pB.gamesPlayed || 0)
+            };
+        }
+
+        function mergeOwnedCompact(oA, oB, username) {
+            if (isDevOwnerName(username) || oA === 'ALL' || oB === 'ALL') return 'ALL';
+            const def = createDefaultState().owned;
+            const a = expandOwned(oA, def, username);
+            const b = expandOwned(oB, def, username);
+            const out = {};
+            CATEGORIES.forEach(cat => {
+                out[cat] = Array.from(new Set([...(a[cat] || []), ...(b[cat] || [])]));
+            });
+            return out;
+        }
+
+        function isLocalDevServer() {
+            return location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        }
+
+        function localServerPublishAccount(acct) {
+            if (!isLocalDevServer() || !acct || !acct.username) return Promise.resolve(false);
+            return fetch('/api/account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(acct)
+            }).then(r => r.ok).catch(() => false);
+        }
+
+        function localServerFetchAccount(name) {
+            if (!isLocalDevServer() || !name) return Promise.resolve(null);
+            return fetch('/api/account?name=' + encodeURIComponent(String(name).trim().toLowerCase()), { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(d => (d && d.username && d.passwordHash) ? d : null)
+                .catch(() => null);
+        }
+
         function cloudPublishAccount(acct) {
-            if (typeof mqtt === 'undefined' || !acct || !acct.username) return;
+            if (!acct || !acct.username) return;
+            const subEl = document.getElementById('cloud-sync-status-sub');
+            localServerPublishAccount(acct).then(ok => {
+                if (ok && subEl) subEl.textContent = `Saved locally & synced at ${new Date().toLocaleTimeString()} ✓`;
+            });
+            if (typeof mqtt === 'undefined') return;
             let payloadObj = acct;
             let payload = JSON.stringify(payloadObj);
-            if (payload.length > 28000 && acct.profile && acct.profile.avatarImage) {
+            if (payload.length > 24000 && acct.profile && acct.profile.avatarImage) {
                 payloadObj = { ...acct, profile: { ...acct.profile, avatarImage: '' } };
                 payload = JSON.stringify(payloadObj);
             }
             const topic = cloudAccountTopic(acct.username);
-            const subEl = document.getElementById('cloud-sync-status-sub');
+            let anySuccess = false;
+            let finished = 0;
             CLOUD_BROKERS.forEach(url => {
                 try {
                     const cid = 'sr_save_' + Math.random().toString(36).slice(2, 9);
                     const c = mqtt.connect(url, {
-                        clientId: cid, clean: true, connectTimeout: 6000, reconnectPeriod: 0
+                        clientId: cid, clean: true, connectTimeout: 6500, reconnectPeriod: 0
                     });
-                    const done = setTimeout(() => { try { c.end(true); } catch {} }, 7500);
+                    const done = setTimeout(() => {
+                        finished++;
+                        if (!anySuccess && finished >= CLOUD_BROKERS.length && subEl) {
+                            subEl.textContent = 'Cloud broker timed out — use Copy Save Code to transfer devices';
+                        }
+                        try { c.end(true); } catch {}
+                    }, 7500);
                     c.on('connect', () => {
                         c.publish(topic, payload, { qos: 1, retain: true }, (err) => {
                             clearTimeout(done);
-                            if (!err && subEl) {
-                                subEl.textContent = `Cloud synced at ${new Date().toLocaleTimeString()} ✓`;
+                            finished++;
+                            if (!err) {
+                                anySuccess = true;
+                                if (subEl) subEl.textContent = `Cloud synced at ${new Date().toLocaleTimeString()} ✓`;
                             }
                             try { c.end(true); } catch {}
                         });
                     });
-                    c.on('error', () => { clearTimeout(done); try { c.end(true); } catch {} });
+                    c.on('error', () => {
+                        clearTimeout(done);
+                        finished++;
+                        if (!anySuccess && finished >= CLOUD_BROKERS.length && subEl) {
+                            subEl.textContent = 'Cloud broker error — use Copy Save Code to transfer devices';
+                        }
+                        try { c.end(true); } catch {}
+                    });
                 } catch {}
             });
         }
 
-        function cloudFetchAccount(name, timeoutMs = 4500) {
-            return new Promise(resolve => {
+        async function cloudFetchAccount(name, timeoutMs = 4500) {
+            const localSrvAcct = await localServerFetchAccount(name);
+            const mqttAcct = await new Promise(resolve => {
                 if (typeof mqtt === 'undefined' || !name) { resolve(null); return; }
                 let settled = false;
                 let bestAcct = null;
@@ -4402,7 +4910,7 @@
                     clients.forEach(cl => { try { cl.end(true); } catch {} });
                     resolve(bestAcct);
                 };
-                const timer = setTimeout(finish, timeoutMs);
+                const timer = setTimeout(finish, localSrvAcct ? 1200 : timeoutMs);
                 const topic = cloudAccountTopic(name);
                 CLOUD_BROKERS.forEach(url => {
                     try {
@@ -4434,6 +4942,10 @@
                     } catch {}
                 });
             });
+            if (localSrvAcct && mqttAcct) {
+                return (localSrvAcct.updatedAt || 0) >= (mqttAcct.updatedAt || 0) ? localSrvAcct : mqttAcct;
+            }
+            return localSrvAcct || mqttAcct || null;
         }
 
         function scheduleCloudSync(acct) {
@@ -5025,13 +5537,25 @@
             if (errEl) errEl.textContent = '';
 
             // Check cloud account too (races dual brokers across any phone or computer!)
-            const cloudAcct = await cloudFetchAccount(name, 4000);
+            const cloudAcct = await cloudFetchAccount(name, 4500);
             if (cloudAcct) {
-                if (!acct || (cloudAcct.updatedAt || 0) >= (acct.updatedAt || 0)) {
+                if (!acct) {
                     acct = cloudAcct;
-                    accts[key] = cloudAcct;
-                    saveAccounts(accts);
+                } else {
+                    const cloudNewer = (cloudAcct.updatedAt || 0) >= (acct.updatedAt || 0);
+                    const primary = cloudNewer ? cloudAcct : acct;
+                    const secondary = cloudNewer ? acct : cloudAcct;
+                    acct = {
+                        ...secondary,
+                        ...primary,
+                        coins: Math.max(primary.coins || 0, secondary.coins || 0),
+                        owned: mergeOwnedCompact(primary.owned, secondary.owned, primary.username),
+                        progression: mergeProgressionData(secondary.progression, primary.progression),
+                        updatedAt: Math.max(primary.updatedAt || 0, secondary.updatedAt || 0)
+                    };
                 }
+                accts[key] = acct;
+                saveAccounts(accts);
             }
 
             if (btn) { btn.disabled = false; btn.textContent = 'Sign In →'; }
@@ -5070,7 +5594,20 @@
                 updateProgressionUI();
             }
             if (typeof syncClaimedBattlePassItems === 'function') syncClaimedBattlePassItems(false);
-            saveState(true);
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify({
+                    username: playerState.username,
+                    coins: playerState.coins,
+                    owned: compactOwnedForStorage(playerState.owned, playerState.username),
+                    equipped: playerState.equipped,
+                    favorites: playerState.favorites || [],
+                    friends: playerState.friends || [],
+                    friendRequests: playerState.friendRequests || [],
+                    profile: playerState.profile || getDefaultProfile(),
+                    progression: playerState.progression || progState
+                }));
+                localStorage.setItem(USERNAME_KEY, playerState.username);
+            } catch {}
             if (typeof saveSocialData === 'function') {
                 saveSocialData({ friends: playerState.friends, requests: playerState.friendRequests }, false);
             }
@@ -5100,44 +5637,35 @@
             if (subEl && manual) subEl.textContent = 'Syncing with cloud...';
             const cloudAcct = await cloudFetchAccount(playerState.username, 4500);
             const localUpdated = accts[key].updatedAt || 0;
-            if (cloudAcct && (cloudAcct.updatedAt || 0) > localUpdated + 1000) {
+            if (cloudAcct) {
+                const cloudNewer = (cloudAcct.updatedAt || 0) > localUpdated + 1000;
                 const def = createDefaultState();
-                playerState.coins = typeof cloudAcct.coins === 'number' ? cloudAcct.coins : playerState.coins;
-                playerState.owned = expandOwned(cloudAcct.owned, def.owned, cloudAcct.username);
-                playerState.equipped = {
-                    hats: cloudAcct.equipped?.hats !== undefined ? cloudAcct.equipped.hats : def.equipped.hats,
-                    weapons: cloudAcct.equipped?.weapons || def.equipped.weapons,
-                    secondaryWeapon: cloudAcct.equipped?.secondaryWeapon || undefined,
-                    shirts: cloudAcct.equipped?.shirts !== undefined ? cloudAcct.equipped.shirts : def.equipped.shirts,
-                    pants: cloudAcct.equipped?.pants !== undefined ? cloudAcct.equipped.pants : def.equipped.pants,
-                    bodySkin: cloudAcct.equipped?.bodySkin || 'classic'
-                };
-                playerState.favorites = Array.isArray(cloudAcct.favorites) ? cloudAcct.favorites : [];
-                playerState.profile = Object.assign(getDefaultProfile(), cloudAcct.profile || {});
-                if (cloudAcct.progression && typeof cloudAcct.progression === 'object') {
-                    playerState.progression = cloudAcct.progression;
-                    if (typeof loadProgression === 'function') progState = loadProgression();
+                const mergedProg = mergeProgressionData(playerState.progression || progState, cloudAcct.progression);
+                const mergedOwned = mergeOwnedCompact(playerState.owned, cloudAcct.owned, playerState.username);
+                playerState.owned = expandOwned(mergedOwned, def.owned, playerState.username);
+                playerState.progression = mergedProg;
+                if (typeof loadProgression === 'function') progState = loadProgression();
+                if (cloudNewer) {
+                    playerState.coins = typeof cloudAcct.coins === 'number' ? Math.max(playerState.coins, cloudAcct.coins) : playerState.coins;
+                    playerState.equipped = {
+                        hats: cloudAcct.equipped?.hats !== undefined ? cloudAcct.equipped.hats : def.equipped.hats,
+                        weapons: cloudAcct.equipped?.weapons || def.equipped.weapons,
+                        secondaryWeapon: cloudAcct.equipped?.secondaryWeapon || undefined,
+                        shirts: cloudAcct.equipped?.shirts !== undefined ? cloudAcct.equipped.shirts : def.equipped.shirts,
+                        pants: cloudAcct.equipped?.pants !== undefined ? cloudAcct.equipped.pants : def.equipped.pants,
+                        bodySkin: cloudAcct.equipped?.bodySkin || 'classic'
+                    };
+                    playerState.favorites = Array.isArray(cloudAcct.favorites) ? cloudAcct.favorites : [];
+                    playerState.profile = Object.assign(getDefaultProfile(), cloudAcct.profile || {});
                 }
-                accts[key] = cloudAcct;
-                saveAccounts(accts);
-                localStorage.setItem(SAVE_KEY, JSON.stringify({
-                    username: playerState.username,
-                    coins: playerState.coins,
-                    owned: compactOwnedForStorage(playerState.owned, playerState.username),
-                    equipped: playerState.equipped,
-                    favorites: playerState.favorites,
-                    friends: playerState.friends || [],
-                    friendRequests: playerState.friendRequests || [],
-                    profile: playerState.profile,
-                    progression: playerState.progression
-                }));
                 if (typeof syncClaimedBattlePassItems === 'function') syncClaimedBattlePassItems(false);
                 if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
                 if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
                 updateCoinDisplays();
                 updateLoadoutSummary();
                 if (typeof updateProgressionUI === 'function') updateProgressionUI();
-                if (manual) showToast('Pulled latest save from cloud!');
+                saveState(true);
+                if (manual) showToast(cloudNewer ? 'Synced & merged latest cloud save!' : 'Uploaded latest save to cloud!');
             } else {
                 saveState(true);
                 if (manual) showToast('Uploaded latest save to cloud!');
@@ -5263,6 +5791,65 @@
         if (btnTopSignInCreate) btnTopSignInCreate.addEventListener('click', () => openSignInScreen('username-screen'));
         const btnTopSignInMenu = document.getElementById('btn-top-signin-menu');
         if (btnTopSignInMenu) btnTopSignInMenu.addEventListener('click', () => openSignInScreen('main-menu'));
+        let deferredPwaPrompt = null;
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            const instBtn = document.getElementById('btn-install-pwa');
+            if (instBtn) instBtn.classList.remove('hidden');
+        });
+        function requestMobileFullscreen(force = false) {
+            const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            if (!force && !isTouchDevice) return;
+            const docEl = document.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+            if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+                try {
+                    const p = req.call(docEl);
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('landscape').catch(() => {});
+                            }
+                        }).catch(() => {});
+                    }
+                } catch {}
+            } else if (screen.orientation && screen.orientation.lock && isTouchDevice) {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }
+        const btnToggleFullscreen = document.getElementById('btn-toggle-fullscreen');
+        if (btnToggleFullscreen) {
+            const syncFsLabel = () => {
+                const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                btnToggleFullscreen.textContent = inFs ? 'Exit Fullscreen' : 'Go Fullscreen';
+            };
+            document.addEventListener('fullscreenchange', syncFsLabel);
+            document.addEventListener('webkitfullscreenchange', syncFsLabel);
+            btnToggleFullscreen.addEventListener('click', () => {
+                if (document.fullscreenElement || document.webkitFullscreenElement) {
+                    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+                    if (ex) try { ex.call(document); } catch {}
+                } else {
+                    requestMobileFullscreen(true);
+                }
+            });
+        }
+        const btnInstallPwa = document.getElementById('btn-install-pwa');
+        if (btnInstallPwa) {
+            btnInstallPwa.addEventListener('click', async () => {
+                if (!deferredPwaPrompt) return;
+                deferredPwaPrompt.prompt();
+                try { await deferredPwaPrompt.userChoice; } catch {}
+                deferredPwaPrompt = null;
+                btnInstallPwa.classList.add('hidden');
+            });
+        }
+        const titleStartFsEl = document.getElementById('btn-title-start');
+        if (titleStartFsEl) titleStartFsEl.addEventListener('click', () => requestMobileFullscreen(false));
+        const lobbyPlayFsEl = document.getElementById('btn-lobby-play');
+        if (lobbyPlayFsEl) lobbyPlayFsEl.addEventListener('click', () => requestMobileFullscreen(false));
+
         const btnPopoutWindow = document.getElementById('btn-popout-window');
         if (btnPopoutWindow) {
             if (window.opener && window.name === 'StickmanRivalsWindow') {
@@ -5726,22 +6313,30 @@
             ORIGINAL_QUESTS.forEach(item => { q[item.id] = 0; c[item.id] = false; });
             return { quests: q, claimed: c };
         }
+        function getBpOwnedBackupKey() {
+            const u = (playerState && playerState.username ? playerState.username : 'fighter').trim().toLowerCase();
+            return 'sr_bp_owned_v1_' + u;
+        }
         function loadProgression() {
             const today = new Date().toISOString().slice(0, 10) + '-r2';
             const empty = getEmptyQuests();
-            const def = { xp: 0, level: 1, gamesPlayed: 0, questDate: today, quests: empty.quests, claimed: empty.claimed };
+            const def = { xp: 0, level: 1, gamesPlayed: 0, bpOwned: false, bpTier: 1, bpClaimed: {}, questDate: today, quests: empty.quests, claimed: empty.claimed };
             try {
                 // Load strictly from playerState (same place as equipped items & cloud account!)
                 const p = (playerState && playerState.progression && typeof playerState.progression === 'object')
                     ? playerState.progression
                     : null;
+                const backedBpOwned = localStorage.getItem(getBpOwnedBackupKey()) === '1';
                 if (!p) {
+                    if (backedBpOwned) def.bpOwned = true;
                     playerState.progression = def;
                     return def;
                 }
                 const merged = {
                     ...def,
                     ...p,
+                    bpOwned: !!(p.bpOwned || backedBpOwned),
+                    bpClaimed: { ...(p.bpClaimed || {}) },
                     quests: { ...empty.quests, ...(p.quests || {}) },
                     claimed: { ...empty.claimed, ...(p.claimed || {}) }
                 };
@@ -6192,14 +6787,17 @@
         function syncClaimedBattlePassItems(shouldSave = true) {
             progState.bpClaimed = progState.bpClaimed || {};
             if (String(playerState.username || '').trim().toLowerCase() === 'smartaleck!') {
-                progState.level = Math.max(progState.level || 1, 3);
-                progState.bpTier = Math.max(progState.bpTier || 1, 3);
+                progState.bpOwned = true;
+                progState.level = Math.max(progState.level || 1, 4);
+                progState.bpTier = Math.max(progState.bpTier || 1, 4);
+                progState.gamesPlayed = Math.max(progState.gamesPlayed || 0, 15);
                 progState.bpClaimed[1] = true;
                 progState.bpClaimed[2] = true;
                 progState.bpClaimed[3] = true;
                 progState.bpClaimed[28] = true;
                 progState.bpClaimed[46] = true;
                 progState.bpClaimed[80] = true;
+                try { localStorage.setItem(getBpOwnedBackupKey(), '1'); } catch {}
             }
             const claimed = progState.bpClaimed;
             let changed = false;
@@ -6403,7 +7001,10 @@
                 }
                 playerState.coins -= BP_COST;
                 progState.bpOwned = true;
-                saveProgression();
+                playerState.progression = progState;
+                try { localStorage.setItem(getBpOwnedBackupKey(), '1'); } catch {}
+                saveState(true);
+                updateProgressionUI();
                 updateCoinDisplays();
                 renderBattlePassModal();
                 playHitSfx(true);
@@ -6595,48 +7196,15 @@
             if (cHud) cHud.classList.add('hidden');
         }
 
-        // Phase 4: S / SS / SSS Anime Combo Counter HUD & Floating Boss Phase Bar
         function updateComboHudUI() {
-            const hud = document.getElementById('combo-hud');
-            if (!hud) return;
-            if (!gameActive || liveComboCount < 2) {
-                hud.classList.add('hidden');
-                return;
+            if (liveComboCount >= 2) {
+                matchBestCombo = Math.max(matchBestCombo || 0, liveComboCount);
             }
-            matchBestCombo = Math.max(matchBestCombo || 0, liveComboCount);
-            hud.classList.remove('hidden');
-            const rankEl = document.getElementById('combo-rank-badge');
-            const cntEl = document.getElementById('combo-count-text');
-            const lblEl = document.getElementById('combo-label-text');
-            const fillEl = document.getElementById('combo-bar-fill');
-            let rank = 'B', col = '#38bdf8', lbl = 'COMBO!';
-            if (liveComboCount >= 15) { rank = 'SSS!'; col = '#ff2a5f'; lbl = 'ANIME GOD!'; }
-            else if (liveComboCount >= 10) { rank = 'SS'; col = '#e879f9'; lbl = 'UNSTOPPABLE!'; }
-            else if (liveComboCount >= 6) { rank = 'S'; col = '#ffd02b'; lbl = 'SAVAGE!'; }
-            else if (liveComboCount >= 3) { rank = 'A'; col = '#00f5d4'; lbl = 'AWESOME!'; }
-            if (rankEl) { rankEl.textContent = rank; rankEl.style.color = col; }
-            if (cntEl) cntEl.textContent = `${liveComboCount} HIT`;
-            if (lblEl) lblEl.textContent = lbl;
-            if (fillEl) { fillEl.style.width = '100%'; fillEl.style.background = col; }
         }
 
         function updateBossPhaseBar(bot) {
             const bar = document.getElementById('boss-phase-bar');
-            if (!bar) return;
-            if (!bot || !bot.alive || !bot.isBoss) {
-                bar.classList.add('hidden');
-                return;
-            }
-            bar.classList.remove('hidden');
-            const nm = document.getElementById('boss-bar-name');
-            const ph = document.getElementById('boss-bar-phase');
-            const fl = document.getElementById('boss-bar-fill');
-            if (nm) nm.textContent = bot.name;
-            if (ph) {
-                ph.textContent = bot.bossPhase2 ? 'PHASE 2 • ENRAGED!' : 'PHASE 1';
-                ph.style.color = bot.bossPhase2 ? '#ff2a5f' : '#00f5d4';
-            }
-            if (fl) fl.style.width = `${Math.max(0, Math.min(100, (bot.hp / bot.maxHp) * 100))}%`;
+            if (bar) bar.classList.add('hidden');
         }
 
         // Phase 4: 3 Loadout Presets in the Locker
@@ -8605,6 +9173,8 @@
         }
 
         function buyItem(item) {
+            if (!item || !item.category) return;
+            if (!Array.isArray(playerState.owned[item.category])) playerState.owned[item.category] = [];
             if (playerState.owned[item.category].includes(item.id)) {
                 equipItem(item.category, item.id);
                 return;
@@ -8618,11 +9188,12 @@
             playerState.coins -= item.price;
             playerState.owned[item.category].push(item.id);
             playerState.equipped[item.category] = item.id;
-            saveState();
+            saveState(true);
             updateCoinDisplays();
             updateLoadoutSummary();
             if (lockerRig) applyLoadoutToRig(lockerRig, playerState.equipped);
             if (gameRig) applyLoadoutToRig(gameRig, playerState.equipped);
+            if (typeof playHitSfx === 'function') playHitSfx(true);
             renderStore();
             renderLocker();
             showToast(`Purchased & equipped ${item.name}!`);
@@ -12899,14 +13470,6 @@
             const now = Date.now();
             comboCount = (now < comboExpiresAt) ? comboCount + 1 : 1;
             comboExpiresAt = now + 3200;
-            const hudEl = document.getElementById('combo-hud');
-            const cntEl = document.getElementById('combo-count-text');
-            const lblEl = document.getElementById('combo-label-text');
-            if (hudEl && cntEl && lblEl && comboCount >= 2) {
-                hudEl.classList.remove('hidden');
-                cntEl.textContent = `${comboCount} HIT`;
-                lblEl.textContent = comboCount >= 10 ? 'UNSTOPPABLE!' : comboCount >= 5 ? 'SUPER COMBO!' : 'COMBO!';
-            }
             if (comboCount === 8 && typeof trackQuestProgress === 'function') trackQuestProgress('combo8', 1);
         }
 
@@ -13605,69 +14168,146 @@
                 const effSpeed = bot.speed * diffCfg.speedMul * (bot.isBoss ? 1.12 : 1.0);
                 let vx = 0, vz = 0;
 
-                // Smarter AI: Tactical Dodge Dash, Jump-Over & Rival Ultimate!
+                // Smarter AI: Bullet-Dodging, Wall Flanking, Gap-Closer Lunge, Predictive Lead Aim & Working Rival Ultimate!
                 bot.dodgeCd = Math.max(0, (bot.dodgeCd || 0) - 1);
                 bot.jumpCd = Math.max(0, (bot.jumpCd || 0) - 1);
-                bot.ultCharge = Math.min(100, (bot.ultCharge || 0) + (bot.isBoss ? 0.34 : 0.18));
+                bot.lungeCd = Math.max(0, (bot.lungeCd || 0) - 1);
+                bot.ultCharge = Math.min(100, (bot.ultCharge || 0) + (bot.isBoss ? 0.36 : 0.22));
 
-                // Sideways dodge dash when player attacks close or fires
-                if (bot.dodgeCd <= 0 && dist < 18 && (meleeAnim > 0.3 || isFiring) && Math.random() < (bot.isBoss ? 0.09 : 0.055)) {
-                    bot.dodgeCd = bot.isBoss ? 130 : 185;
-                    bot.kbX += perpX * 1.45;
-                    bot.kbZ += perpZ * 1.45;
+                // 1. Active incoming projectile dodge!
+                if (bot.dodgeCd <= 0 && typeof projectiles !== 'undefined' && projectiles.length > 0) {
+                    const dodgeChance = bot.isBoss ? 0.55 : (botDifficulty === 'Hard' ? 0.5 : botDifficulty === 'Easy' ? 0.12 : 0.30);
+                    for (let pIdx = 0; pIdx < projectiles.length; pIdx++) {
+                        const pr = projectiles[pIdx];
+                        if (!pr || pr.userData.fromAI) continue;
+                        const rx = root.position.x - pr.position.x;
+                        const rz = root.position.z - pr.position.z;
+                        const rd = Math.hypot(rx, rz);
+                        if (rd > 1.5 && rd < 17) {
+                            const dot = rx * pr.userData.vx + rz * pr.userData.vz;
+                            if (dot > 0) {
+                                if (Math.random() < dodgeChance) {
+                                    bot.dodgeCd = bot.isBoss ? 85 : (botDifficulty === 'Hard' ? 95 : 140);
+                                    const sideSign = Math.random() < 0.5 ? 1 : -1;
+                                    const pSpd = Math.hypot(pr.userData.vx, pr.userData.vz) || 1;
+                                    bot.kbX += (-pr.userData.vz / pSpd) * sideSign * 1.65;
+                                    bot.kbZ += (pr.userData.vx / pSpd) * sideSign * 1.65;
+                                    if (bot.grounded && Math.random() < 0.45) { bot.vy = 0.52; bot.grounded = false; }
+                                    spawnDustPuff(root.position.x, root.position.z, root.position.y);
+                                } else {
+                                    bot.dodgeCd = 28;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // 2. Close-range melee parry-step / sidestep when player swings
+                if (bot.dodgeCd <= 0 && dist < 12 && meleeAnim > 0.35 && Math.random() < (bot.isBoss ? 0.14 : 0.08)) {
+                    bot.dodgeCd = bot.isBoss ? 95 : 135;
+                    bot.kbX += perpX * 1.55 - dirX * 0.45;
+                    bot.kbZ += perpZ * 1.55 - dirZ * 0.45;
                     spawnImpactSparks(new THREE.Vector3(root.position.x, root.position.y + 2.0, root.position.z), bot.color);
                 }
-                // Tactical jump over incoming attacks
-                if (bot.grounded && bot.jumpCd <= 0 && dist < 16 && Math.random() < 0.014) {
-                    bot.vy = 0.56;
+
+                // 3. Match vertical combat (jump to pursue airborne player or hop attacks)
+                if (bot.grounded && bot.jumpCd <= 0 && dist < 18 && ((pPos.y - root.position.y > 2.2) || Math.random() < 0.018)) {
+                    bot.vy = 0.60;
                     bot.grounded = false;
-                    bot.jumpCd = 140;
+                    bot.jumpCd = 95;
                 }
-                // Rival Ultimate telegraph + burst!
-                if (bot.ultCharge >= 100 && dist < 17 && !bot.ultWindup) {
-                    bot.ultWindup = 36; // ~0.6s clear warning ring so player can parry or dash!
-                    spawnSpecialShockwave(new THREE.Vector3(root.position.x, root.position.y + 1.4, root.position.z), '#ff2a5f', 12.0);
+
+                // 4. Melee gap-closing dash lunge!
+                if (bot.style === 'melee' && bot.lungeCd <= 0 && dist > 6.5 && dist < 17 && bot.grounded) {
+                    bot.lungeCd = bot.isBoss ? 110 : (botDifficulty === 'Hard' ? 120 : 170);
+                    bot.kbX += dirX * 1.75;
+                    bot.kbZ += dirZ * 1.75;
+                    bot.vy = 0.24;
+                    bot.grounded = false;
+                    spawnDustPuff(root.position.x, root.position.z, root.position.y);
+                }
+
+                // 5. Rival Ultimate telegraph + real burst!
+                if (bot.ultCharge >= 100 && dist < 19 && !bot.ultWindup) {
+                    bot.ultWindup = 34; // ~0.55s clear warning ring so player can parry or dodge!
+                    spawnSpecialShockwave(new THREE.Vector3(root.position.x, root.position.y + 1.4, root.position.z), '#ff2a5f', 13.0);
                     spawnFloatingDmg(new THREE.Vector3(root.position.x, root.position.y + 4.4, root.position.z), bot.isBoss ? 'BOSS ULTIMATE!' : 'RIVAL ULT!', true, '#ff2a5f');
                 }
                 if (bot.ultWindup && bot.ultWindup > 0) {
                     bot.ultWindup--;
                     if (bot.ultWindup === 0) {
                         bot.ultCharge = 0;
-                        const ultRadius = bot.isBoss ? 15.0 : 11.0;
+                        const ultRadius = bot.isBoss ? 16.0 : 12.0;
                         spawnSpecialShockwave(new THREE.Vector3(root.position.x, root.position.y + 1.2, root.position.z), '#ffd02b', ultRadius);
                         spawnImpactSparks(new THREE.Vector3(root.position.x, root.position.y + 2.2, root.position.z), 0xff2a5f);
                         if (dist < ultRadius && targetHumanId === MY_CLIENT_ID && !targetBotObj) {
-                            damageLocalPlayer(bot.isBoss ? 34 : 22, bot.name + ' [ULT]');
+                            damagePlayer(bot.isBoss ? 34 : 22, bot.name, 'Rival Ultimate');
                         }
                         // Boss radial projectiles on ultimate!
                         if (bot.isBoss) {
-                            for (let k = 0; k < 8; k++) {
-                                const a = (k / 8) * Math.PI * 2;
-                                spawnSpecialProjectile(new THREE.Vector3(root.position.x, root.position.y + 2.4, root.position.z), new THREE.Vector3(Math.cos(a), 0.04, Math.sin(a)).normalize(), { color: '#ff2a5f', size: 0.42, speed: 1.15, dmg: 18, life: 45, fromBot: true });
+                            for (let k = 0; k < 10; k++) {
+                                const a = (k / 10) * Math.PI * 2;
+                                const boltMat = new THREE.MeshBasicMaterial({ color: 0xff2a5f });
+                                const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), boltMat), 1.2);
+                                bolt.position.set(root.position.x, root.position.y + 2.6, root.position.z);
+                                bolt.userData = {
+                                    vx: Math.cos(a) * 2.4, vy: 0.03, vz: Math.sin(a) * 2.4,
+                                    color: '#ff2a5f', explosive: false, dmg: 18,
+                                    fromAI: true, attackerName: bot.name, moveName: 'Boss Ultimate', life: 55
+                                };
+                                scene.add(bolt);
+                                projectiles.push(bolt);
                             }
                         }
                     }
                 }
 
-                if (bot.style === 'melee') {
+                // 6. Line-of-sight check for flanking around cover walls
+                let losBlocked = false;
+                if (dist > 4 && arenaColliders.length > 0) {
+                    const samples = 4;
+                    for (let s = 1; s < samples && !losBlocked; s++) {
+                        const f = s / samples;
+                        const sx = root.position.x + dx * f;
+                        const sz = root.position.z + dz * f;
+                        const sy = root.position.y + 2.5;
+                        for (let c = 0; c < arenaColliders.length; c++) {
+                            const col = arenaColliders[c];
+                            if (sx >= col.minX && sx <= col.maxX && sz >= col.minZ && sz <= col.maxZ && sy >= col.minY && sy <= col.maxY) {
+                                losBlocked = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                const lowHp = bot.hp < bot.maxHp * 0.35;
+                if (losBlocked || (bot.stuckFrames || 0) > 10) {
+                    // Actively flank around cover walls instead of walking straight into them!
+                    vx = perpX * effSpeed * 1.15 + dirX * effSpeed * 0.35;
+                    vz = perpZ * effSpeed * 1.15 + dirZ * effSpeed * 0.35;
+                } else if (bot.style === 'melee') {
                     if (dist > 4.2) {
-                        vx = dirX * effSpeed + perpX * effSpeed * 0.25;
-                        vz = dirZ * effSpeed + perpZ * effSpeed * 0.25;
+                        const weave = lowHp ? 0.55 : 0.35;
+                        vx = dirX * effSpeed * 1.08 + perpX * effSpeed * weave;
+                        vz = dirZ * effSpeed * 1.08 + perpZ * effSpeed * weave;
                     } else {
-                        vx = perpX * effSpeed * 0.45;
-                        vz = perpZ * effSpeed * 0.45;
+                        vx = perpX * effSpeed * 0.75;
+                        vz = perpZ * effSpeed * 0.75;
                     }
                 } else {
-                    // Ranged bot keeps 15–24u distance and strafes
-                    if (dist > 24) {
-                        vx = dirX * effSpeed + perpX * effSpeed * 0.35;
-                        vz = dirZ * effSpeed + perpZ * effSpeed * 0.35;
-                    } else if (dist < 13) {
-                        vx = -dirX * effSpeed * 0.8 + perpX * effSpeed * 0.55;
-                        vz = -dirZ * effSpeed * 0.8 + perpZ * effSpeed * 0.55;
+                    // Ranged bot keeps optimal 16–26u range, kites when low HP, and strafes aggressively
+                    const minRange = lowHp ? 18 : 13;
+                    if (dist > 26) {
+                        vx = dirX * effSpeed + perpX * effSpeed * 0.45;
+                        vz = dirZ * effSpeed + perpZ * effSpeed * 0.45;
+                    } else if (dist < minRange) {
+                        vx = -dirX * effSpeed * 0.92 + perpX * effSpeed * 0.65;
+                        vz = -dirZ * effSpeed * 0.92 + perpZ * effSpeed * 0.65;
                     } else {
-                        vx = perpX * effSpeed * 0.85;
-                        vz = perpZ * effSpeed * 0.85;
+                        vx = perpX * effSpeed * 1.0;
+                        vz = perpZ * effSpeed * 1.0;
                     }
                 }
 
@@ -13695,15 +14335,19 @@
                 root.position.x = Math.max(-144, Math.min(144, root.position.x + vx));
                 root.position.z = Math.max(-144, Math.min(144, root.position.z + vz));
 
-                // Solid obstacle collision for bots
+                // Solid obstacle collision for bots (supports walking under skybridges & stepping onto decks/helipads!)
                 const botR = 0.85;
                 let groundY = 0;
                 for (let c = 0; c < arenaColliders.length; c++) {
                     const col = arenaColliders[c];
+                    if (root.position.y + 4.8 <= col.minY) continue;
                     if (root.position.x + botR > col.minX && root.position.x - botR < col.maxX &&
                         root.position.z + botR > col.minZ && root.position.z - botR < col.maxZ) {
-                        if (root.position.y >= col.maxY - 0.55 && bot.vy <= 0) {
+                        const stepHeight = col.maxY - root.position.y;
+                        if (stepHeight <= 1.65 && bot.vy <= 0.15) {
+                            // Smoothly step up onto low decks / helipads / curbs!
                             groundY = Math.max(groundY, col.maxY);
+                            if (root.position.y < col.maxY) root.position.y = col.maxY;
                         } else if (root.position.y < col.maxY - 0.35) {
                             const pushL = (root.position.x + botR) - col.minX;
                             const pushR = col.maxX - (root.position.x - botR);
@@ -13714,9 +14358,9 @@
                             else if (m === pushR) root.position.x = col.maxX + botR;
                             else if (m === pushF) root.position.z = col.minZ - botR;
                             else root.position.z = col.maxZ + botR;
-                            // Hop over obstacle occasionally
-                            if (bot.grounded && Math.random() < 0.08) {
-                                bot.vy = 0.52;
+                            // Hop cleanly over medium cover / ledges
+                            if (bot.grounded && stepHeight <= 4.2) {
+                                bot.vy = 0.62;
                                 bot.grounded = false;
                             }
                         }
@@ -13738,10 +14382,20 @@
                     }
                 }
 
-                // Grounded running stride animation
+                // Grounded running stride animation & wall-stuck recovery
                 bot.netVx = root.position.x - prevX;
                 bot.netVz = root.position.z - prevZ;
                 const distMoved = Math.hypot(bot.netVx, bot.netVz);
+                if (Math.hypot(vx, vz) > 0.08 && distMoved < 0.03) {
+                    bot.stuckFrames = (bot.stuckFrames || 0) + 1;
+                    if (bot.stuckFrames > 14) {
+                        bot.strafeDir = -bot.strafeDir;
+                        if (bot.grounded) { bot.vy = 0.58; bot.grounded = false; }
+                        bot.stuckFrames = 0;
+                    }
+                } else {
+                    bot.stuckFrames = 0;
+                }
                 if (distMoved > 0.02 && bot.grounded) {
                     bot.runPhase += distMoved / 2.2;
                     const ls = Math.sin(bot.runPhase), lc = Math.cos(bot.runPhase);
@@ -13764,11 +14418,14 @@
                 if (bot.meleeAnim > 0.01) bot.meleeAnim = Math.max(0, bot.meleeAnim - 0.09); else bot.meleeAnim = 0;
 
                 if (bot.style === 'melee') {
-                    if (dist < 5.0 && bot.attackCooldown <= 0) {
-                        bot.attackCooldown = 58 + Math.floor(Math.random() * 24);
+                    if (dist < 5.3 && bot.attackCooldown <= 0) {
+                        const comboFollowup = Math.random() < (bot.isBoss ? 0.5 : 0.35);
+                        bot.attackCooldown = comboFollowup ? 24 : (40 + Math.floor(Math.random() * 20));
                         bot.meleeAnim = 1.0;
                         bot.meleeVariant = Math.floor(Math.random() * 3);
-                        if (dist < 4.6 && Math.abs(pPos.y - root.position.y) < 3.5) {
+                        bot.kbX += dirX * 0.35;
+                        bot.kbZ += dirZ * 0.35;
+                        if (dist < 5.0 && Math.abs(pPos.y - root.position.y) < 3.8) {
                             const meleeDmg = Math.round(12 * diffCfg.dmgMul * (bot.isBoss ? 1.5 : 1.0));
                             if (targetBotObj && targetBotObj.alive) {
                                 damageAIOpponent(targetBotObj, meleeDmg, dirX * 0.8, dirZ * 0.8, true);
@@ -13812,28 +14469,39 @@
                     bot.rig.rightArm.rotation.x = 0.85;
                     bot.rig.rightArm.rotation.y = 0;
                     bot.rig.rightElbow.rotation.x = 0.72;
-                    if (dist < 40 && bot.attackCooldown <= 0) {
-                        bot.attackCooldown = 78 + Math.floor(Math.random() * 45);
+                    if (dist < 50 && !losBlocked && bot.attackCooldown <= 0) {
+                        bot.burstLeft = (bot.burstLeft || 0);
+                        if (bot.burstLeft <= 0) {
+                            bot.burstLeft = (bot.isBoss || botDifficulty === 'Hard') ? 3 : 2;
+                        }
+                        bot.burstLeft--;
+                        bot.attackCooldown = bot.burstLeft > 0 ? 12 : (52 + Math.floor(Math.random() * 32));
                         const muzzle = new THREE.Vector3(0, 0, -1.2);
                         bot.rig.weaponMount.localToWorld(muzzle);
+                        // Predictive lead aiming based on target velocity
+                        const leadT = Math.min(14, dist / 3.2) * (botDifficulty === 'Easy' ? 0.2 : botDifficulty === 'Hard' ? 0.85 : 0.55);
+                        const pVelX = (targetHumanId === MY_CLIENT_ID && typeof playerVelX === 'number') ? playerVelX : 0;
+                        const pVelZ = (targetHumanId === MY_CLIENT_ID && typeof playerVelZ === 'number') ? playerVelZ : 0;
+                        const spread = botDifficulty === 'Hard' ? 0.65 : botDifficulty === 'Easy' ? 1.8 : 1.05;
                         const target = new THREE.Vector3(
-                            pPos.x + (Math.random() - 0.5) * 1.4,
-                            pPos.y + 3.0 + (Math.random() - 0.5) * 0.6,
-                            pPos.z + (Math.random() - 0.5) * 1.4
+                            pPos.x + pVelX * leadT + (Math.random() - 0.5) * spread,
+                            pPos.y + 3.1 + (Math.random() - 0.5) * 0.55,
+                            pPos.z + pVelZ * leadT + (Math.random() - 0.5) * spread
                         );
                         const bDir = target.sub(muzzle).normalize();
+                        const boltSpeed = botDifficulty === 'Hard' ? 3.4 : 2.9;
                         const boltMat = new THREE.MeshBasicMaterial({ color: bot.color });
                         const bolt = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), boltMat), 1.22);
-                        bolt.scale.set(0.85, 0.85, 2.0);
+                        bolt.scale.set(0.85, 0.85, 2.2);
                         bolt.position.copy(muzzle);
                         bolt.lookAt(muzzle.clone().add(bDir));
                         bolt.userData = {
-                            vx: bDir.x * 2.25,
-                            vy: bDir.y * 2.25,
-                            vz: bDir.z * 2.25,
+                            vx: bDir.x * boltSpeed,
+                            vy: bDir.y * boltSpeed,
+                            vz: bDir.z * boltSpeed,
                             color: bot.color,
                             explosive: false,
-                            dmg: 10,
+                            dmg: Math.round(10 * diffCfg.dmgMul),
                             fromAI: true,
                             attackerName: bot.name,
                             moveName: 'Blaster Shot',
@@ -17786,6 +18454,7 @@
         let joyX = 0, joyY = 0;
         let joyTouchId = null;
         let lookTouchId = null, lookLastX = 0, lookLastY = 0;
+        let fireTouchId = null, fireLastX = 0, fireLastY = 0;
 
         function isTouchDevice() {
             return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
@@ -17838,6 +18507,7 @@
             moveRight = false;
             isFiring = false;
             lookTouchId = null;
+            fireTouchId = null;
             resetJoystickVisual();
             document.querySelectorAll('.touch-btn').forEach(b => b.classList.remove('pressed'));
         }
@@ -17864,24 +18534,23 @@
                 const rect = joyBase.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
-                const maxR = rect.width * 0.42;
-                let dx = clientX - cx;
-                let dy = clientY - cy;
-                const dist = Math.hypot(dx, dy);
-                if (dist > maxR) {
-                    dx = (dx / dist) * maxR;
-                    dy = (dy / dist) * maxR;
-                }
-                joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-                const deadzone = 0.14;
-                const mag = dist / maxR;
+                const maxR = Math.max(12, rect.width * 0.42);
+                const rawDx = clientX - cx;
+                const rawDy = clientY - cy;
+                const dist = Math.hypot(rawDx, rawDy);
+                const ux = dist > 0.001 ? rawDx / dist : 0;
+                const uy = dist > 0.001 ? rawDy / dist : 0;
+                const clampedDist = Math.min(dist, maxR);
+                const dx = ux * clampedDist;
+                const dy = uy * clampedDist;
+                joyKnob.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px)`;
+                const deadzone = 0.12;
+                const mag = clampedDist / maxR;
                 if (mag < deadzone) {
                     joyX = 0;
                     joyY = 0;
                 } else {
                     const boosted = Math.min(1, (mag - deadzone) / (0.35 - deadzone));
-                    const ux = dx / (dist || 1);
-                    const uy = dy / (dist || 1);
                     joyX = ux * boosted;
                     joyY = uy * boosted;
                 }
@@ -17893,6 +18562,9 @@
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
+                    if (document.pointerLockElement && typeof exitGamePointerLock === 'function') {
+                        exitGamePointerLock();
+                    }
                     if (joyTouchId === null) {
                         joyTouchId = e.pointerId;
                         if (joyZone.setPointerCapture) {
@@ -17909,19 +18581,28 @@
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     e.stopPropagation();
+                    if (fireTouchId === null) {
+                        fireTouchId = e.pointerId;
+                        fireLastX = e.clientX;
+                        fireLastY = e.clientY;
+                        if (fireBtn.setPointerCapture) {
+                            try { fireBtn.setPointerCapture(e.pointerId); } catch {}
+                        }
+                    }
                     fireBtn.classList.add('pressed');
                     isFiring = true;
                     fireWeapon();
                 });
                 const stopFire = e => {
+                    if (fireTouchId !== null && e.pointerId !== fireTouchId) return;
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
+                    fireTouchId = null;
                     fireBtn.classList.remove('pressed');
                     isFiring = false;
                 };
                 fireBtn.addEventListener('pointerup', stopFire);
                 fireBtn.addEventListener('pointercancel', stopFire);
-                fireBtn.addEventListener('pointerleave', stopFire);
             }
 
             if (jumpBtn) {
@@ -18021,6 +18702,17 @@
                     if (e.pointerType === 'touch') lastTouchTime = Date.now();
                     e.preventDefault();
                     updateJoystickFromClient(e.clientX, e.clientY);
+                } else if (e.pointerId === fireTouchId) {
+                    if (e.pointerType === 'touch') lastTouchTime = Date.now();
+                    e.preventDefault();
+                    const dx = e.clientX - fireLastX;
+                    const dy = e.clientY - fireLastY;
+                    fireLastX = e.clientX;
+                    fireLastY = e.clientY;
+                    const tSens = gameSettings ? gameSettings.touchSens : 1.0;
+                    const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
+                    targetRotation -= dx * 0.0085 * tSens;
+                    targetPitch = Math.max(-1.45, Math.min(0.95, targetPitch - dy * 0.0055 * tSens * inv));
                 } else if (e.pointerId === lookTouchId) {
                     lastTouchTime = Date.now();
                     e.preventDefault();
@@ -18042,6 +18734,11 @@
                 }
                 if (e.pointerId === lookTouchId) {
                     lookTouchId = null;
+                }
+                if (e.pointerId === fireTouchId) {
+                    fireTouchId = null;
+                    if (fireBtn) fireBtn.classList.remove('pressed');
+                    isFiring = false;
                 }
             }
             window.addEventListener('pointerup', handlePointerEnd);
@@ -19156,13 +19853,6 @@
                     dynamicFovBoost *= 0.88;
                     if (dynamicFovBoost < 0.05) dynamicFovBoost = 0;
                     if (slowMoFrames > 0) slowMoFrames--;
-
-                    // Double-jump anime somersault & Air-slam dive spin!
-                    if (!isGrounded && jumpsUsed >= 2 && !activeEmote && gameRig && gameRig.body) {
-                        gameRig.body.rotation.x -= 0.26;
-                    } else if (isGrounded && !activeEmote && gameRig && gameRig.body && Math.abs(gameRig.body.rotation.x) > 0.02) {
-                        gameRig.body.rotation.x *= 0.72;
-                    }
 
                     // Expire 10s multi-kill window & update Killstreak Anime Power Aura (3+ streak)
                     if (killstreakCount > 0 && killstreakExpiresAt > 0 && Date.now() > killstreakExpiresAt) {
