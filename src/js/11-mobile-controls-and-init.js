@@ -1698,3 +1698,32 @@
         updateCoinDisplays();
         updateLoadoutSummary();
         init3DWorld();
+
+        // Register minimal Service Worker + Android native Install App button
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            let btn = document.getElementById('pwa-install-btn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'pwa-install-btn';
+                btn.textContent = '📲 Install App';
+                btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;padding:10px 16px;border-radius:10px;border:2px solid #00f5d4;background:rgba(8,10,20,0.92);color:#00f5d4;font-weight:900;font-size:14px;letter-spacing:0.6px;cursor:pointer;box-shadow:0 4px 16px rgba(0,245,212,0.35);';
+                btn.addEventListener('click', async () => {
+                    if (!deferredInstallPrompt) return;
+                    deferredInstallPrompt.prompt();
+                    try { await deferredInstallPrompt.userChoice; } catch {}
+                    deferredInstallPrompt = null;
+                    btn.remove();
+                });
+                document.body.appendChild(btn);
+            }
+        });
+        window.addEventListener('appinstalled', () => {
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.remove();
+        });
