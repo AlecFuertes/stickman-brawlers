@@ -755,11 +755,25 @@
                         inputX /= inputMag;
                         inputZ /= inputMag;
                     }
+                    let moveWorldX = 0, moveWorldZ = 0;
                     if (inputMag > 0.01) {
-                        stickman.translateX(inputX * speed);
-                        stickman.translateZ(inputZ * speed);
+                        if (shiftLockEnabled || isScoped) {
+                            stickman.translateX(inputX * speed);
+                            stickman.translateZ(inputZ * speed);
+                            strafeDir = inputX;
+                        } else {
+                            // Free-camera (Shift Lock OFF): move relative to camera yaw & smoothly turn character toward run direction!
+                            const camFwdX = -Math.sin(targetRotation);
+                            const camFwdZ = -Math.cos(targetRotation);
+                            const camRightX = Math.cos(targetRotation);
+                            const camRightZ = -Math.sin(targetRotation);
+                            moveWorldX = camRightX * inputX - camFwdX * inputZ;
+                            moveWorldZ = camRightZ * inputX - camFwdZ * inputZ;
+                            stickman.position.x += moveWorldX * speed;
+                            stickman.position.z += moveWorldZ * speed;
+                            strafeDir = 0;
+                        }
                         moving = true;
-                        strafeDir = inputX;
                     }
 
                     // Active Dragon Dash / Flash-Step Dash multi-frame motion, trail rings & slicing hitbox!
@@ -1043,7 +1057,15 @@
                     }
                     if (landingSquash > 0.01) landingSquash *= 0.80; else landingSquash = 0;
 
-                    stickman.rotation.y = targetRotation;
+                    if (shiftLockEnabled || isScoped || isFiring || meleeAnim > 0.5) {
+                        stickman.rotation.y = targetRotation;
+                    } else if (moving && (Math.abs(moveWorldX) > 0.001 || Math.abs(moveWorldZ) > 0.001)) {
+                        const desiredCharYaw = Math.atan2(-moveWorldX, -moveWorldZ);
+                        let yawDiff = desiredCharYaw - stickman.rotation.y;
+                        while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+                        while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+                        stickman.rotation.y += yawDiff * 0.24;
+                    }
 
                     // Distance-locked stride phase: planted foot sweeps backward at the EXACT same speed the body moves forward (zero sliding!)
                     myWorldVx = stickman.position.x - prevX;
@@ -1348,10 +1370,10 @@
                     gameRig.body.scale.y += (targetSy - gameRig.body.scale.y) * 0.28;
                     gameRig.body.scale.z += (targetSz - gameRig.body.scale.z) * 0.28;
 
-                    // Over-the-right-shoulder camera with spring-arm wall & cover collision (respects live Camera Settings!)
-                    const rotY = stickman.rotation.y;
+                    // Over-the-right-shoulder camera (Shift Lock ON) or centered free-orbit camera (Shift Lock OFF)
+                    const rotY = (shiftLockEnabled || isScoped) ? stickman.rotation.y : targetRotation;
                     const pitch = targetPitch;
-                    const shoulderOffset = gameSettings ? gameSettings.camShoulder : 2.35;
+                    const shoulderOffset = (shiftLockEnabled || isScoped) ? (gameSettings ? gameSettings.camShoulder : 2.35) : 0;
                     const rightX = Math.cos(rotY) * shoulderOffset;
                     const rightZ = -Math.sin(rotY) * shoulderOffset;
                     const forwardX = -Math.sin(rotY);

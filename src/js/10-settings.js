@@ -254,6 +254,12 @@
                 return;
             }
             if (e.code === 'KeyB') triggerEmote();
+            if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyV') {
+                if (!e.repeat) {
+                    e.preventDefault();
+                    toggleShiftLock();
+                }
+            }
             if (e.code === 'Digit1') swapWeaponSlot(1);
             if (e.code === 'Digit2') swapWeaponSlot(2);
         });
@@ -281,6 +287,43 @@
         });
 
         let lastTouchTime = 0;
+        let shiftLockEnabled = true;
+        let freeOrbitDragging = false;
+        let freeOrbitLastX = 0, freeOrbitLastY = 0;
+
+        function updateShiftLockHUD() {
+            const valEl = document.getElementById('hud-shiftlock-val');
+            if (valEl) {
+                valEl.textContent = shiftLockEnabled ? 'ON' : 'OFF';
+                valEl.style.color = shiftLockEnabled ? '#00f5d4' : '#ff6b6b';
+            }
+            const ch = document.getElementById('crosshair');
+            if (ch && gameActive && !isScoped) {
+                const hideCh = (gameSettings && gameSettings.crosshair === 'hidden') || !shiftLockEnabled;
+                ch.classList.toggle('hidden', hideCh);
+            }
+        }
+
+        function toggleShiftLock(forceState) {
+            shiftLockEnabled = (typeof forceState === 'boolean') ? forceState : !shiftLockEnabled;
+            updateShiftLockHUD();
+            if (!shiftLockEnabled) {
+                if (typeof exitGamePointerLock === 'function') exitGamePointerLock();
+            } else if (gameActive && !optionsOpen && !(typeof isTouchDevice === 'function' && isTouchDevice())) {
+                if (typeof requestGamePointerLock === 'function') requestGamePointerLock();
+            }
+            if (typeof showToast === 'function') {
+                showToast(`Shift Lock: ${shiftLockEnabled ? 'ON' : 'OFF'}`);
+            }
+        }
+
+        const shiftLockHudBtn = document.getElementById('hud-shiftlock-toggle');
+        if (shiftLockHudBtn) {
+            shiftLockHudBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleShiftLock();
+            });
+        }
 
         window.addEventListener('mousedown', e => {
             if (spectating) {
@@ -294,12 +337,19 @@
             }
             if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
             if (e.target && e.target.closest && e.target.closest('#hud, #mobile-controls, #ability-bar, #options-screen, button')) return;
-            requestGamePointerLock();
+            if (shiftLockEnabled) {
+                requestGamePointerLock();
+            }
             if (e.button === 0) {
                 isFiring = true;
                 fireWeapon();
             } else if (e.button === 2) {
-                if (!tryOpenNearbyChest()) {
+                if (!shiftLockEnabled) {
+                    freeOrbitDragging = true;
+                    freeOrbitLastX = e.clientX;
+                    freeOrbitLastY = e.clientY;
+                }
+                if (!tryOpenNearbyChest() && shiftLockEnabled) {
                     // Right click opens nearby Health Chests!
                     showToast('Move closer to a glowing Health Chest to open it!');
                 }
@@ -312,6 +362,7 @@
 
         window.addEventListener('mouseup', e => {
             if (e.button === 0) spectateDrag = false;
+            if (e.button === 2) freeOrbitDragging = false;
             if (Date.now() - lastTouchTime < 700) return;
             if (e.button === 0) isFiring = false;
         });
@@ -332,6 +383,16 @@
             if (!gameActive || optionsOpen || Date.now() - lastTouchTime < 700) return;
             const sens = gameSettings ? gameSettings.mouseSens : 1.0;
             const inv = (gameSettings && gameSettings.invertY) ? -1 : 1;
+            if (!shiftLockEnabled) {
+                if (!freeOrbitDragging) return;
+                const dx = (typeof e.movementX === 'number' && e.movementX !== 0) ? e.movementX : (e.clientX - freeOrbitLastX);
+                const dy = (typeof e.movementY === 'number' && e.movementY !== 0) ? e.movementY : (e.clientY - freeOrbitLastY);
+                freeOrbitLastX = e.clientX;
+                freeOrbitLastY = e.clientY;
+                targetRotation -= dx * 0.0045 * sens;
+                targetPitch = Math.max(-1.45, Math.min(0.95, targetPitch - dy * 0.0032 * sens * inv));
+                return;
+            }
             if (document.pointerLockElement) {
                 targetRotation -= (e.movementX || 0) * 0.0028 * sens;
                 targetPitch = Math.max(-1.45, Math.min(0.95, targetPitch - (e.movementY || 0) * 0.0022 * sens * inv));
