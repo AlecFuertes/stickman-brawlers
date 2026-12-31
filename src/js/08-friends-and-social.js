@@ -968,13 +968,22 @@
             const resolvedMove = moveName || activeMoveLabel || (ITEM_BY_ID[playerState.equipped.weapons] || {}).name || 'KO';
             const hitPos = rp.rig.root.position.clone();
             hitPos.y += 3.2;
+
+            // If remote player currently has Force Field active, show shield spark and do not drain HP
+            if (rp.forceFieldUntil && Date.now() < rp.forceFieldUntil) {
+                spawnImpactSparks(hitPos, '#38bdf8');
+                playHitSfx(false);
+                return;
+            }
+
             spawnImpactSparks(hitPos, '#00f5d4');
             playHitSfx(false);
+            matchDamageDealt += Math.round(dmg || 0);
 
-            rp.hp = Math.max(0, rp.hp - dmg);
-            // Update local visual HP bar immediately
-            const ratio = Math.max(0, Math.min(1, rp.hp / playerMaxHP));
-            rp.nameplate.fill.scale.x = Math.max(0.001, ratio);
+            // Optimistically preview HP bar without guessing KO (victim confirms actual KO via player_ko!)
+            const estHp = Math.max(1, rp.hp - dmg);
+            const ratio = Math.max(0.02, Math.min(1, estHp / playerMaxHP));
+            rp.nameplate.fill.scale.x = ratio;
             rp.nameplate.fill.position.x = -(1 - ratio) * 1.07;
             rp.nameplate.fillMat.color.setHex(ratio > 0.5 ? 0x00f5d4 : ratio > 0.25 ? 0xffd02b : 0xff2a5f);
 
@@ -984,50 +993,10 @@
                 dmg,
                 kbX,
                 kbZ,
+                attackerId: MY_CLIENT_ID,
                 attackerName: playerState.username || 'Fighter',
                 moveName: resolvedMove
             }, 1);
-
-            if (rp.hp <= 0) {
-                rp.hp = playerMaxHP;
-                rp.koProtectUntil = Date.now() + 1500;
-                practiceKOs++;
-                registerKillstreakKO();
-                if (killstreakCount === 3 && typeof trackQuestProgress === 'function') trackQuestProgress('streaks', 1);
-                addUltimateCharge(10);
-                awardXP(30);
-                if (currentMode === 'Boss Rush') {
-                    bot.respawnTimer = 999999; // Stay defeated until wave clears!
-                    const remaining = aiOpponents.filter(o => o.alive).length;
-                    updateModeObjectiveHUD();
-                    if (remaining === 0) {
-                        playerHP = Math.min(playerMaxHP, playerHP + 75);
-                        updatePracticeHUD();
-                        showToast(`WAVE ${bossRushWave} CLEARED! (+75 HP)`);
-                        setTimeout(() => { if (gameActive && currentMode === 'Boss Rush') startBossRushWave(bossRushWave + 1); }, 1400);
-                    }
-                }
-                if (currentMode === 'Team Deathmatch') {
-                    if (modeState.myTeam === 'red') modeState.redScore++;
-                    else modeState.blueScore++;
-                    broadcastMultiplayerEvent({ type: 'tdm_score', blue: modeState.blueScore, red: modeState.redScore }, 1);
-                    updateModeObjectiveHUD();
-                    const myScore = modeState.myTeam === 'red' ? modeState.redScore : modeState.blueScore;
-                    if (myScore >= 15) {
-                        showMatchSummary(`${modeState.myTeam.toUpperCase()} TEAM WINS!`, true);
-                        return;
-                    }
-                }
-                updatePracticeHUD();
-                playHitSfx(true);
-                if (typeof pushKillfeed === 'function') pushKillfeed(playerState.username || 'You', rp.name, resolvedMove);
-                if (killstreakCount >= 2) {
-                    const streakName = killstreakCount >= 8 ? 'UNSTOPPABLE' : killstreakCount >= 5 ? 'RAMPAGE' : killstreakCount === 4 ? 'QUAD KILL' : killstreakCount === 3 ? 'TRIPLE KILL' : 'DOUBLE KILL';
-                    showToast(`${streakName}! (${killstreakCount}x in 10s)`);
-                } else {
-                    showToast(`KO! ${rp.name}`);
-                }
-            }
         }
 
         function connectToBroker(brokerIdx = 0) {
@@ -1180,7 +1149,7 @@
                                 projectiles.push(bolt);
                             } else if (msg.type === 'ai_hit' && currentMode === 'Online Practice' && isOnlinePracticeHost()) {
                                 const bot = aiOpponents[msg.botIdx];
-                                if (bot) damageAIOpponent(bot, msg.dmg || 20, msg.kbX || 0, msg.kbZ || 0, true);
+                                if (bot) damageAIOpponent(bot, msg.dmg || 20, msg.kbX || 0, msg.kbZ || 0, true, msg.moveName || 'Strike', msg.name || 'Teammate');
                             } else if (msg.type === 'ai_ko' && currentMode === 'Online Practice' && !isOnlinePracticeHost()) {
                                 practiceKOs++;
                                 updatePracticeHUD();
@@ -1205,10 +1174,49 @@
                                 scene.add(bolt);
                                 projectiles.push(bolt);
                             } else if (msg.type === 'hit' && msg.targetId === MY_CLIENT_ID) {
-                                damagePlayer(msg.dmg || 15, msg.attackerName || 'Rival', msg.moveName || 'Attack');
+                                damagePlayer(msg.dmg || 15, msg.attackerName || 'Rival', msg.moveName || 'Attack', msg.attackerId || msg.id || '');
                                 if (gameRig) {
                                     gameRig.root.position.x = Math.max(-145, Math.min(145, gameRig.root.position.x + (msg.kbX || 0) * 1.1));
                                     gameRig.root.position.z = Math.max(-145, Math.min(145, gameRig.root.position.z + (msg.kbZ || 0) * 1.1));
+                                }
+                            } else if (msg.type === 'player_ko') {
+                                const victimRp = remotePlayers[msg.victimId];
+                                if (victimRp) {
+                                    victimRp.hp = playerMaxHP;
+                                    victimRp.koProtectUntil = Date.now() + 1500;
+                                    victimRp.nameplate.fill.scale.x = 1;
+                                    victimRp.nameplate.fill.position.x = 0;
+                                    victimRp.nameplate.fillMat.color.setHex(0x00f5d4);
+                                }
+                                if (msg.killerId === MY_CLIENT_ID && msg.victimId !== MY_CLIENT_ID) {
+                                    practiceKOs++;
+                                    registerKillstreakKO();
+                                    if (killstreakCount === 3 && typeof trackQuestProgress === 'function') trackQuestProgress('streaks', 1);
+                                    addUltimateCharge(10);
+                                    awardXP(30);
+                                    if (typeof recordWeaponMasteryKO === 'function') recordWeaponMasteryKO(playerState.equipped.weapons);
+                                    if (currentMode === 'Team Deathmatch') {
+                                        if (modeState.myTeam === 'red') modeState.redScore++;
+                                        else modeState.blueScore++;
+                                        broadcastMultiplayerEvent({ type: 'tdm_score', blue: modeState.blueScore, red: modeState.redScore }, 1);
+                                        updateModeObjectiveHUD();
+                                        const myScore = modeState.myTeam === 'red' ? modeState.redScore : modeState.blueScore;
+                                        if (myScore >= 15) {
+                                            showMatchSummary(`${modeState.myTeam.toUpperCase()} TEAM WINS!`, true);
+                                            return;
+                                        }
+                                    }
+                                    updatePracticeHUD();
+                                    playHitSfx(true);
+                                    if (typeof pushKillfeed === 'function') pushKillfeed(playerState.username || 'You', msg.victimName || 'Rival', msg.moveName || 'KO');
+                                    if (killstreakCount >= 2) {
+                                        const streakName = killstreakCount >= 8 ? 'UNSTOPPABLE' : killstreakCount >= 5 ? 'RAMPAGE' : killstreakCount === 4 ? 'QUAD KILL' : killstreakCount === 3 ? 'TRIPLE KILL' : 'DOUBLE KILL';
+                                        showToast(`${streakName}! (${killstreakCount}x in 10s)`);
+                                    } else {
+                                        showToast(`KO! ${msg.victimName || 'Rival'}`);
+                                    }
+                                } else if (msg.killerId && msg.victimId !== MY_CLIENT_ID && typeof pushKillfeed === 'function') {
+                                    pushKillfeed(msg.killerName || 'Rival', msg.victimName || 'Rival', msg.moveName || 'KO');
                                 }
                             } else if (msg.type === 'room_map' && msg.mapId && typeof ARENA_THEMES !== 'undefined' && ARENA_THEMES[msg.mapId]) {
                                 if (typeof ONLINE_FIXED_ARENA_MODES !== 'undefined' && ONLINE_FIXED_ARENA_MODES.has(currentMode) && selectedArenaTheme !== msg.mapId) {

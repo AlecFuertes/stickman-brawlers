@@ -1288,7 +1288,7 @@
             bot.rig.root.scale.setScalar(1.0);
         }
 
-        function damageAIOpponent(bot, dmg, kbDirX = 0, kbDirZ = 0, fromNetwork = false, moveName = '') {
+        function damageAIOpponent(bot, dmg, kbDirX = 0, kbDirZ = 0, fromNetwork = false, moveName = '', attackerName = '') {
             if (!bot || !bot.alive) return;
             if ((currentMode === 'Team Deathmatch' || currentMode === 'Capture the Flag') && bot.team === 'blue') return;
             const hitPos = bot.rig.root.position.clone();
@@ -1320,8 +1320,10 @@
             }
             if (bot.isBoss && typeof updateBossPhaseBar === 'function') updateBossPhaseBar(bot);
             flashBotHit(bot);
-            matchDamageDealt += dmg;
-            if (!fromNetwork) addUltimateCharge(Math.min(6, Math.max(2, dmg * 0.055)));
+            if (!fromNetwork) {
+                matchDamageDealt += dmg;
+                addUltimateCharge(Math.min(6, Math.max(2, dmg * 0.055)));
+            }
             const kbScale = bot.isBoss ? 0.30 : 0.72;
             bot.kbX += kbDirX * kbScale;
             bot.kbZ += kbDirZ * kbScale;
@@ -1352,13 +1354,7 @@
                 bot.rig.root.visible = false;
                 spawnImpactSparks(hitPos, 0xffd02b);
                 spawnImpactSparks(hitPos, 0x00f5d4);
-                playHitSfx(true);
-                hitstopFrames = Math.max(hitstopFrames, bot.isBoss ? 6 : 4);
-                camShake = Math.max(camShake, bot.isBoss ? 0.85 : 0.55);
 
-                practiceKOs++;
-                registerKillstreakKO();
-                addUltimateCharge(10);
                 if (currentMode === 'Boss Rush') {
                     bot.respawnTimer = 999999; // Stay defeated until wave clears!
                     const remaining = aiOpponents.filter(o => o.alive).length;
@@ -1371,51 +1367,72 @@
                     }
                 }
                 if (currentMode === 'Team Deathmatch') {
-                    modeState.blueScore++;
-                    updateModeObjectiveHUD();
-                    if (modeState.blueScore >= 15) {
-                        awardXP(80);
-                        showMatchSummary('BLUE TEAM WINS!', true);
+                    if (bot.team === 'red') {
+                        modeState.blueScore++;
+                        updateModeObjectiveHUD();
+                        if (modeState.blueScore >= 15) {
+                            awardXP(80);
+                            showMatchSummary('BLUE TEAM WINS!', true);
+                            return;
+                        }
+                    } else if (bot.team === 'blue') {
+                        modeState.redScore++;
+                        updateModeObjectiveHUD();
+                        if (modeState.redScore >= 15) {
+                            showMatchSummary('RED TEAM WINS!', false);
+                            return;
+                        }
+                    }
+                }
+                if (bot.isBoss && typeof updateBossPhaseBar === 'function') updateBossPhaseBar(null);
+
+                if (!fromNetwork) {
+                    playHitSfx(true);
+                    hitstopFrames = Math.max(hitstopFrames, bot.isBoss ? 6 : 4);
+                    camShake = Math.max(camShake, bot.isBoss ? 0.85 : 0.55);
+
+                    practiceKOs++;
+                    registerKillstreakKO();
+                    addUltimateCharge(10);
+                    updatePracticeHUD();
+                    awardXP(bot.isBoss ? 65 : 25);
+                    recordWeaponMasteryKO(playerState.equipped.weapons);
+                    if (bot.isBoss) slowMoFrames = 26;
+                    if (currentMode === '1v1 Ranked Duel') {
+                        duelPlayerWins++;
+                        slowMoFrames = 26;
+                        if (duelPlayerWins >= 2) {
+                            awardXP(120);
+                            showMatchSummary('RANKED DUEL VICTORY!', true);
+                        } else {
+                            showToast(`ROUND ${duelRound} WON! (${duelPlayerWins} - ${duelRivalWins})`);
+                            setTimeout(() => { if (gameActive && currentMode === '1v1 Ranked Duel') startRankedDuelRound(duelRound + 1); }, 1600);
+                        }
                         return;
                     }
-                }
-                updatePracticeHUD();
-                awardXP(bot.isBoss ? 65 : 25);
-                recordWeaponMasteryKO(playerState.equipped.weapons);
-                if (bot.isBoss) {
-                    slowMoFrames = 26;
-                    if (typeof updateBossPhaseBar === 'function') updateBossPhaseBar(null);
-                }
-                if (currentMode === '1v1 Ranked Duel') {
-                    duelPlayerWins++;
-                    slowMoFrames = 26;
-                    if (duelPlayerWins >= 2) {
-                        awardXP(120);
-                        showMatchSummary('RANKED DUEL VICTORY!', true);
+                    if (killstreakCount === 3 && typeof trackQuestProgress === 'function') trackQuestProgress('streaks', 1);
+                    if (bot.isBoss) trackQuestProgress('bosses', 1);
+                    const wNm = moveName || activeMoveLabel || (ITEM_BY_ID[playerState.equipped.weapons] || {}).name || 'KO';
+                    if (typeof pushKillfeed === 'function') pushKillfeed(playerState.username || 'You', bot.name, wNm);
+                    if (killstreakCount >= 2) {
+                        const streakName = killstreakCount >= 8 ? 'UNSTOPPABLE' : killstreakCount >= 5 ? 'RAMPAGE' : killstreakCount === 4 ? 'QUAD KILL' : killstreakCount === 3 ? 'TRIPLE KILL' : 'DOUBLE KILL';
+                        showToast(`${streakName}! (${killstreakCount}x in 10s)`);
                     } else {
-                        showToast(`ROUND ${duelRound} WON! (${duelPlayerWins} - ${duelRivalWins})`);
-                        setTimeout(() => { if (gameActive && currentMode === '1v1 Ranked Duel') startRankedDuelRound(duelRound + 1); }, 1600);
+                        showToast(bot.isBoss ? `BOSS DEFEATED! ${bot.name}` : `KO! ${bot.name}`);
                     }
-                    return;
-                }
-                if (killstreakCount === 3 && typeof trackQuestProgress === 'function') trackQuestProgress('streaks', 1);
-                if (bot.isBoss) trackQuestProgress('bosses', 1);
-                const wNm = moveName || activeMoveLabel || (ITEM_BY_ID[playerState.equipped.weapons] || {}).name || 'KO';
-                if (typeof pushKillfeed === 'function') pushKillfeed(playerState.username || 'You', bot.name, wNm);
-                if (killstreakCount >= 2) {
-                    const streakName = killstreakCount >= 8 ? 'UNSTOPPABLE' : killstreakCount >= 5 ? 'RAMPAGE' : killstreakCount === 4 ? 'QUAD KILL' : killstreakCount === 3 ? 'TRIPLE KILL' : 'DOUBLE KILL';
-                    showToast(`${streakName}! (${killstreakCount}x in 10s)`);
-                } else {
-                    showToast(bot.isBoss ? `BOSS DEFEATED! ${bot.name}` : `KO! ${bot.name}`);
+                } else if (attackerName && typeof pushKillfeed === 'function') {
+                    pushKillfeed(attackerName, bot.name, moveName || 'KO');
                 }
                 if (currentMode === 'Online Practice' && isOnlinePracticeHost()) {
                     broadcastMultiplayerEvent({ type: 'ai_ko', botName: bot.name }, 0);
                     publishAIState(true);
                 }
             } else {
-                hitstopFrames = Math.max(hitstopFrames, isCrit ? 3 : 1);
-                camShake = Math.max(camShake, isCrit ? 0.38 : 0.18);
-                playHitSfx(false);
+                if (!fromNetwork) {
+                    hitstopFrames = Math.max(hitstopFrames, isCrit ? 3 : 1);
+                    camShake = Math.max(camShake, isCrit ? 0.38 : 0.18);
+                    playHitSfx(false);
+                }
                 updateBotHealthBar(bot);
             }
         }
@@ -1455,7 +1472,7 @@
             return { x: best[0] + (Math.random() - 0.5) * 3, z: best[1] + (Math.random() - 0.5) * 3 };
         }
 
-        function damagePlayer(dmg, attackerName = '', moveName = '') {
+        function damagePlayer(dmg, attackerName = '', moveName = '', attackerId = '') {
             if (spectating) {
                 const kb = gameSettings.keybinds;
                 if (e.code === 'KeyF' || e.code === 'KeyC') { e.preventDefault(); toggleSpectateMode(); return; }
@@ -1525,6 +1542,16 @@
                 spawnImpactSparks(p, 0xff2a5f);
             }
             if (playerHP <= 0) {
+                if (typeof broadcastMultiplayerEvent === 'function' && attackerId) {
+                    broadcastMultiplayerEvent({
+                        type: 'player_ko',
+                        victimId: MY_CLIENT_ID,
+                        victimName: playerState.username || 'Fighter',
+                        killerId: attackerId,
+                        killerName: attackerName || 'Rival',
+                        moveName: moveName || 'KO'
+                    }, 1);
+                }
                 if (typeof pushKillfeed === 'function') {
                     pushKillfeed(attackerName || 'Enemy', playerState.username || 'You', moveName || 'KO');
                 }
@@ -2142,7 +2169,8 @@
                         if (dist < 5.0 && Math.abs(pPos.y - root.position.y) < 3.8) {
                             const meleeDmg = Math.round(12 * diffCfg.dmgMul * (bot.isBoss ? 1.5 : 1.0));
                             if (targetBotObj && targetBotObj.alive) {
-                                damageAIOpponent(targetBotObj, meleeDmg, dirX * 0.8, dirZ * 0.8, true);
+                                const botWepName = (bot.eq && bot.eq.weapons && ITEM_BY_ID[bot.eq.weapons]) ? ITEM_BY_ID[bot.eq.weapons].name : 'Melee';
+                                damageAIOpponent(targetBotObj, meleeDmg, dirX * 0.8, dirZ * 0.8, true, botWepName, bot.name);
                             } else if (targetHumanId === MY_CLIENT_ID) {
                                 if (gameActive) damagePlayer(meleeDmg, bot.name, 'Melee Strike');
                             } else if (isCoopOnline && targetHumanId) {
